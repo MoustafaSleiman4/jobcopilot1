@@ -371,7 +371,8 @@
       "connections": "My Network",
       "posts": "Posts",
       "messages": "Messages",
-      "profile": "My Profile"
+      "profile": "My Profile",
+      "manageSubscription": "Manage subscription"
     },
     "overview": {
       "title": "Welcome back",
@@ -1043,6 +1044,30 @@
       "statusSent": "Sent",
       "statusJoined": "Joined",
       "loading": "Loading..."
+    },
+    "subscription": {
+      "title": "Manage subscription",
+      "subtitle": "See your plan and ask to cancel Pro.",
+      "loading": "Loading…",
+      "signInRequired": "Please log in to manage your subscription.",
+      "accountLabel": "Account",
+      "freeTitle": "You're on the Free plan",
+      "freeBody": "There's no subscription to cancel. Upgrade any time to unlock one-click apply, AI cover letters and more.",
+      "upgradeCta": "See Pro plans",
+      "cancelTitle": "Unsubscribe from Pro",
+      "cancelBody": "Sorry to see you go. Send us a cancellation request and our team will cancel your subscription for you.",
+      "reasonLabel": "Why are you leaving? (optional)",
+      "reasonPlaceholder": "Tell us what we could do better",
+      "unsubscribeButton": "Unsubscribe",
+      "confirmTitle": "Send your cancellation request?",
+      "confirmBody": "We'll send your account details to our team so they can cancel your Pro subscription. You keep Pro access until the request has been processed.",
+      "confirmYes": "Yes, send request",
+      "confirmNo": "Keep Pro",
+      "sending": "Sending…",
+      "successTitle": "Request sent",
+      "successBody": "We've received your cancellation request and will be in touch at {email}.",
+      "errorGeneric": "Couldn't send your request. Please try again in a moment.",
+      "errorTooSoon": "You've just sent a request — please wait a minute before trying again."
     }
   },
   "footer": {

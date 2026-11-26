@@ -32,6 +32,7 @@ import {
   Sun,
   Moon,
   IdCard,
+  CreditCard,
 } from "lucide-react";
 
 /**
@@ -314,6 +315,21 @@ export default function DashboardShell({
                         >
                           <Building2 size={15} />
                           {t("employerDashboard")}
+                        </Link>
+                      )}
+                      {/* Pro users only: "Unsubscribe" lives here rather than in
+                          the sidebar — it's an occasional account action, not
+                          part of the job-search flow. The page it opens only
+                          emails the owner a cancellation request (see
+                          app/api/billing/cancel-request/route.ts). */}
+                      {plan === "pro" && (
+                        <Link
+                          href="/dashboard/subscription"
+                          onClick={() => setMenuOpen(false)}
+                          className="mt-1 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm font-medium text-foreground/80 hover:bg-sand-100"
+                        >
+                          <CreditCard size={15} />
+                          {t("manageSubscription")}
                         </Link>
                       )}
                       <button
