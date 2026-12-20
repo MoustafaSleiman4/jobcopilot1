@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { useLocale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { buildPageMetadata, type SeoLocale } from "@/lib/seo/site";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PricingCards from "@/components/PricingCards";
@@ -21,17 +22,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.pricing" });
-  const path = `/${locale}/pricing`;
-
-  return {
+  return buildPageMetadata({
+    locale: locale as SeoLocale,
+    path: "/pricing",
     title: t("title"),
     description: t("description"),
-    alternates: {
-      canonical: path,
-      languages: { en: "/en/pricing", ar: "/ar/pricing", "x-default": "/en/pricing" },
-    },
-    openGraph: { url: path },
-  };
+  });
 }
 
 const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://gulfjobcopilot.com").replace(/\/$/, "");

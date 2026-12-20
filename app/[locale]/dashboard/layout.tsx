@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import DashboardShell from "@/components/DashboardShell";
 import { createClient } from "@/lib/supabase/server";
+
+// Private area: never index (also blocked in robots.ts).
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 // The dashboard reads cookies (via the Supabase server client) to check for
 // a session, so it can never be statically prerendered — force that

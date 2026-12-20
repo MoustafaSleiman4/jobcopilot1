@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import EmployerDashboardShell from "@/components/EmployerDashboardShell";
 import { createClient } from "@/lib/supabase/server";
+
+// Private area: never index (also blocked in robots.ts).
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 // Reads cookies (session) and the database (company row) on every request —
 // can never be statically prerendered. Same reasoning as

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { buildPageMetadata, type SeoLocale } from "@/lib/seo/site";
 import EmployerLoginForm from "@/components/EmployerLoginForm";
 
 export async function generateMetadata({
@@ -9,21 +10,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.employerLogin" });
-  const path = `/${locale}/employer/login`;
-
-  return {
+  return buildPageMetadata({
+    locale: locale as SeoLocale,
+    path: "/employer/login",
     title: t("title"),
     description: t("description"),
-    alternates: {
-      canonical: path,
-      languages: {
-        en: "/en/employer/login",
-        ar: "/ar/employer/login",
-        "x-default": "/en/employer/login",
-      },
-    },
-    openGraph: { url: path },
-  };
+  });
 }
 
 export default function EmployerLoginPage() {

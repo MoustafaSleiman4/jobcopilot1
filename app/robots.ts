@@ -1,15 +1,23 @@
 import type { MetadataRoute } from "next";
-
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://gulfjobcopilot.com").replace(/\/$/, "");
+import { SITE_URL } from "@/lib/seo/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      // The dashboard is behind auth and shows nothing useful to a crawler
-      // (or to a logged-out visitor); API routes aren't pages at all.
-      disallow: ["/en/dashboard", "/ar/dashboard", "/api/"],
+      // Private / transactional areas: behind auth (or admin-only) and of no
+      // use to a crawler. `*` matches the locale segment (/en, /ar).
+      // forgot-password and reset-password are deliberately NOT blocked: they
+      // carry a noindex tag, and a crawler can only see that tag if it is
+      // allowed to fetch the page.
+      disallow: [
+        "/*/dashboard",
+        "/*/admin",
+        "/*/employer/dashboard",
+        "/*/employer/onboarding",
+        "/api/",
+      ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

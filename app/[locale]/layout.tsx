@@ -85,7 +85,24 @@ export async function generateMetadata({
     },
     icons: {
       icon: "/favicon.ico",
+      apple: "/apple-touch-icon.png",
     },
+    // Search-console ownership meta tags, driven by env vars so no code
+    // change is needed: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION and/or
+    // NEXT_PUBLIC_BING_SITE_VERIFICATION in Vercel if you prefer the
+    // HTML-tag method over DNS verification. Both are omitted when unset.
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? {
+          verification: {
+            ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+              ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+              : {}),
+            ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+              ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } }
+              : {}),
+          },
+        }
+      : {}),
   };
 }
 

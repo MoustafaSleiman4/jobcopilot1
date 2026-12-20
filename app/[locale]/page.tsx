@@ -14,6 +14,11 @@ import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import StatCounters, { type Stat } from "@/components/StatCounters";
 import { getHomeStats } from "@/lib/homeStats";
+import JsonLd from "@/components/seo/JsonLd";
+import { COUNTRIES } from "@/lib/seo/places";
+import { HOME_FAQ } from "@/lib/seo/homeFaq";
+import { SEO_UI } from "@/lib/seo/ui";
+import { SITE_NAME, absoluteUrl, isSeoLocale } from "@/lib/seo/site";
 import {
   FileText,
   Search,
@@ -188,13 +193,31 @@ export default async function HomePage({
     },
   };
 
+  const seoLocale = isSeoLocale(locale) ? locale : "en";
+  const seoUi = SEO_UI[seoLocale];
+  const faq = HOME_FAQ[seoLocale];
+  const extraLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: absoluteUrl(`/${seoLocale}`),
+      inLanguage: seoLocale,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ];
+
   return (
     <div className="flex min-h-screen flex-col">
-      <script
-        type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={[jsonLd, ...extraLd]} />
       <Navbar />
 
       <main className="flex-1">
@@ -280,7 +303,7 @@ export default async function HomePage({
                 <HideIfPro>
                   <Link
                     href="/pricing"
-                    className="w-full rounded-full border border-border bg-background px-6 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-emerald-300 hover:bg-emerald-50 sm:w-auto sm:px-8 sm:py-3 sm:text-base"
+                    className="w-full rounded-full border border-border bg-background px-6 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-emerald-400 hover:bg-emerald-50 sm:w-auto sm:px-8 sm:py-3 sm:text-base"
                   >
                     {t("ctaSecondary")}
                   </Link>
@@ -431,7 +454,7 @@ export default async function HomePage({
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4 transition-colors hover:border-emerald-300"
+                      className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4 transition-colors hover:border-emerald-400"
                     >
                       <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
                         <svg viewBox="0 0 24 24" fill="none" className="h-4.5 w-4.5">
@@ -488,6 +511,51 @@ export default async function HomePage({
                 </ScrollReveal>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* Browse jobs by country — real crawlable links into the country
+            pages (the homepage previously linked to nothing but pricing). */}
+        <section className="border-t border-border bg-sand-100/50 py-16 sm:py-20" aria-labelledby="browse-countries">
+          <div className="mx-auto max-w-6xl px-6">
+            <h2 id="browse-countries" className="text-center text-3xl font-bold text-foreground sm:text-4xl">
+              {seoUi.homeBrowseTitle}
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-center text-foreground/70">{seoUi.homeBrowseSubtitle}</p>
+            <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {COUNTRIES.map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={`/jobs/${c.slug}`}
+                    className="block rounded-2xl border border-border bg-surface px-5 py-4 text-sm font-semibold text-foreground transition-colors hover:border-emerald-400 hover:text-emerald-700"
+                  >
+                    {c[seoLocale].h1}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-center text-sm">
+              <Link href="/jobs" className="font-semibold text-emerald-700 hover:underline">
+                {seoUi.allCountries} →
+              </Link>
+            </p>
+          </div>
+        </section>
+
+        {/* Visible FAQ — same content as the FAQPage JSON-LD above. */}
+        <section className="py-16 sm:py-20" aria-labelledby="home-faq">
+          <div className="mx-auto max-w-3xl px-6">
+            <h2 id="home-faq" className="text-center text-3xl font-bold text-foreground sm:text-4xl">
+              {seoUi.homeFaqTitle}
+            </h2>
+            <dl className="mt-10 space-y-6">
+              {faq.map((f) => (
+                <div key={f.q} className="rounded-2xl border border-border bg-surface p-5">
+                  <dt className="text-base font-semibold text-foreground">{f.q}</dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-foreground/70">{f.a}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 

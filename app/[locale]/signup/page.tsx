@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
+import { buildPageMetadata, type SeoLocale } from "@/lib/seo/site";
 import SignupForm from "@/components/SignupForm";
 
 // See pricing/page.tsx's generateMetadata comment — same fix, applied here
@@ -14,17 +15,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.signup" });
-  const path = `/${locale}/signup`;
-
-  return {
+  return buildPageMetadata({
+    locale: locale as SeoLocale,
+    path: "/signup",
     title: t("title"),
     description: t("description"),
-    alternates: {
-      canonical: path,
-      languages: { en: "/en/signup", ar: "/ar/signup", "x-default": "/en/signup" },
-    },
-    openGraph: { url: path },
-  };
+  });
 }
 
 export default function SignupPage() {

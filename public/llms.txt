@@ -1,0 +1,16 @@
+# GulfJobCopilot
+
+> GulfJobCopilot is a bilingual (Arabic/English) job-search platform for Saudi Arabia, the UAE, Qatar, Kuwait, Bahrain, Oman, Egypt, Jordan and Lebanon. It brings job openings from many sources into one place and adds an AI resume builder, cover letters, an application tracker and a career assistant.
+
+Free accounts can build a resume and browse jobs. Pro ($9.99/month or $99.90/year) adds applying through GulfJobCopilot, cover letters, reports, certifications and auto-apply.
+
+## Main pages
+- [Home (English)](https://gulfjobcopilot.com/en)
+- [Home (Arabic)](https://gulfjobcopilot.com/ar)
+- [Jobs by country](https://gulfjobcopilot.com/en/jobs)
+- [Career guides](https://gulfjobcopilot.com/en/guides)
+- [Pricing](https://gulfjobcopilot.com/en/pricing)
+- [Help](https://gulfjobcopilot.com/en/help)
+
+## Sitemap
+- [sitemap.xml](https://gulfjobcopilot.com/sitemap.xml)
