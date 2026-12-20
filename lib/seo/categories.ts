@@ -6,7 +6,12 @@ import type { SeoLocale } from "./site";
 // unique is the live, place-specific job data rendered on it.
 export type Category = {
   slug: string;
-  industry: string;
+  /** Exact retrieved_jobs.industry value (field pages). */
+  industry?: string;
+  /** Case-insensitive regex source matched against the job title (role pages). */
+  titleRe?: string;
+  /** Matches retrieved_jobs.work_type exactly (e.g. "remote"). */
+  workType?: string;
   name: Record<SeoLocale, string>;
   blurb: Record<SeoLocale, string>;
   tips: Record<SeoLocale, string[]>;
@@ -186,6 +191,102 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
+
+function role(
+  slug: string,
+  titleRe: string,
+  en: string,
+  ar: string,
+  blurbEn: string,
+  blurbAr: string,
+  tipsEn: string[],
+  tipsAr: string[]
+): Category {
+  return { slug, titleRe, name: { en, ar }, blurb: { en: blurbEn, ar: blurbAr }, tips: { en: tipsEn, ar: tipsAr } };
+}
+
+const COMMON_EN = "Tailor your CV to the job description and keep it to one or two pages.";
+const COMMON_AR = "خصّص سيرتك الذاتية لوصف الوظيفة واجعلها في صفحة أو صفحتين.";
+
+export const ROLES: Category[] = [
+  role("engineer", "engineer", "Engineer", "مهندس",
+    "Engineer vacancies span software, civil, mechanical, electrical, network and site roles.",
+    "تشمل وظائف المهندسين البرمجيات والمدني والميكانيكي والكهربائي والشبكات والمواقع.",
+    ["Name the engineering discipline and the tools or standards you work with.", "List projects with scale and your role.", COMMON_EN],
+    ["حدد تخصصك الهندسي والأدوات أو المعايير التي تعمل بها.", "اذكر المشاريع وحجمها ودورك فيها.", COMMON_AR]),
+  role("developer", "developer", "Developer", "مطوّر",
+    "Developer vacancies include full-stack, front-end, back-end, mobile and application development roles.",
+    "تشمل وظائف المطورين تطوير الواجهات الكاملة والأمامية والخلفية والجوال والتطبيقات.",
+    ["List your languages and frameworks near the top.", "Link GitHub or live projects.", COMMON_EN],
+    ["اذكر لغات البرمجة والأطر في أعلى السيرة.", "أضف رابط GitHub أو مشاريع منشورة.", COMMON_AR]),
+  role("manager", "manager", "Manager", "مدير",
+    "Manager vacancies cover project, product, operations, sales, marketing, finance and general management roles.",
+    "تشمل وظائف المديرين إدارة المشاريع والمنتجات والعمليات والمبيعات والتسويق والمالية والإدارة العامة.",
+    ["Show team size, budget and results you were accountable for.", "Lead with outcomes rather than duties.", COMMON_EN],
+    ["أظهر حجم الفريق والميزانية والنتائج التي كنت مسؤولًا عنها.", "ابدأ بالنتائج بدل المهام.", COMMON_AR]),
+  role("project-manager", "project manager", "Project Manager", "مدير مشروع",
+    "Project manager vacancies cover IT, construction, engineering, marketing and business projects.",
+    "تشمل وظائف مديري المشاريع مشاريع التقنية والإنشاءات والهندسة والتسويق والأعمال.",
+    ["Mention project value, duration and team size.", "List methodologies and certifications you hold.", COMMON_EN],
+    ["اذكر قيمة المشروع ومدته وحجم الفريق.", "اذكر المنهجيات والشهادات التي تحملها.", COMMON_AR]),
+  role("sales", "\\bsales\\b", "Sales", "مبيعات",
+    "Sales vacancies include sales executives, representatives, account managers and business development roles.",
+    "تشمل وظائف المبيعات مسؤولي المبيعات والمندوبين ومديري الحسابات وتطوير الأعمال.",
+    ["Lead with targets met and revenue closed.", "Name the products and customer types you sold to.", COMMON_EN],
+    ["ابدأ بالمستهدفات المحققة والإيرادات المغلقة.", "اذكر المنتجات وأنواع العملاء.", COMMON_AR]),
+  role("analyst", "analyst", "Analyst", "محلل",
+    "Analyst vacancies include data, business, financial, systems and security analysts.",
+    "تشمل وظائف المحللين تحليل البيانات والأعمال والمالية والأنظمة والأمن.",
+    ["List the tools you use, such as SQL, Excel, Power BI or Python.", "Show decisions your analysis changed.", COMMON_EN],
+    ["اذكر الأدوات التي تستخدمها مثل SQL وExcel وPower BI وPython.", "أظهر القرارات التي غيّرها تحليلك.", COMMON_AR]),
+  role("designer", "designer", "Designer", "مصمم",
+    "Designer vacancies include graphic, UI/UX, product and brand designers.",
+    "تشمل وظائف المصممين المصمم الجرافيكي وواجهات وتجربة المستخدم والمنتجات والهوية.",
+    ["Link a portfolio.", "Show your process and results.", COMMON_EN],
+    ["أضف رابط أعمالك.", "اعرض خطوات عملك ونتائجه.", COMMON_AR]),
+  role("customer-service", "customer (service|support|success)", "Customer Service", "خدمة العملاء",
+    "Customer service vacancies include support agents, customer success and client-care roles.",
+    "تشمل وظائف خدمة العملاء موظفي الدعم ونجاح العملاء ورعاية العملاء.",
+    ["State the languages you support customers in.", "Show service results such as response time or satisfaction.", COMMON_EN],
+    ["اذكر اللغات التي تدعم بها العملاء.", "أظهر نتائج الخدمة مثل زمن الاستجابة أو الرضا.", COMMON_AR]),
+  role("hr", "(\\bhr\\b|human resources|recruit|talent acquisition)", "HR & Recruitment", "الموارد البشرية والتوظيف",
+    "HR vacancies include recruiters, HR business partners, payroll and talent acquisition roles.",
+    "تشمل وظائف الموارد البشرية المستقطبين وشركاء الأعمال والرواتب واستقطاب المواهب.",
+    ["Mention hiring volumes and the HR systems you use.", "Add HR certifications.", COMMON_EN],
+    ["اذكر حجم التوظيف وأنظمة الموارد البشرية التي تستخدمها.", "أضف شهادات الموارد البشرية.", COMMON_AR]),
+  role("devops-cloud", "(devops|cloud|sre\\b|infrastructure)", "DevOps & Cloud", "ديف أوبس والحوسبة السحابية",
+    "DevOps and cloud vacancies include DevOps, site reliability, cloud and infrastructure engineers.",
+    "تشمل وظائف ديف أوبس والسحابة مهندسي ديف أوبس وموثوقية المواقع والسحابة والبنية التحتية.",
+    ["List cloud platforms, CI/CD and infrastructure-as-code tools.", "Show uptime or deployment improvements.", COMMON_EN],
+    ["اذكر منصات السحابة وأدوات CI/CD والبنية ككود.", "أظهر تحسن التوفر أو النشر.", COMMON_AR]),
+  role("accountant", "account(ant|ing)", "Accountant", "محاسب",
+    "Accounting vacancies include accountants, senior accountants, accounts payable and receivable and finance officers.",
+    "تشمل وظائف المحاسبة المحاسبين والمحاسبين الأوائل والحسابات الدائنة والمدينة وموظفي المالية.",
+    ["List accounting systems and qualifications.", "State the volumes you handled.", COMMON_EN],
+    ["اذكر أنظمة المحاسبة والمؤهلات.", "وضّح حجم العمل الذي تولّيته.", COMMON_AR]),
+  role("operations", "operations", "Operations", "عمليات",
+    "Operations vacancies include operations managers, executives, coordinators and logistics roles.",
+    "تشمل وظائف العمليات مديري العمليات والتنفيذيين والمنسقين واللوجستيات.",
+    ["Show efficiency gains and cost savings.", "List systems and processes you managed.", COMMON_EN],
+    ["أظهر مكاسب الكفاءة وتوفير التكاليف.", "اذكر الأنظمة والعمليات التي أدرتها.", COMMON_AR]),
+  { slug: "remote", workType: "remote", name: { en: "Remote", ar: "عن بُعد" },
+    blurb: { en: "Remote vacancies let you work from outside the office; check the employer's location or time-zone requirements before applying.", ar: "تتيح الوظائف عن بُعد العمل من خارج المكتب؛ تحقق من متطلبات الموقع أو المنطقة الزمنية لدى صاحب العمل قبل التقديم." },
+    tips: { en: ["Show experience working independently across time zones.", "List the collaboration tools you use.", COMMON_EN], ar: ["أظهر خبرتك في العمل باستقلالية عبر مناطق زمنية.", "اذكر أدوات التعاون التي تستخدمها.", COMMON_AR] } },
+];
+
+export const ALL_CATEGORIES: Category[] = [...CATEGORIES, ...ROLES];
+
+/** Does a live job belong to this field / role / work-type page? */
+export function jobMatches(
+  c: Category,
+  job: { title: string; industry: string | null; workType: string | null }
+): boolean {
+  if (c.industry) return job.industry === c.industry;
+  if (c.titleRe) return new RegExp(c.titleRe, "i").test(job.title);
+  if (c.workType) return job.workType === c.workType;
+  return false;
+}
+
 export function getCategory(slug: string): Category | undefined {
-  return CATEGORIES.find((c) => c.slug === slug);
+  return ALL_CATEGORIES.find((c) => c.slug === slug);
 }

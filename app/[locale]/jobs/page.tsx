@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { COUNTRIES, citiesOf } from "@/lib/seo/places";
-import { getPlaceJobs } from "@/lib/seo/liveJobs";
+import { getIndexableRegionPages, getPlaceJobs } from "@/lib/seo/liveJobs";
 import { SEO_UI } from "@/lib/seo/ui";
 import { absoluteUrl, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
 
@@ -27,7 +27,10 @@ export default async function JobsHubPage({ params }: { params: Promise<{ locale
   if (!isSeoLocale(locale)) notFound();
   const ui = SEO_UI[locale];
 
-  const counts = await Promise.all(COUNTRIES.map((c) => getPlaceJobs(c.slug, c.terms)));
+  const [counts, popular] = await Promise.all([
+    Promise.all(COUNTRIES.map((c) => getPlaceJobs(c.slug, c.terms))),
+    getIndexableRegionPages(),
+  ]);
 
   const jsonLd = [
     {
@@ -95,6 +98,26 @@ export default async function JobsHubPage({ params }: { params: Promise<{ locale
               );
             })}
           </ul>
+
+          {popular.length > 0 && (
+            <section className="mt-12" aria-labelledby="popular">
+              <h2 id="popular" className="text-2xl font-bold text-foreground">
+                {locale === "ar" ? "عمليات بحث شائعة" : "Popular job searches"}
+              </h2>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {popular.map((p) => (
+                  <li key={p.category.slug}>
+                    <Link
+                      href={`/jobs/all/${p.category.slug}`}
+                      className="inline-block rounded-full border border-border px-4 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
+                    >
+                      {locale === "ar" ? `وظائف ${p.category.name.ar}` : `${p.category.name.en} jobs`} ({p.total})
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <p className="mt-10 text-sm text-foreground/70">
             <Link href="/guides" className="font-semibold text-emerald-700 hover:underline">

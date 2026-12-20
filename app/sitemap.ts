@@ -3,7 +3,7 @@ import { routing } from "@/i18n/routing";
 import { CONTENT_UPDATED, SITE_URL } from "@/lib/seo/site";
 import { PLACES } from "@/lib/seo/places";
 import { GUIDES } from "@/lib/seo/guides";
-import { getIndexableCombos } from "@/lib/seo/liveJobs";
+import { getIndexableCombos, getIndexableRegionPages } from "@/lib/seo/liveJobs";
 
 // Only public, indexable routes. Private areas (dashboard, admin, employer
 // dashboard/onboarding) are left out here and blocked in robots.ts; the
@@ -15,13 +15,21 @@ import { getIndexableCombos } from "@/lib/seo/liveJobs";
 // from sites that do that.
 type Entry = { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" };
 
-function entries(combos: { place: { slug: string }; category: { slug: string } }[]): Entry[] {
+function entries(
+  combos: { place: { slug: string }; category: { slug: string } }[],
+  regionPages: { category: { slug: string } }[]
+): Entry[] {
   return [
     { path: "", priority: 1, changeFrequency: "weekly" },
     { path: "/jobs", priority: 0.9, changeFrequency: "daily" },
     ...PLACES.map((p) => ({
       path: `/jobs/${p.slug}`,
       priority: p.kind === "country" ? 0.8 : 0.7,
+      changeFrequency: "daily" as const,
+    })),
+    ...regionPages.map((r) => ({
+      path: `/jobs/all/${r.category.slug}`,
+      priority: 0.7,
       changeFrequency: "daily" as const,
     })),
     ...combos.map((c) => ({
@@ -41,8 +49,8 @@ function entries(combos: { place: { slug: string }; category: { slug: string } }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Field x place pages only when there are enough live jobs (see MIN_COMBO_JOBS).
-  const combos = await getIndexableCombos();
-  return entries(combos).flatMap(({ path, priority, changeFrequency }) =>
+  const [combos, regionPages] = await Promise.all([getIndexableCombos(), getIndexableRegionPages()]);
+  return entries(combos, regionPages).flatMap(({ path, priority, changeFrequency }) =>
     routing.locales.map((locale) => ({
       url: `${SITE_URL}/${locale}${path}`,
       lastModified: new Date(CONTENT_UPDATED),

@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PLACES, getPlace, type Place } from "./places";
-import { CATEGORIES, MIN_COMBO_JOBS, type Category } from "./categories";
+import { ALL_CATEGORIES, MIN_COMBO_JOBS, jobMatches, type Category } from "./categories";
 
 // Live, real numbers for the public "Jobs in <place>" pages — so each page has
 // genuinely fresh, place-specific content that changes as the jobs feed does,
@@ -59,7 +59,7 @@ async function fetchPlaceJobs(terms: string[]): Promise<PlaceJobs | null> {
       total: count ?? data.length,
       jobs: data.slice(0, LATEST_LIMIT).map((row) => ({
         id: row.id as string,
-        title: row.title as string,
+        title: cleanTitle(row.title as string),
         company: (row.company as string | null) ?? null,
         location: (row.location as string | null) ?? null,
         workType: (row.work_type as string | null) ?? null,
@@ -93,6 +93,11 @@ export async function getPlaceJobs(slug: string, terms: string[]): Promise<Place
 
 const MAX_INDEX_ROWS = 4000;
 
+/** Some scraped titles carry encoding debris ("Â ", stray control chars). */
+function cleanTitle(raw: string): string {
+  return raw.replace(/[\u00c2\u00c3][\u00a0\s]?/g, "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
+}
+
 async function fetchFreshIndex(): Promise<LiveJob[] | null> {
   try {
     const admin = createAdminClient();
@@ -109,7 +114,7 @@ async function fetchFreshIndex(): Promise<LiveJob[] | null> {
       for (const r of data) {
         rows.push({
           id: r.id as string,
-          title: r.title as string,
+          title: cleanTitle(r.title as string),
           company: (r.company as string | null) ?? null,
           location: (r.location as string | null) ?? null,
           workType: (r.work_type as string | null) ?? null,
@@ -143,11 +148,11 @@ function matchPlace(rows: LiveJob[], place: Place): LiveJob[] {
 
 export async function getComboJobs(placeSlug: string, categorySlug: string): Promise<ComboJobs | null> {
   const place = getPlace(placeSlug);
-  const category = CATEGORIES.find((c) => c.slug === categorySlug);
+  const category = ALL_CATEGORIES.find((c) => c.slug === categorySlug);
   if (!place || !category) return null;
   const rows = await getFreshIndex();
   if (!rows) return null;
-  const jobs = matchPlace(rows, place).filter((r) => r.industry === category.industry);
+  const jobs = matchPlace(rows, place).filter((r) => jobMatches(category, r));
   return { total: jobs.length, jobs: jobs.slice(0, 20) };
 }
 
@@ -158,10 +163,32 @@ export async function getIndexableCombos(): Promise<{ place: Place; category: Ca
   const out: { place: Place; category: Category; total: number }[] = [];
   for (const place of PLACES) {
     const inPlace = matchPlace(rows, place);
-    for (const category of CATEGORIES) {
-      const total = inPlace.filter((r) => r.industry === category.industry).length;
+    for (const category of ALL_CATEGORIES) {
+      const total = inPlace.filter((r) => jobMatches(category, r)).length;
       if (total >= MIN_COMBO_JOBS) out.push({ place, category, total });
     }
+  }
+  return out;
+}
+
+// Region-wide ("Engineer jobs in the Gulf & Middle East") pages: every fresh job
+// matching the field / role, regardless of place.
+export async function getRegionJobs(categorySlug: string): Promise<ComboJobs | null> {
+  const category = ALL_CATEGORIES.find((c) => c.slug === categorySlug);
+  if (!category) return null;
+  const rows = await getFreshIndex();
+  if (!rows) return null;
+  const jobs = rows.filter((r) => jobMatches(category, r));
+  return { total: jobs.length, jobs: jobs.slice(0, 20) };
+}
+
+export async function getIndexableRegionPages(): Promise<{ category: Category; total: number }[]> {
+  const rows = await getFreshIndex();
+  if (!rows) return [];
+  const out: { category: Category; total: number }[] = [];
+  for (const category of ALL_CATEGORIES) {
+    const total = rows.filter((r) => jobMatches(category, r)).length;
+    if (total >= MIN_COMBO_JOBS) out.push({ category, total });
   }
   return out;
 }
