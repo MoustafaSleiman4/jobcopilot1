@@ -29,9 +29,14 @@ export type PlaceJobs = {
   total: number;
   jobs: LiveJob[];
   industries: { name: string; count: number }[];
+  /** Employers with the most open roles among the scanned jobs. */
+  companies: { name: string; count: number }[];
+  remote: number;
+  hybrid: number;
+  scanned: number;
 };
 
-const LATEST_LIMIT = 8;
+const LATEST_LIMIT = 20;
 const SCAN_LIMIT = 1000; // rows scanned to build the industry breakdown
 
 async function fetchPlaceJobs(terms: string[]): Promise<PlaceJobs | null> {
@@ -55,8 +60,28 @@ async function fetchPlaceJobs(terms: string[]): Promise<PlaceJobs | null> {
       byIndustry.set(name, (byIndustry.get(name) ?? 0) + 1);
     }
 
+    const byCompany = new Map<string, number>();
+    let remote = 0;
+    let hybrid = 0;
+    for (const row of data) {
+      const company = (row.company as string | null)?.trim();
+      if (company && company.length > 1 && company.length < 60 && !/confidential/i.test(company)) {
+        byCompany.set(company, (byCompany.get(company) ?? 0) + 1);
+      }
+      if (row.work_type === "remote") remote++;
+      else if (row.work_type === "hybrid") hybrid++;
+    }
+
     return {
       total: count ?? data.length,
+      companies: [...byCompany.entries()]
+        .filter(([, n]) => n >= 2)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([name, n]) => ({ name, count: n })),
+      remote,
+      hybrid,
+      scanned: data.length,
       jobs: data.slice(0, LATEST_LIMIT).map((row) => ({
         id: row.id as string,
         title: cleanTitle(row.title as string),

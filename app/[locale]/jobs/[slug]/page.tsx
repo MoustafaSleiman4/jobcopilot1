@@ -17,11 +17,36 @@ export function generateStaticParams() {
   return LOCALES.flatMap((locale) => PLACES.map((p) => ({ locale, slug: p.slug })));
 }
 
+function monthYear(locale: "en" | "ar", d = new Date()): string {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : "en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(d);
+}
+
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { locale, slug } = await params;
   const place = getPlace(slug);
   if (!place || !isSeoLocale(locale)) return {};
   const copy = place[locale];
+  const live = await getPlaceJobs(place.slug, place.terms);
+  // With live data the title leads with the exact search phrase plus a real,
+  // current count and month; without it, fall back to the static copy.
+  if (live && live.total >= 3) {
+    const n = live.total.toLocaleString("en-US");
+    const when = monthYear(locale);
+    const fields = live.industries.slice(0, 3).map((i) => i.name).join(", ");
+    const title =
+      locale === "ar"
+        ? `${copy.h1} – ${n} وظيفة شاغرة (${when})`
+        : `${copy.h1} – ${n} Open Roles (${when})`;
+    const description =
+      locale === "ar"
+        ? `${n} وظيفة شاغرة في ${place.name.ar} محدّثة ${when}${fields ? ` في مجالات مثل ${fields}` : ""}. تصفّح الوظائف حسب المجال وأعدّ سيرتك الذاتية بالذكاء الاصطناعي.`
+        : `${n} live job openings in ${place.name.en}, updated ${when}${fields ? ` — hiring in ${fields} and more` : ""}. Browse by field, see top employers and build an AI-enhanced resume.`;
+    return buildPageMetadata({ locale, path: `/jobs/${place.slug}`, title, description });
+  }
   return buildPageMetadata({
     locale,
     path: `/jobs/${place.slug}`,
@@ -103,6 +128,9 @@ export default async function PlacePage({ params }: { params: Promise<Params> })
                 {ui.liveOpenings(live!.total)}
               </p>
             )}
+            {showLive && (
+              <p className="mt-2 text-xs text-foreground/50">{ui.updatedOn(monthYear(locale))}</p>
+            )}
             <div className="mt-5 space-y-4 text-base leading-relaxed text-foreground/80">
               {copy.intro.map((para, i) => (
                 <p key={i}>{para}</p>
@@ -147,6 +175,30 @@ export default async function PlacePage({ params }: { params: Promise<Params> })
                   {ui.seeMatches}
                 </Link>
               </p>
+
+              {ui.workTypesLine(live!.remote, live!.hybrid, placeName) && (
+                <p className="mt-4 text-sm text-foreground/70">
+                  {ui.workTypesLine(live!.remote, live!.hybrid, placeName)}
+                </p>
+              )}
+
+              {live!.companies.length > 0 && (
+                <div className="mt-8">
+                  <h3 className="text-base font-semibold text-foreground">{ui.topEmployers(placeName)}</h3>
+                  <p className="mt-1 text-xs text-foreground/50">{ui.employersNote(live!.scanned)}</p>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {live!.companies.map((c) => (
+                      <li
+                        key={c.name}
+                        dir="auto"
+                        className="rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground/70"
+                      >
+                        {c.name} · {c.count}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {live!.industries.length > 0 && (
                 <div className="mt-8">

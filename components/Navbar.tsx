@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import { LayoutDashboard, LogOut, Menu, X, Tag, Briefcase, Sun, Moon } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, X, Tag, Briefcase, Search, Sun, Moon } from "lucide-react";
 import Logo from "./Logo";
 import LocaleSwitcher from "./LocaleSwitcher";
 import { useAuthUser } from "@/lib/useAuthUser";
@@ -94,6 +94,13 @@ export default function Navbar() {
               no need to keep pointing them at pricing. Styled as a visible
               pill (border + hover fill) rather than plain text so it reads
               as clickable, not as static label copy. */}
+          <Link
+            href="/jobs"
+            className="flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-foreground/80 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+          >
+            <Search size={15} />
+            {t("browseJobs")}
+          </Link>
           {showPricing && (
             <Link
               href="/pricing"
@@ -222,6 +229,14 @@ export default function Navbar() {
       {mobileNavOpen && (
         <div className="border-t border-border/80 bg-background px-6 py-3 md:hidden">
           <div className="flex flex-col gap-1.5 text-sm font-semibold text-foreground/80">
+            <Link
+              href="/jobs"
+              onClick={() => setMobileNavOpen(false)}
+              className="flex items-center gap-2.5 rounded-lg border border-border px-3.5 py-3 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+            >
+              <Search size={16} />
+              {t("browseJobs")}
+            </Link>
             {showPricing && (
               <Link
                 href="/pricing"

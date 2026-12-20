@@ -18,6 +18,10 @@ export type SeoUi = {
   liveNote: string;
   latestOpenings: (place: string) => string;
   topFields: string;
+  topEmployers: (place: string) => string;
+  employersNote: (n: number) => string;
+  workTypesLine: (remote: number, hybrid: number, place: string) => string;
+  updatedOn: (d: string) => string;
   sectorsTitle: (place: string) => string;
   tipsTitle: string;
   faqTitle: string;
@@ -75,6 +79,13 @@ export const SEO_UI: Record<SeoLocale, SeoUi> = {
     liveNote: "From our live jobs feed, refreshed regularly.",
     latestOpenings: (p) => `Latest openings in ${p}`,
     topFields: "Fields with the most openings",
+    topEmployers: (p) => `Employers hiring in ${p}`,
+    employersNote: (n) => `Companies with the most open roles among the latest ${n.toLocaleString("en-US")} openings in our feed.`,
+    workTypesLine: (r, h, p) =>
+      [r > 0 ? `${r.toLocaleString("en-US")} remote` : "", h > 0 ? `${h.toLocaleString("en-US")} hybrid` : ""].filter(Boolean).length
+        ? `Among the latest ${p} openings, ${[r > 0 ? `${r.toLocaleString("en-US")} are remote` : "", h > 0 ? `${h.toLocaleString("en-US")} are hybrid` : ""].filter(Boolean).join(" and ")}; the rest are on-site.`
+        : "",
+    updatedOn: (d) => `Updated ${d}`,
     sectorsTitle: (p) => `Sectors hiring in ${p}`,
     tipsTitle: "Tips for applying",
     faqTitle: "Frequently asked questions",
@@ -135,6 +146,13 @@ export const SEO_UI: Record<SeoLocale, SeoUi> = {
     liveNote: "من قاعدة وظائفنا الحية التي تُحدَّث باستمرار.",
     latestOpenings: (p) => `أحدث الوظائف في ${p}`,
     topFields: "المجالات الأكثر وظائف",
+    topEmployers: (p) => `الشركات التي توظّف في ${p}`,
+    employersNote: (n) => `الشركات الأكثر وظائف شاغرة ضمن أحدث ${n.toLocaleString("en-US")} وظيفة في قاعدتنا.`,
+    workTypesLine: (r, h, p) =>
+      r > 0 || h > 0
+        ? `ضمن أحدث وظائف ${p}، ${[r > 0 ? `${r.toLocaleString("en-US")} عن بُعد` : "", h > 0 ? `${h.toLocaleString("en-US")} هجينة` : ""].filter(Boolean).join(" و")}، والباقي حضورية.`
+        : "",
+    updatedOn: (d) => `آخر تحديث: ${d}`,
     sectorsTitle: (p) => `القطاعات التي توظّف في ${p}`,
     tipsTitle: "نصائح للتقديم",
     faqTitle: "الأسئلة الشائعة",

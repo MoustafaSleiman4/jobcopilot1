@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getMessages, getTranslations } from "next-intl/server";
+import { getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 // Self-hosted fonts (no runtime fetch to Google Fonts required).
@@ -29,10 +29,15 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "home" });
-
-  const title = `GulfJobCopilot — ${t("title")}`;
-  const description = t("subtitle");
+  // Job-search-led title/description for search results (the on-page hero keeps
+  // its own copy): the exact phrases people type are in the snippet.
+  const isAr = locale === "ar";
+  const title = isAr
+    ? "GulfJobCopilot — وظائف في دبي والسعودية وقطر والخليج | سيرة ذاتية بالذكاء الاصطناعي"
+    : "GulfJobCopilot — Jobs in Dubai, Saudi Arabia, Qatar & the Gulf | AI Resume Builder";
+  const description = isAr
+    ? "ابحث عن وظائف شاغرة حقيقية في دبي والإمارات والسعودية وقطر والكويت والبحرين وعُمان ومصر والأردن ولبنان. أنشئ سيرة ذاتية بالذكاء الاصطناعي واحصل على وظائف مناسبة وقدّم بالعربية أو الإنجليزية."
+    : "Search live job openings in Dubai, the UAE, Saudi Arabia, Qatar, Kuwait, Bahrain, Oman, Egypt, Jordan and Lebanon. Build an AI-enhanced resume, get matched to real openings and apply in Arabic or English.";
   const path = `/${locale}`;
 
   return {
