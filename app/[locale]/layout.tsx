@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
+import Script from "next/script";
 import { routing } from "@/i18n/routing";
 // Self-hosted fonts (no runtime fetch to Google Fonts required).
 import "@fontsource/inter/400.css";
@@ -161,6 +162,13 @@ export default async function LocaleLayout({
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
         </NextIntlClientProvider>
+        {/* Vercel Web Analytics (cookieless visitor / page-view counts). The
+            script is served by Vercel itself once Web Analytics is enabled
+            for the project; before that it is a harmless 404. */}
+        <Script id="vercel-analytics-init" strategy="afterInteractive">
+          {`window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };`}
+        </Script>
+        <Script src="/_vercel/insights/script.js" strategy="afterInteractive" defer />
       </body>
     </html>
   );
