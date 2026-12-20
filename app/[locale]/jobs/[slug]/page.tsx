@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import { PLACES, citiesOf, getPlace } from "@/lib/seo/places";
-import { getPlaceJobs } from "@/lib/seo/liveJobs";
+import { getPlaceJobs, getIndexableCombos } from "@/lib/seo/liveJobs";
 import { SEO_UI } from "@/lib/seo/ui";
 import { LOCALES, absoluteUrl, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
 import { CONTENT_UPDATED } from "@/lib/seo/site";
@@ -44,6 +44,7 @@ export default async function PlacePage({ params }: { params: Promise<Params> })
 
   const live = await getPlaceJobs(place.slug, place.terms);
   const showLive = !!live && live.total >= 3;
+  const fieldLinks = (await getIndexableCombos()).filter((c) => c.place.slug === place.slug);
 
   const crumbs: Crumb[] = [
     { name: ui.home, href: "/" },
@@ -164,6 +165,26 @@ export default async function PlacePage({ params }: { params: Promise<Params> })
                 </div>
               )}
             </section>
+          )}
+
+          {fieldLinks.length > 0 && (
+            <nav className="mt-12" aria-labelledby="fields-heading">
+              <h2 id="fields-heading" className="text-2xl font-bold text-foreground">
+                {locale === "ar" ? `تصفّح وظائف ${placeName} حسب المجال` : `Browse ${placeName} jobs by field`}
+              </h2>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {fieldLinks.map((c) => (
+                  <li key={c.category.slug}>
+                    <Link
+                      href={`/jobs/${place.slug}/${c.category.slug}`}
+                      className="inline-block rounded-full border border-border px-4 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
+                    >
+                      {c.category.name[locale]} ({c.total})
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           )}
 
           <section className="mt-12" aria-labelledby="sectors-heading">

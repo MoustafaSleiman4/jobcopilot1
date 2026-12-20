@@ -1,0 +1,191 @@
+import type { SeoLocale } from "./site";
+
+// Job fields used for the "<field> jobs in <place>" pages. `industry` is the
+// exact value stored in retrieved_jobs.industry. Copy is deliberately generic
+// about the field (no salary or legal claims); what makes each combined page
+// unique is the live, place-specific job data rendered on it.
+export type Category = {
+  slug: string;
+  industry: string;
+  name: Record<SeoLocale, string>;
+  blurb: Record<SeoLocale, string>;
+  tips: Record<SeoLocale, string[]>;
+};
+
+export const MIN_COMBO_JOBS = 8;
+
+export const CATEGORIES: Category[] = [
+  {
+    slug: "technology",
+    industry: "Technology/Software/IT",
+    name: { en: "Technology & IT", ar: "التقنية وتكنولوجيا المعلومات" },
+    blurb: {
+      en: "Technology roles cover software and web development, data, cloud and infrastructure, cybersecurity, IT support and product management.",
+      ar: "تشمل وظائف التقنية تطوير البرمجيات والويب والبيانات والحوسبة السحابية والبنية التحتية والأمن السيبراني والدعم التقني وإدارة المنتجات.",
+    },
+    tips: {
+      en: ["List the exact tools, languages and certifications you use, since recruiters and applicant tracking systems search for them.", "Link a portfolio, GitHub profile or project write-ups where you can.", "Quantify impact: systems shipped, users supported, downtime reduced."],
+      ar: ["اذكر الأدوات واللغات والشهادات التي تستخدمها بدقة، فالمسؤولون وأنظمة تتبع المتقدمين يبحثون عنها.", "أضف رابطًا لأعمالك أو حسابك على GitHub أو وصفًا لمشاريعك قدر الإمكان.", "اذكر الأثر بالأرقام: أنظمة أُطلقت أو مستخدمين تم دعمهم أو تقليل فترات التعطل."],
+    },
+  },
+  {
+    slug: "marketing",
+    industry: "Marketing",
+    name: { en: "Marketing", ar: "التسويق" },
+    blurb: {
+      en: "Marketing roles include digital and performance marketing, social media, content, brand, public relations and marketing management.",
+      ar: "تشمل وظائف التسويق التسويق الرقمي والأداء ووسائل التواصل والمحتوى والعلامة التجارية والعلاقات العامة وإدارة التسويق.",
+    },
+    tips: {
+      en: ["Show campaign results with numbers: reach, leads, conversion or return on ad spend.", "Name the platforms and tools you have run campaigns on.", "Include examples of Arabic and English content if you can write in both."],
+      ar: ["أظهر نتائج الحملات بالأرقام: الوصول والعملاء المحتملون والتحويل أو العائد على الإنفاق الإعلاني.", "اذكر المنصات والأدوات التي أدرت عليها حملات.", "أرفق أمثلة لمحتوى عربي وإنجليزي إن كنت تكتب باللغتين."],
+    },
+  },
+  {
+    slug: "finance",
+    industry: "Finance & Banking",
+    name: { en: "Finance & Banking", ar: "المالية والبنوك" },
+    blurb: {
+      en: "Finance roles include accounting, financial analysis, audit, treasury, banking operations, risk and compliance.",
+      ar: "تشمل وظائف المالية المحاسبة والتحليل المالي والتدقيق والخزينة وعمليات البنوك وإدارة المخاطر والالتزام.",
+    },
+    tips: {
+      en: ["List professional qualifications and the accounting or ERP systems you have used.", "State the size of the budgets, portfolios or teams you handled.", "Keep the CV precise and well structured, since accuracy is part of the role."],
+      ar: ["اذكر المؤهلات المهنية وأنظمة المحاسبة أو تخطيط الموارد التي استخدمتها.", "وضّح حجم الميزانيات أو المحافظ أو الفرق التي أدرتها.", "اجعل السيرة دقيقة ومنظمة، فالدقة جزء من طبيعة العمل."],
+    },
+  },
+  {
+    slug: "human-resources",
+    industry: "Human Resources",
+    name: { en: "Human Resources", ar: "الموارد البشرية" },
+    blurb: {
+      en: "Human resources roles cover recruitment and talent acquisition, HR operations, payroll, learning and development, and employee relations.",
+      ar: "تشمل وظائف الموارد البشرية الاستقطاب والتوظيف وعمليات الموارد البشرية والرواتب والتدريب والتطوير وعلاقات الموظفين.",
+    },
+    tips: {
+      en: ["Mention the HR systems you use and the volume of hiring or employees you supported.", "Highlight experience across more than one country or labour framework where relevant.", "Add HR certifications you hold."],
+      ar: ["اذكر أنظمة الموارد البشرية التي تستخدمها وحجم التوظيف أو عدد الموظفين الذين دعمتهم.", "أبرز خبرتك في أكثر من دولة أو إطار عمل عند الاقتضاء.", "أضف شهادات الموارد البشرية التي تحملها."],
+    },
+  },
+  {
+    slug: "sales",
+    industry: "Sales & Business Development",
+    name: { en: "Sales & Business Development", ar: "المبيعات وتطوير الأعمال" },
+    blurb: {
+      en: "Sales roles include account management, business development, inside and field sales, and regional sales leadership.",
+      ar: "تشمل وظائف المبيعات إدارة الحسابات وتطوير الأعمال والمبيعات الداخلية والميدانية وقيادة المبيعات الإقليمية.",
+    },
+    tips: {
+      en: ["Lead with numbers: quota attainment, revenue closed, accounts grown.", "Name the sectors and customer types you sold to.", "Mention the languages you can sell in."],
+      ar: ["ابدأ بالأرقام: تحقيق المستهدف والإيرادات المغلقة والحسابات التي نمّيتها.", "اذكر القطاعات وأنواع العملاء الذين بعت لهم.", "اذكر اللغات التي تستطيع البيع بها."],
+    },
+  },
+  {
+    slug: "operations-supply-chain",
+    industry: "Operations & Supply Chain",
+    name: { en: "Operations & Supply Chain", ar: "العمليات وسلاسل الإمداد" },
+    blurb: {
+      en: "Operations roles include logistics, procurement, warehousing, planning, project and operations management.",
+      ar: "تشمل وظائف العمليات اللوجستيات والمشتريات والمستودعات والتخطيط وإدارة المشاريع والعمليات.",
+    },
+    tips: {
+      en: ["Show efficiency gains: cost saved, lead time cut, on-time delivery rate.", "List the systems and processes you have managed.", "Mention relevant certifications."],
+      ar: ["أظهر مكاسب الكفاءة: التكلفة الموفّرة وتقليص المدة ونسبة التسليم في الموعد.", "اذكر الأنظمة والعمليات التي أدرتها.", "اذكر الشهادات ذات الصلة."],
+    },
+  },
+  {
+    slug: "customer-support",
+    industry: "Customer Support",
+    name: { en: "Customer Support", ar: "خدمة العملاء" },
+    blurb: {
+      en: "Customer support roles include customer service, call-centre and chat support, customer success and client relations.",
+      ar: "تشمل وظائف خدمة العملاء خدمة العملاء ومراكز الاتصال والدعم عبر المحادثة ونجاح العملاء وعلاقات العملاء.",
+    },
+    tips: {
+      en: ["State the languages you handle customers in.", "Show service results such as satisfaction scores or resolution times.", "Name the support tools and CRMs you know."],
+      ar: ["اذكر اللغات التي تتعامل بها مع العملاء.", "أظهر نتائج الخدمة مثل رضا العملاء أو أوقات الحل.", "اذكر أدوات الدعم وأنظمة إدارة العملاء التي تعرفها."],
+    },
+  },
+  {
+    slug: "design",
+    industry: "Design",
+    name: { en: "Design", ar: "التصميم" },
+    blurb: {
+      en: "Design roles include graphic, UI/UX, product, brand and motion design.",
+      ar: "تشمل وظائف التصميم التصميم الجرافيكي وتصميم واجهات وتجربة المستخدم وتصميم المنتجات والهوية والموشن.",
+    },
+    tips: {
+      en: ["A portfolio link matters more than the CV text.", "Show your process and the result for each project.", "Include work in both Arabic and Latin typography if you have it."],
+      ar: ["رابط أعمالك أهم من نص السيرة.", "اعرض خطوات عملك ونتيجة كل مشروع.", "أضف أعمالًا بالخط العربي واللاتيني إن وُجدت."],
+    },
+  },
+  {
+    slug: "engineering",
+    industry: "Construction & Engineering",
+    name: { en: "Construction & Engineering", ar: "الإنشاءات والهندسة" },
+    blurb: {
+      en: "Construction and engineering roles include civil, mechanical and electrical engineering, site and project management, and quantity surveying.",
+      ar: "تشمل وظائف الإنشاءات والهندسة الهندسة المدنية والميكانيكية والكهربائية وإدارة المواقع والمشاريع وحصر الكميات.",
+    },
+    tips: {
+      en: ["List project names, values and your role on each.", "Include professional registrations and software skills.", "Mention site safety training."],
+      ar: ["اذكر أسماء المشاريع وقيمها ودورك في كل منها.", "أضف التسجيلات المهنية والمهارات البرمجية.", "اذكر تدريب السلامة في المواقع."],
+    },
+  },
+  {
+    slug: "retail-ecommerce",
+    industry: "Retail & E-commerce",
+    name: { en: "Retail & E-commerce", ar: "التجزئة والتجارة الإلكترونية" },
+    blurb: {
+      en: "Retail and e-commerce roles include store and category management, merchandising, online marketplace and e-commerce operations.",
+      ar: "تشمل وظائف التجزئة والتجارة الإلكترونية إدارة المتاجر والفئات والعرض التجاري وعمليات المتاجر الإلكترونية.",
+    },
+    tips: {
+      en: ["Show sales growth, store or category results and inventory handling.", "Name the platforms and POS systems you have used.", "Mention customer-facing language skills."],
+      ar: ["أظهر نمو المبيعات ونتائج المتجر أو الفئة وإدارة المخزون.", "اذكر المنصات وأنظمة نقاط البيع التي استخدمتها.", "اذكر مهاراتك اللغوية في التعامل مع العملاء."],
+    },
+  },
+  {
+    slug: "hospitality-travel",
+    industry: "Aviation, Travel & Hospitality",
+    name: { en: "Aviation, Travel & Hospitality", ar: "الطيران والسفر والضيافة" },
+    blurb: {
+      en: "Aviation, travel and hospitality roles include airline and airport, hotel, tourism, events and guest-service positions.",
+      ar: "تشمل وظائف الطيران والسفر والضيافة الطيران والمطارات والفنادق والسياحة والفعاليات وخدمة الضيوف.",
+    },
+    tips: {
+      en: ["List the languages you speak, since guest-facing roles value them.", "Mention the brands, property types or airlines you worked for.", "Show service standards and guest-satisfaction results."],
+      ar: ["اذكر اللغات التي تتحدثها، فالوظائف المواجهة للضيوف تقدّرها.", "اذكر العلامات وأنواع المنشآت أو شركات الطيران التي عملت لديها.", "أظهر معايير الخدمة ونتائج رضا الضيوف."],
+    },
+  },
+  {
+    slug: "healthcare",
+    industry: "Healthcare",
+    name: { en: "Healthcare", ar: "الرعاية الصحية" },
+    blurb: {
+      en: "Healthcare roles include clinical, nursing, allied health, pharmacy and healthcare administration positions.",
+      ar: "تشمل وظائف الرعاية الصحية الوظائف السريرية والتمريض والمهن الصحية المساندة والصيدلة والإدارة الصحية.",
+    },
+    tips: {
+      en: ["List licences and registrations clearly and check the licensing requirements of the country you apply to.", "State your specialty, setting and years of experience.", "Keep dates and qualifications exact."],
+      ar: ["اذكر التراخيص والتسجيلات بوضوح وتحقق من متطلبات الترخيص في الدولة التي تتقدم إليها.", "وضّح تخصصك وبيئة عملك وسنوات خبرتك.", "اجعل التواريخ والمؤهلات دقيقة."],
+    },
+  },
+  {
+    slug: "education",
+    industry: "Education",
+    name: { en: "Education", ar: "التعليم" },
+    blurb: {
+      en: "Education roles include teaching, school and university positions, training, curriculum and academic administration.",
+      ar: "تشمل وظائف التعليم التدريس والمدارس والجامعات والتدريب والمناهج والإدارة الأكاديمية.",
+    },
+    tips: {
+      en: ["List the subjects, levels and curricula you teach.", "Include teaching qualifications and relevant licences.", "Add results such as student progress or programmes you launched."],
+      ar: ["اذكر المواد والمستويات والمناهج التي تدرّسها.", "أضف مؤهلات التدريس والتراخيص ذات الصلة.", "أضف النتائج مثل تقدم الطلاب أو برامج أطلقتها."],
+    },
+  },
+];
+
+export function getCategory(slug: string): Category | undefined {
+  return CATEGORIES.find((c) => c.slug === slug);
+}

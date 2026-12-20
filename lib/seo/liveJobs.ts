@@ -1,5 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { PLACES, getPlace, type Place } from "./places";
+import { CATEGORIES, MIN_COMBO_JOBS, type Category } from "./categories";
 
 // Live, real numbers for the public "Jobs in <place>" pages — so each page has
 // genuinely fresh, place-specific content that changes as the jobs feed does,
@@ -80,4 +82,86 @@ export async function getPlaceJobs(slug: string, terms: string[]): Promise<Place
     revalidate: 3600,
   });
   return cached();
+}
+
+// ---------------------------------------------------------------------------
+// "<field> jobs in <place>" support. One cached pass over the fresh jobs feed
+// (title/company/location/industry only), matched to places in memory, so the
+// sitemap and every combined page share a single query per hour instead of one
+// per place x field.
+// ---------------------------------------------------------------------------
+
+const MAX_INDEX_ROWS = 4000;
+
+async function fetchFreshIndex(): Promise<LiveJob[] | null> {
+  try {
+    const admin = createAdminClient();
+    const now = new Date().toISOString();
+    const rows: LiveJob[] = [];
+    for (let from = 0; from < MAX_INDEX_ROWS; from += 1000) {
+      const { data, error } = await admin
+        .from("retrieved_jobs")
+        .select("id,title,company,location,work_type,industry")
+        .gt("expires_at", now)
+        .order("created_at", { ascending: false })
+        .range(from, from + 999);
+      if (error || !data) return rows.length ? rows : null;
+      for (const r of data) {
+        rows.push({
+          id: r.id as string,
+          title: r.title as string,
+          company: (r.company as string | null) ?? null,
+          location: (r.location as string | null) ?? null,
+          workType: (r.work_type as string | null) ?? null,
+          industry: (r.industry as string | null) ?? null,
+        });
+      }
+      if (data.length < 1000) break;
+    }
+    return rows;
+  } catch {
+    return null;
+  }
+}
+
+const getFreshIndex = unstable_cache(fetchFreshIndex, ["seo-fresh-index"], { revalidate: 3600 });
+
+/** Compile the same ILIKE patterns used in SQL (only % wildcards) to a regex. */
+function termsToRegex(terms: string[]): RegExp {
+  const parts = terms.map(
+    (t) => "^" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*") + "$"
+  );
+  return new RegExp(parts.join("|"), "i");
+}
+
+export type ComboJobs = { total: number; jobs: LiveJob[] };
+
+function matchPlace(rows: LiveJob[], place: Place): LiveJob[] {
+  const re = termsToRegex(place.terms);
+  return rows.filter((r) => r.location && re.test(r.location));
+}
+
+export async function getComboJobs(placeSlug: string, categorySlug: string): Promise<ComboJobs | null> {
+  const place = getPlace(placeSlug);
+  const category = CATEGORIES.find((c) => c.slug === categorySlug);
+  if (!place || !category) return null;
+  const rows = await getFreshIndex();
+  if (!rows) return null;
+  const jobs = matchPlace(rows, place).filter((r) => r.industry === category.industry);
+  return { total: jobs.length, jobs: jobs.slice(0, 20) };
+}
+
+/** All (place, category) pairs with enough live jobs to deserve their own page. */
+export async function getIndexableCombos(): Promise<{ place: Place; category: Category; total: number }[]> {
+  const rows = await getFreshIndex();
+  if (!rows) return [];
+  const out: { place: Place; category: Category; total: number }[] = [];
+  for (const place of PLACES) {
+    const inPlace = matchPlace(rows, place);
+    for (const category of CATEGORIES) {
+      const total = inPlace.filter((r) => r.industry === category.industry).length;
+      if (total >= MIN_COMBO_JOBS) out.push({ place, category, total });
+    }
+  }
+  return out;
 }

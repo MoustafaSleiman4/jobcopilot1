@@ -206,6 +206,14 @@ export default async function HomePage({
     },
     {
       "@context": "https://schema.org",
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: absoluteUrl("/"),
+      logo: absoluteUrl("/logo-mark.png"),
+      sameAs: SOCIAL_LINKS.map((s) => s.href),
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "FAQPage",
       mainEntity: faq.map((f) => ({
         "@type": "Question",
