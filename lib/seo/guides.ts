@@ -520,6 +520,336 @@ export const GUIDES: Guide[] = [
         "كن موجّهًا ومنظمًا وصبورًا. ويجمع GulfJobCopilot وظائف دبي والخليج، ويطابقها مع سيرتك الذاتية، ويحتفظ بطلباتك في متتبع واحد.",
     },
   },
+  {
+    slug: "resume-tips-for-fresh-graduates-in-the-gulf",
+    published: "2026-12-21",
+    en: {
+      title: "Resume Tips for Fresh Graduates Applying for Gulf Jobs",
+      description:
+        "How to write a strong first CV for jobs in the UAE, Saudi Arabia, Qatar and the wider Gulf: what to include without work experience, how to show skills and how to pass ATS screening.",
+      intro:
+        "Applying for your first job in the Gulf with little or no experience is competitive, but a clear, honest CV can still stand out. The goal is to show employers what you can already do, not to apologise for what you have not done yet.",
+      sections: [
+        {
+          h: "Lead with a short, specific summary",
+          p: ["Two or three lines are enough: your degree, the field you want to work in and one or two strengths. Name the type of role you are targeting so the reader knows at once that your CV is relevant."],
+        },
+        {
+          h: "Put education and projects first",
+          p: ["With limited experience, your degree, final-year project, relevant courses and certifications carry the page. Describe projects the way you would describe a job: what you did, which tools you used and what the result was."],
+        },
+        {
+          h: "Count internships, volunteering and part-time work",
+          bullets: [
+            "Internships and training programmes, even short ones.",
+            "Volunteering, student societies and competitions where you took responsibility.",
+            "Part-time or freelance work, described by what you achieved rather than only by title.",
+          ],
+        },
+        {
+          h: "Show skills employers can check",
+          p: ["List tools, software and languages you can genuinely use, and be accurate about your level. Arabic and English together are valuable in many Gulf workplaces, so state your language levels clearly."],
+        },
+        {
+          h: "Make it readable by software",
+          p: ["Many employers filter applications with applicant-tracking systems. Use one column, standard headings such as Education and Skills, and a plain file. Avoid tables, text boxes and putting contact details in the header."],
+        },
+        {
+          h: "Proofread and keep it to one page",
+          p: ["A one-page CV with no spelling mistakes beats a long one with filler. Ask a friend or mentor to read it before you send it."],
+        },
+      ],
+      takeaway:
+        "Be honest, specific and organised. GulfJobCopilot's resume builder gives you an ATS-friendly layout in English or Arabic, so you can focus on the content.",
+    },
+    ar: {
+      title: "نصائح السيرة الذاتية لحديثي التخرج الراغبين في وظائف الخليج",
+      description:
+        "كيف تكتب سيرتك الذاتية الأولى لوظائف الإمارات والسعودية وقطر والخليج: ماذا تضع دون خبرة عملية وكيف تُظهر مهاراتك وكيف تجتاز فرز أنظمة التتبع.",
+      intro:
+        "التقدم لأول وظيفة في الخليج دون خبرة أو بخبرة قليلة أمر تنافسي، لكن سيرة ذاتية واضحة وصادقة قادرة على أن تميّزك. الهدف أن تُظهر لصاحب العمل ما تستطيع فعله الآن، لا أن تعتذر عمّا لم تفعله بعد.",
+      sections: [
+        {
+          h: "ابدأ بملخص قصير ومحدد",
+          p: ["يكفي سطران أو ثلاثة: تخصصك والمجال الذي تريد العمل فيه وميزة أو ميزتان. وسمِّ نوع الوظيفة التي تستهدفها ليعرف القارئ فورًا أن سيرتك مناسبة."],
+        },
+        {
+          h: "قدّم التعليم والمشاريع أولًا",
+          p: ["مع الخبرة المحدودة، تحمل شهادتك ومشروع التخرج والمواد والدورات ذات الصلة الصفحة. صِف المشاريع كما تصف الوظيفة: ماذا فعلت وما الأدوات التي استخدمتها وما النتيجة."],
+        },
+        {
+          h: "احتسب التدريب والتطوع والعمل الجزئي",
+          bullets: [
+            "التدريب وبرامج التأهيل ولو كانت قصيرة.",
+            "التطوع والأندية الطلابية والمسابقات التي تحملت فيها مسؤولية.",
+            "العمل الجزئي أو الحر، مع وصف ما أنجزته لا مجرد المسمى.",
+          ],
+        },
+        {
+          h: "أظهر مهارات يمكن التحقق منها",
+          p: ["اذكر الأدوات والبرامج واللغات التي تجيدها فعلًا، وكن دقيقًا في وصف مستواك. والجمع بين العربية والإنجليزية قيّم في كثير من بيئات العمل الخليجية، فاذكر مستوى لغاتك بوضوح."],
+        },
+        {
+          h: "اجعلها قابلة للقراءة بالبرامج",
+          p: ["تفرز كثير من الشركات الطلبات بأنظمة تتبع المتقدمين. استخدم عمودًا واحدًا وعناوين معتادة مثل التعليم والمهارات وملفًا بسيطًا. وتجنب الجداول والمربعات النصية ووضع بيانات التواصل في الترويسة."],
+        },
+        {
+          h: "دقّق وأبقها في صفحة واحدة",
+          p: ["سيرة من صفحة واحدة بلا أخطاء إملائية أفضل من سيرة طويلة محشوة. اطلب من صديق أو مرشد قراءتها قبل الإرسال."],
+        },
+      ],
+      takeaway:
+        "كن صادقًا ومحددًا ومنظمًا. ويوفّر لك منشئ السيرة في GulfJobCopilot تنسيقًا متوافقًا مع أنظمة التتبع بالعربية أو الإنجليزية لتركّز على المحتوى.",
+    },
+  },
+  {
+    slug: "how-to-prepare-for-a-video-job-interview",
+    published: "2026-12-21",
+    en: {
+      title: "How to Prepare for a Video Job Interview",
+      description:
+        "A practical checklist for video interviews with Gulf employers: technology, setting, how to answer, time-zone checks and what to do afterwards.",
+      intro:
+        "First-round interviews with Gulf employers are often held by video, especially when you are applying from another country. A little preparation removes most of the avoidable problems.",
+      sections: [
+        {
+          h: "Test your technology the day before",
+          bullets: [
+            "Open the meeting link and check your camera, microphone and internet connection.",
+            "Close other apps and plug in your laptop.",
+            "Have a phone hotspot ready as a backup.",
+          ],
+        },
+        {
+          h: "Confirm the time zone",
+          p: ["Gulf countries do not all share the same time, and your own time zone may differ. Confirm the interview time in both zones in writing and set two reminders."],
+        },
+        {
+          h: "Choose a simple, quiet setting",
+          p: ["Sit facing a window or lamp so your face is lit, keep the background tidy and tell people at home that you are in an interview. Look at the camera when you speak."],
+        },
+        {
+          h: "Prepare your answers",
+          bullets: [
+            "A short introduction: who you are, what you do and why this role.",
+            "Two or three examples of results you achieved, with numbers where you can.",
+            "Questions about the team, the role and how success is measured.",
+            "Your notice period, availability and salary expectations, in case they ask.",
+          ],
+        },
+        {
+          h: "Dress and behave as you would in person",
+          p: ["Dress professionally from head to toe, in case you need to stand up. Be on time, greet everyone, and do not read from a script; keep brief notes beside your screen instead."],
+        },
+        {
+          h: "Follow up",
+          p: ["Send a short thank-you message within a day. Mention something specific from the conversation and restate your interest in the role."],
+        },
+      ],
+      takeaway:
+        "Preparation is the difference between a stressful call and a confident one. Use GulfJobCopilot to keep every application, interview date and follow-up in one place.",
+    },
+    ar: {
+      title: "كيف تستعد لمقابلة عمل عبر الفيديو",
+      description:
+        "قائمة عملية لمقابلات الفيديو مع أصحاب العمل في الخليج: التقنية والمكان وطريقة الإجابة والتحقق من فارق التوقيت وما تفعله بعد المقابلة.",
+      intro:
+        "كثيرًا ما تُجرى المقابلات الأولى مع الشركات الخليجية عبر الفيديو، خاصة إن كنت تتقدم من بلد آخر. قليل من الاستعداد يزيل معظم المشكلات التي يمكن تجنبها.",
+      sections: [
+        {
+          h: "اختبر التقنية قبل يوم",
+          bullets: [
+            "افتح رابط الاجتماع وتأكد من الكاميرا والميكروفون والإنترنت.",
+            "أغلق التطبيقات الأخرى وصل الحاسوب بالكهرباء.",
+            "جهّز نقطة اتصال من هاتفك كخطة بديلة.",
+          ],
+        },
+        {
+          h: "تأكد من فارق التوقيت",
+          p: ["لا تتفق دول الخليج كلها في التوقيت، وقد يختلف توقيتك أيضًا. أكّد موعد المقابلة بتوقيتي البلدين كتابةً وضع تذكيرين."],
+        },
+        {
+          h: "اختر مكانًا هادئًا وبسيطًا",
+          p: ["اجلس في مواجهة نافذة أو مصباح ليكون وجهك مضاءً، وأبقِ الخلفية مرتبة، وأخبر من في البيت أنك في مقابلة. وانظر إلى الكاميرا أثناء الحديث."],
+        },
+        {
+          h: "جهّز إجاباتك",
+          bullets: [
+            "تعريف قصير: من أنت وماذا تعمل ولماذا هذه الوظيفة.",
+            "مثالان أو ثلاثة على نتائج حققتها، بالأرقام إن أمكن.",
+            "أسئلة عن الفريق والدور وكيف يُقاس النجاح.",
+            "فترة الإشعار والتوفر وتوقعاتك من الراتب في حال سُئلت.",
+          ],
+        },
+        {
+          h: "البس وتصرف كما في المقابلة الحضورية",
+          p: ["ارتدِ ملابس مهنية كاملة تحسبًا لأن تقف. وكن في الموعد وحيِّ الجميع ولا تقرأ من نص؛ واكتفِ بملاحظات مختصرة بجانب الشاشة."],
+        },
+        {
+          h: "تابع بعد المقابلة",
+          p: ["أرسل رسالة شكر قصيرة خلال يوم. اذكر شيئًا محددًا من الحوار وأعد تأكيد اهتمامك بالوظيفة."],
+        },
+      ],
+      takeaway:
+        "الاستعداد هو الفرق بين مكالمة متوترة وأخرى واثقة. واستخدم GulfJobCopilot لتجمع كل طلباتك ومواعيد مقابلاتك ومتابعاتك في مكان واحد.",
+    },
+  },
+  {
+    slug: "how-to-follow-up-after-a-job-application",
+    published: "2026-12-21",
+    en: {
+      title: "How to Follow Up After a Job Application (With Examples)",
+      description:
+        "When and how to follow up on a job application or interview in the Gulf: timing, what to write, who to contact and what to do if you hear nothing.",
+      intro:
+        "Silence after applying is common and does not always mean no. A polite, well-timed follow-up shows interest and professionalism, and it can move your application back to the top of the pile.",
+      sections: [
+        {
+          h: "When to follow up",
+          bullets: [
+            "After applying: wait about a week, or longer if the posting gives a closing date.",
+            "After an interview: send a thank-you within a day, and ask about next steps if you have heard nothing after the date they gave you.",
+            "After a final interview: wait for the timeline they mentioned, then check in once.",
+          ],
+        },
+        {
+          h: "Who to contact",
+          p: ["Use the recruiter or hiring manager named in the posting or the interview invitation. If there is no name, use the careers or HR address given by the company and keep the message short."],
+        },
+        {
+          h: "What to write",
+          p: ["Keep it to a few lines: your name and the role, a reminder of when you applied or interviewed, one sentence on why you are still interested, and a polite question about the status. Attach nothing unless asked."],
+        },
+        {
+          h: "A simple template",
+          p: ["Dear [Name], I applied for the [Role] position on [date] and remain very interested in joining [Company]. I would be glad to share any further information. Could you let me know where the process stands? Thank you for your time. Kind regards, [Your name]."],
+        },
+        {
+          h: "If you still hear nothing",
+          p: ["One follow-up and one reminder is enough. After that, move on and keep applying elsewhere. Tracking each application with a date and status makes it easy to know when to follow up and when to stop."],
+        },
+      ],
+      takeaway:
+        "Follow up once, politely and briefly. GulfJobCopilot's application tracker keeps dates, contacts and statuses together so no follow-up is forgotten.",
+    },
+    ar: {
+      title: "كيف تتابع طلب التوظيف بعد التقديم (مع نموذج)",
+      description:
+        "متى وكيف تتابع طلب الوظيفة أو المقابلة في الخليج: التوقيت وما تكتبه ومن تراسل وماذا تفعل إن لم يصلك رد.",
+      intro:
+        "الصمت بعد التقديم أمر شائع ولا يعني دائمًا الرفض. والمتابعة المهذبة في وقتها تُظهر اهتمامك واحترافيتك، وقد تعيد طلبك إلى مقدمة الأوراق.",
+      sections: [
+        {
+          h: "متى تتابع",
+          bullets: [
+            "بعد التقديم: انتظر نحو أسبوع، أو أكثر إن كان الإعلان يذكر تاريخ إغلاق.",
+            "بعد المقابلة: أرسل شكرًا خلال يوم، واسأل عن الخطوة التالية إن لم يصلك رد بعد الموعد الذي ذكروه.",
+            "بعد المقابلة النهائية: انتظر المدة التي ذكروها ثم تواصل مرة واحدة.",
+          ],
+        },
+        {
+          h: "من تراسل",
+          p: ["راسل مسؤول التوظيف أو المدير المذكور في الإعلان أو في دعوة المقابلة. وإن لم يوجد اسم فاستخدم عنوان الوظائف أو الموارد البشرية الذي ذكرته الشركة وأبقِ الرسالة قصيرة."],
+        },
+        {
+          h: "ماذا تكتب",
+          p: ["اجعلها بضعة أسطر: اسمك والوظيفة، وتذكير بموعد التقديم أو المقابلة، وجملة عن سبب استمرار اهتمامك، وسؤال مهذب عن حالة الطلب. ولا ترفق شيئًا إلا إن طُلب منك."],
+        },
+        {
+          h: "نموذج بسيط",
+          p: ["السيد/السيدة [الاسم]، تقدمت لوظيفة [المسمى] بتاريخ [التاريخ] وما زلت مهتمًا بالانضمام إلى [الشركة]. يسعدني تزويدكم بأي معلومات إضافية. هل يمكنكم إفادتي بمرحلة الطلب؟ شكرًا لوقتكم. مع التحية، [اسمك]."],
+        },
+        {
+          h: "إن لم يصلك رد",
+          p: ["متابعة واحدة وتذكير واحد يكفيان. بعد ذلك انتقل وواصل التقديم في أماكن أخرى. وتتبع كل طلب بتاريخ وحالة يسهّل معرفة وقت المتابعة ووقت التوقف."],
+        },
+      ],
+      takeaway:
+        "تابع مرة واحدة بأدب واختصار. ويجمع متتبع الطلبات في GulfJobCopilot التواريخ والجهات والحالات معًا فلا تضيع أي متابعة.",
+    },
+  },
+  {
+    slug: "how-to-apply-for-gulf-jobs-from-abroad",
+    published: "2026-12-21",
+    en: {
+      title: "How to Apply for Gulf Jobs From Abroad",
+      description:
+        "A practical guide to applying for jobs in the UAE, Saudi Arabia, Qatar and the Gulf from another country: preparing documents, finding real openings, interviews and staying safe from scams.",
+      intro:
+        "Many people secure Gulf jobs before they move. It takes more patience than applying locally, but a prepared, targeted approach works. Always confirm visa and work-permit rules with official government sources, because they differ by country and change over time.",
+      sections: [
+        {
+          h: "Prepare documents early",
+          p: ["Keep a current CV, scanned passport, degrees, certificates and references ready. Some employers later ask for attested documents, so ask what is needed before spending money on attestation."],
+        },
+        {
+          h: "Target real openings",
+          p: ["Use job boards, company career pages and professional networks, and apply to roles that match your experience. Mention your current location and availability so recruiters know when you could start."],
+        },
+        {
+          h: "Make remote hiring easy",
+          bullets: [
+            "State your notice period and earliest start date.",
+            "Be available for video interviews at Gulf time.",
+            "Keep a one-page summary of your achievements ready to share.",
+          ],
+        },
+        {
+          h: "Understand who pays for what",
+          p: ["Ask clearly about the contract, salary, allowances, probation, and who pays for the visa, medical tests and flights. Get everything in writing before you resign from your current job."],
+        },
+        {
+          h: "Protect yourself from scams",
+          bullets: [
+            "A genuine employer never asks you to pay for a job, a visa or an interview.",
+            "Check that the company and recruiter exist on official sites and professional networks.",
+            "Never share bank or card details with someone you have not verified.",
+          ],
+        },
+      ],
+      takeaway:
+        "Prepare, target and verify. GulfJobCopilot helps you build an ATS-ready CV, find openings across the Gulf and keep track of every application from wherever you are.",
+    },
+    ar: {
+      title: "كيف تتقدم لوظائف الخليج من خارج البلد",
+      description:
+        "دليل عملي للتقدم لوظائف الإمارات والسعودية وقطر والخليج من بلد آخر: تجهيز المستندات وإيجاد وظائف حقيقية والمقابلات والحماية من الاحتيال.",
+      intro:
+        "يحصل كثيرون على وظائف خليجية قبل أن ينتقلوا. وهذا يتطلب صبرًا أكثر من التقدم المحلي، لكن نهجًا مستعدًا وموجّهًا ينجح. وتأكد دائمًا من أنظمة التأشيرة وتصاريح العمل في المصادر الحكومية الرسمية لأنها تختلف من دولة إلى أخرى وتتغير مع الوقت.",
+      sections: [
+        {
+          h: "جهّز المستندات مبكرًا",
+          p: ["احتفظ بسيرة ذاتية حديثة ونسخ ممسوحة من جواز السفر والشهادات والمراجع. وقد تطلب بعض الجهات لاحقًا مستندات موثقة، فاسأل عمّا يلزم قبل أن تنفق على التوثيق."],
+        },
+        {
+          h: "استهدف وظائف حقيقية",
+          p: ["استخدم مواقع التوظيف وصفحات الوظائف لدى الشركات والشبكات المهنية، وتقدّم للوظائف التي تناسب خبرتك. واذكر موقعك الحالي وتوفرك ليعرف المسؤولون متى يمكنك المباشرة."],
+        },
+        {
+          h: "سهّل التوظيف عن بُعد",
+          bullets: [
+            "اذكر فترة الإشعار وأقرب موعد مباشرة.",
+            "كن متاحًا لمقابلات الفيديو بتوقيت الخليج.",
+            "جهّز ملخصًا من صفحة لإنجازاتك لتشاركه.",
+          ],
+        },
+        {
+          h: "افهم من يتحمل ماذا",
+          p: ["اسأل بوضوح عن العقد والراتب والبدلات وفترة التجربة ومن يتحمل تكلفة التأشيرة والفحوص الطبية والطيران. واحصل على كل شيء كتابةً قبل أن تستقيل من عملك الحالي."],
+        },
+        {
+          h: "احمِ نفسك من الاحتيال",
+          bullets: [
+            "صاحب العمل الحقيقي لا يطلب منك دفع مال مقابل وظيفة أو تأشيرة أو مقابلة.",
+            "تحقق من وجود الشركة والمسؤول في المواقع الرسمية والشبكات المهنية.",
+            "لا تشارك بيانات حسابك المصرفي أو بطاقتك مع شخص لم تتحقق منه.",
+          ],
+        },
+      ],
+      takeaway:
+        "جهّز واستهدف وتحقق. ويساعدك GulfJobCopilot على بناء سيرة متوافقة مع أنظمة التتبع وإيجاد وظائف في أنحاء الخليج ومتابعة كل طلب من أي مكان.",
+    },
+  },
 ];
 
 export function getGuide(slug: string): Guide | undefined {

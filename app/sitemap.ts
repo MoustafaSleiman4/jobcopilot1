@@ -22,6 +22,7 @@ function entries(
   return [
     { path: "", priority: 1, changeFrequency: "weekly" },
     { path: "/jobs", priority: 0.9, changeFrequency: "daily" },
+    { path: "/jobs/market", priority: 0.7, changeFrequency: "daily" },
     ...PLACES.map((p) => ({
       path: `/jobs/${p.slug}`,
       priority: p.kind === "country" ? 0.8 : 0.7,

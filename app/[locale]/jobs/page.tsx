@@ -120,6 +120,11 @@ export default async function JobsHubPage({ params }: { params: Promise<{ locale
           )}
 
           <p className="mt-10 text-sm text-foreground/70">
+            <Link href="/jobs/market" className="font-semibold text-emerald-700 hover:underline">
+              {locale === "ar" ? "لمحة عن التوظيف في الخليج" : "Gulf hiring snapshot"} →
+            </Link>
+          </p>
+          <p className="mt-3 text-sm text-foreground/70">
             <Link href="/guides" className="font-semibold text-emerald-700 hover:underline">
               {ui.moreGuides} →
             </Link>

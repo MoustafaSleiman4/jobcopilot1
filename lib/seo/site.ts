@@ -11,7 +11,7 @@ export type SeoLocale = (typeof LOCALES)[number];
  * Bump it when you edit that content — NOT on every request: a lastmod that
  * changes on every crawl teaches Google to ignore it.
  */
-export const CONTENT_UPDATED = "2026-12-19";
+export const CONTENT_UPDATED = "2026-12-21";
 
 export function isSeoLocale(value: string): value is SeoLocale {
   return (LOCALES as readonly string[]).includes(value);

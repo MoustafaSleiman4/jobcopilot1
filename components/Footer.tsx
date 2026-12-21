@@ -62,7 +62,7 @@ export default function Footer() {
           <nav aria-label={ui.footerGuides}>
             <p className={headingClass}>{ui.footerGuides}</p>
             <ul className="mt-3 space-y-2">
-              {GUIDES.map((g) => (
+              {GUIDES.slice(0, 6).map((g) => (
                 <li key={g.slug}>
                   <Link href={`/guides/${g.slug}`} className={linkClass}>
                     {g[locale].title}

@@ -217,3 +217,58 @@ export async function getIndexableRegionPages(): Promise<{ category: Category; t
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------
+// Market snapshot: aggregate counts over the whole fresh feed, for the
+// /jobs/market page. Only counts and employer / field names are exposed.
+// ---------------------------------------------------------------------------
+
+export type MarketSnapshot = {
+  total: number;
+  byCountry: { slug: string; count: number }[];
+  byCity: { slug: string; count: number }[];
+  byField: { slug: string; count: number }[];
+  byRole: { slug: string; count: number }[];
+  companies: { name: string; count: number }[];
+  remote: number;
+  hybrid: number;
+};
+
+export async function getMarketSnapshot(): Promise<MarketSnapshot | null> {
+  const rows = await getFreshIndex();
+  if (!rows || rows.length < 50) return null;
+
+  const count = (list: { slug: string; n: number }[]) =>
+    list.filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+
+  const placeCounts = PLACES.map((p) => ({ slug: p.slug, kind: p.kind, n: matchPlace(rows, p).length }));
+  const catCounts = ALL_CATEGORIES.map((c) => ({
+    slug: c.slug,
+    isField: !!c.industry,
+    isRole: !!c.titleRe,
+    n: rows.filter((r) => jobMatches(c, r)).length,
+  }));
+
+  const byCompany = new Map<string, number>();
+  for (const r of rows) {
+    const name = r.company?.trim();
+    if (name && name.length > 1 && name.length < 60 && !/confidential/i.test(name)) {
+      byCompany.set(name, (byCompany.get(name) ?? 0) + 1);
+    }
+  }
+
+  return {
+    total: rows.length,
+    byCountry: count(placeCounts.filter((p) => p.kind === "country")).slice(0, 9).map((x) => ({ slug: x.slug, count: x.n })),
+    byCity: count(placeCounts.filter((p) => p.kind !== "country")).slice(0, 8).map((x) => ({ slug: x.slug, count: x.n })),
+    byField: count(catCounts.filter((c) => c.isField && c.slug !== "other")).slice(0, 10).map((x) => ({ slug: x.slug, count: x.n })),
+    byRole: count(catCounts.filter((c) => c.isRole)).slice(0, 8).map((x) => ({ slug: x.slug, count: x.n })),
+    companies: [...byCompany.entries()]
+      .filter(([, n]) => n >= 3)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12)
+      .map(([name, n]) => ({ name, count: n })),
+    remote: rows.filter((r) => r.workType === "remote").length,
+    hybrid: rows.filter((r) => r.workType === "hybrid").length,
+  };
+}
