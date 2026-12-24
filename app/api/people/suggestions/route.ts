@@ -154,6 +154,9 @@ export async function GET() {
       country: profile.country,
       email: contact.email,
       phone: contact.phone,
+      // Connected and pending people were excluded above. The Connect button
+      // only shows when this is set.
+      connectionStatus: "none" as const,
       connectionDegree: degreeById.get(profile.id) ?? 2,
       mutualConnectionsCount: mutualCountById.get(profile.id) ?? 0,
     };
