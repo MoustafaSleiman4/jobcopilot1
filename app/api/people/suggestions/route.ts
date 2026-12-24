@@ -3,10 +3,11 @@ import { createClient as createServerSupabaseClient } from "@/lib/supabase/serve
 import { profileReader } from "@/lib/server/profileReader";
 import { visibleContact } from "@/lib/contactVisibility";
 import { deriveDisplayName } from "@/lib/displayName";
+import { memberRank } from "@/lib/peopleOrder";
 
 export const runtime = "nodejs";
 
-// Long enough that members with a photo show up below all the Pro members.
+// Long enough to reach past the members with a photo.
 const LIMIT = 40;
 // How many recent-first candidates to pull before excluding/ranking in JS —
 // generous relative to LIMIT so that even a user with many existing
@@ -75,8 +76,7 @@ export async function GET() {
     .select("id, full_name, avatar_url, job_title, current_company, country, target_roles, email, phone, show_email, show_phone, created_at, plan")
     .neq("id", user.id)
     .eq("hidden_from_discovery", false)
-    // Same order as the ranking below, so the pool never leaves out a Pro member.
-    .order("plan", { ascending: false })
+    // Members with a photo first, as in the ranking below, so the pool keeps them.
     .order("avatar_url", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: false })
     .limit(CANDIDATE_POOL_SIZE);
@@ -130,11 +130,9 @@ export async function GET() {
     return score;
   }
 
-  // Pro with a photo, Pro, photo, everyone else. Relevance orders each group.
-  const groupOf = (p: Candidate) => (p.plan === "pro" ? 2 : 0) + (p.avatar_url ? 1 : 0);
-
+  // Relevance orders the members within each memberRank group.
   const ranked = Array.from(candidatesById.values()).sort(
-    (a, b) => groupOf(b) - groupOf(a) || scoreOf(b) - scoreOf(a)
+    (a, b) => memberRank(b) - memberRank(a) || scoreOf(b) - scoreOf(a)
   );
   const page = ranked.slice(0, LIMIT);
   const pageIds = page.map((p) => p.id);

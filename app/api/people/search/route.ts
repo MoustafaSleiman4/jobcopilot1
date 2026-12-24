@@ -3,10 +3,13 @@ import { createClient as createServerSupabaseClient } from "@/lib/supabase/serve
 import { profileReader } from "@/lib/server/profileReader";
 import { visibleContact } from "@/lib/contactVisibility";
 import { deriveDisplayName } from "@/lib/displayName";
+import { memberRank } from "@/lib/peopleOrder";
 
 export const runtime = "nodejs";
 
 const LIMIT = 20;
+// Matches read before ranking (see memberRank) and cutting to LIMIT.
+const MATCH_POOL_SIZE = 200;
 
 /**
  * Name search implementation choice: plain `ilike '%q%'` rather than a
@@ -48,21 +51,20 @@ export async function GET(request: Request) {
     return NextResponse.json({ items: [] });
   }
 
-  const { data: profiles, error } = await profileReader()
-    .select("id, full_name, avatar_url, job_title, current_company, country, email, phone, show_email, show_phone")
+  const { data: matches, error } = await profileReader()
+    .select("id, full_name, avatar_url, job_title, current_company, country, email, phone, show_email, show_phone, plan")
     .or(`full_name.ilike.%${q}%,email.ilike.%${q}%`)
     .neq("id", user.id)
     .eq("hidden_from_discovery", false)
-    // Pro members first ("pro" sorts after "free"), then members with a photo.
-    .order("plan", { ascending: false })
     .order("avatar_url", { ascending: true, nullsFirst: false })
-    .limit(LIMIT);
+    .limit(MATCH_POOL_SIZE);
 
   if (error) {
     return NextResponse.json({ error: "Search failed" }, { status: 500 });
   }
 
-  const ids = (profiles ?? []).map((p) => p.id as string);
+  const profiles = (matches ?? []).sort((a, b) => memberRank(b) - memberRank(a)).slice(0, LIMIT);
+  const ids = profiles.map((p) => p.id as string);
   const statusByOtherId = new Map<string, "pending_sent" | "pending_received" | "connected">();
 
   if (ids.length > 0) {
@@ -114,7 +116,7 @@ export async function GET(request: Request) {
       );
   }
 
-  const items = (profiles ?? []).map((profile) => {
+  const items = profiles.map((profile) => {
     const contact = visibleContact(profile as { id: string; email: string | null; phone: string | null; show_email: boolean | null; show_phone: boolean | null }, user.id);
     return {
       id: profile.id,
