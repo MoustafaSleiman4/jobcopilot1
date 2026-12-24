@@ -1,5 +1,5 @@
 // Two sites run from this one deployment: GulfJobCopilot and
-// AmericaGulfCopilot. They share the database, accounts, Pro plan, Stripe and
+// AmericaJobCopilot. They share the database, accounts, Pro plan, Stripe and
 // AI keys; the web address decides which brand, jobs and content a visitor
 // gets. Rows that belong to one site carry a `site` column with these ids.
 //
@@ -50,13 +50,13 @@ export const SITES: Record<SiteId, Site> = {
   },
   usa: {
     id: "usa",
-    name: "AmericaGulfCopilot",
-    wordmark: ["America", "GulfCopilot"],
+    name: "AmericaJobCopilot",
+    wordmark: ["America", "JobCopilot"],
     // When the site gets its own domain, set NEXT_PUBLIC_USA_APP_URL in Vercel.
-    url: clean(process.env.NEXT_PUBLIC_USA_APP_URL || "https://americagulfcopilot.vercel.app"),
+    url: clean(process.env.NEXT_PUBLIC_USA_APP_URL || "https://americajobcopilot.vercel.app"),
     label: "USA",
-    // Sent from the Gulf domain until americagulfcopilot has a verified one.
-    emailFrom: `AmericaGulfCopilot <${SENDER}>`,
+    // Sent from the Gulf domain until americajobcopilot has a verified one.
+    emailFrom: `AmericaJobCopilot <${SENDER}>`,
     logoMark: "/usa/logo-mark.png",
     appleIcon: "/usa/apple-touch-icon.png",
     favicon: "/usa/icon.png",
@@ -72,5 +72,6 @@ export function isSiteId(value: unknown): value is SiteId {
 }
 
 export function siteFromHost(host: string | null | undefined): Site {
-  return host && host.toLowerCase().includes("americagulf") ? SITES.usa : SITES.gulf;
+  // "americagulf" was the first address and still redirects here.
+  return host && /americajob|americagulf/i.test(host) ? SITES.usa : SITES.gulf;
 }

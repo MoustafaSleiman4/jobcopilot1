@@ -5,7 +5,7 @@ import { crawlUsaJobs } from "@/lib/usaJobCrawler";
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
-// Daily (vercel.json). A signed-in AmericaGulfCopilot visitor also triggers it
+// Daily (vercel.json). A signed-in AmericaJobCopilot visitor also triggers it
 // through /api/jobs/refresh-cache when the last crawl is stale.
 export async function GET(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;

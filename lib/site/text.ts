@@ -15,7 +15,7 @@ const USA_PHRASES: [from: string | RegExp, to: string][] = [
   ["the Gulf, Levant, and wider MEA region", "the United States"],
   ["the Gulf, Levant, and wider MEA job market", "the US job market"],
   ["peers across the region", "peers across the country"],
-  ["GULFJOBCOPILOT", "AMERICAGULFCOPILOT"],
+  ["GULFJOBCOPILOT", "AMERICAJOBCOPILOT"],
   [/\bacross the Gulf\b/g, "across the US"],
   [/\bacross Gulf\b/g, "across US"],
   [/\bin the Gulf\b/g, "in the US"],

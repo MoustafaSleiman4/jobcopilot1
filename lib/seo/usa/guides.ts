@@ -1,6 +1,6 @@
 import type { Guide } from "../guides";
 
-// Job-search guides for AmericaGulfCopilot. Evergreen advice only: no salary
+// Job-search guides for AmericaJobCopilot. Evergreen advice only: no salary
 // figures, and legal topics point to the official source instead of quoting it.
 
 const published = "2026-12-24";
@@ -21,7 +21,7 @@ export const USA_GUIDES: Guide[] = [
         { h: "Pass the applicant tracking system", p: ["Most mid-size and large employers store applications in tracking software that recruiters search by keyword. Use the job title and skills exactly as the posting writes them, wherever they are true for you, and avoid text boxes, tables and graphics that the software may not read."] },
         { h: "Explain foreign experience and degrees", p: ["Add a few words of context for employers or schools an American reader may not know, such as \"largest telecom operator in Jordan\". Translate job titles into common US ones, and convert figures to US dollars."] },
       ],
-      takeaway: "Cut personal details, keep it to a page or two, and prove each claim with a result. AmericaGulfCopilot's resume builder can restructure an existing CV and check it against a specific job.",
+      takeaway: "Cut personal details, keep it to a page or two, and prove each claim with a result. AmericaJobCopilot's resume builder can restructure an existing CV and check it against a specific job.",
     },
     ar: {
       title: "كيف تكتب سيرة ذاتية لوظائف أمريكا (مع أمثلة)",
@@ -35,7 +35,7 @@ export const USA_GUIDES: Guide[] = [
         { h: "تجاوز نظام تتبع المتقدمين", p: ["تحفظ معظم الشركات المتوسطة والكبيرة الطلبات في برنامج يبحث فيه مسؤولو التوظيف بالكلمات المفتاحية. استخدم المسمى والمهارات كما كُتبت في الإعلان حيثما كانت صحيحة في حالتك، وتجنب مربعات النص والجداول والرسوم التي قد لا يقرؤها البرنامج."] },
         { h: "وضّح الخبرة والشهادات الأجنبية", p: ["أضف كلمات قليلة تعرّف بجهات العمل أو الجامعات التي قد لا يعرفها القارئ الأمريكي، مثل «أكبر مشغّل اتصالات في الأردن». وترجم المسميات إلى مسميات أمريكية شائعة، وحوّل المبالغ إلى الدولار الأمريكي."] },
       ],
-      takeaway: "احذف البيانات الشخصية، واكتفِ بصفحة أو صفحتين، وأثبت كل ادعاء بنتيجة. ويمكن لمنشئ السيرة في AmericaGulfCopilot إعادة تنظيم سيرتك الحالية ومقارنتها بوظيفة محددة.",
+      takeaway: "احذف البيانات الشخصية، واكتفِ بصفحة أو صفحتين، وأثبت كل ادعاء بنتيجة. ويمكن لمنشئ السيرة في AmericaJobCopilot إعادة تنظيم سيرتك الحالية ومقارنتها بوظيفة محددة.",
     },
   },
   {
@@ -53,7 +53,7 @@ export const USA_GUIDES: Guide[] = [
         { h: "Compare the whole offer", bullets: ["Base pay, bonus and overtime rules.", "Health insurance: your monthly share and the deductible.", "Paid time off, retirement contributions and parental leave.", "State income tax and cost of living, which vary widely."] },
         { h: "Prove you can work in the US", p: ["Every employer must check your identity and right to work after hiring you, using Form I-9. If you need visa sponsorship, say so honestly when asked. For anything about visas or work permits, use uscis.gov or a licensed immigration attorney, not advice from a recruiter."] },
       ],
-      takeaway: "Choose a few locations, apply early every week, and build referrals alongside applications. AmericaGulfCopilot brings openings from company pages and job boards together and tracks each application for you.",
+      takeaway: "Choose a few locations, apply early every week, and build referrals alongside applications. AmericaJobCopilot brings openings from company pages and job boards together and tracks each application for you.",
     },
     ar: {
       title: "كيف تجد وظيفة في أمريكا: دليل خطوة بخطوة",
@@ -67,7 +67,7 @@ export const USA_GUIDES: Guide[] = [
         { h: "قارن العرض كاملًا", bullets: ["الراتب الأساسي والمكافأة وقواعد العمل الإضافي.", "التأمين الصحي: حصتك الشهرية والمبلغ المقتطع.", "الإجازات المدفوعة ومساهمات التقاعد وإجازة الوالدين.", "ضريبة الدخل في الولاية وتكلفة المعيشة، وهما يختلفان كثيرًا."] },
         { h: "أثبت حقك في العمل في أمريكا", p: ["يجب على كل صاحب عمل التحقق من هويتك وحقك في العمل بعد توظيفك باستخدام النموذج I-9. وإن كنت تحتاج إلى كفالة تأشيرة فقل ذلك بصدق عند السؤال. ولكل ما يخص التأشيرات وتصاريح العمل ارجع إلى uscis.gov أو محامي هجرة مرخّص، لا إلى نصيحة مسؤول توظيف."] },
       ],
-      takeaway: "اختر أماكن قليلة، وقدّم مبكرًا كل أسبوع، وابنِ التوصيات إلى جانب الطلبات. ويجمع AmericaGulfCopilot الوظائف من صفحات الشركات ومواقع التوظيف ويتابع كل طلب نيابةً عنك.",
+      takeaway: "اختر أماكن قليلة، وقدّم مبكرًا كل أسبوع، وابنِ التوصيات إلى جانب الطلبات. ويجمع AmericaJobCopilot الوظائف من صفحات الشركات ومواقع التوظيف ويتابع كل طلب نيابةً عنك.",
     },
   },
   {
@@ -114,7 +114,7 @@ export const USA_GUIDES: Guide[] = [
         { h: "Keep it short", p: ["Aim for 200 to 300 words, on one page, in the same font as your resume. If the form has only a text box, paste plain text without formatting."] },
         { h: "Mistakes that get letters ignored", bullets: ["Repeating the resume line by line.", "The wrong company name left over from the last application.", "Apologising for experience you don't have.", "Asking about pay or leave in the first letter."] },
       ],
-      takeaway: "One result, one honest reason and fewer than 300 words. AmericaGulfCopilot can draft a letter from your resume and the job title; add the detail only you know before you send it.",
+      takeaway: "One result, one honest reason and fewer than 300 words. AmericaJobCopilot can draft a letter from your resume and the job title; add the detail only you know before you send it.",
     },
     ar: {
       title: "كيف تكتب رسالة تقديم لوظائف أمريكا",
@@ -127,7 +127,7 @@ export const USA_GUIDES: Guide[] = [
         { h: "اجعلها قصيرة", p: ["استهدف 200 إلى 300 كلمة في صفحة واحدة وبخط السيرة نفسه. وإن كان النموذج يحتوي على مربع نص فقط فالصق نصًا عاديًا من دون تنسيق."] },
         { h: "أخطاء تجعل الرسالة تُهمل", bullets: ["تكرار السيرة سطرًا بسطر.", "بقاء اسم شركة أخرى من طلب سابق.", "الاعتذار عن خبرة لا تملكها.", "السؤال عن الراتب أو الإجازات في الرسالة الأولى."] },
       ],
-      takeaway: "نتيجة واحدة وسبب صادق وأقل من 300 كلمة. يمكن لـ AmericaGulfCopilot صياغة رسالة من سيرتك والمسمى الوظيفي، فأضف التفاصيل التي لا يعرفها سواك قبل إرسالها.",
+      takeaway: "نتيجة واحدة وسبب صادق وأقل من 300 كلمة. يمكن لـ AmericaJobCopilot صياغة رسالة من سيرتك والمسمى الوظيفي، فأضف التفاصيل التي لا يعرفها سواك قبل إرسالها.",
     },
   },
 ];

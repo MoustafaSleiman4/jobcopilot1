@@ -1,7 +1,7 @@
 import type { Place, PlaceCopy } from "../places";
 import { usCityTerms, usStateTerms } from "@/lib/usLocations";
 
-// "Jobs in <state / city>" pages for AmericaGulfCopilot. Same rules as the Gulf
+// "Jobs in <state / city>" pages for AmericaJobCopilot. Same rules as the Gulf
 // ones in ../places.ts: every entry says something true of that place only, and
 // no salary figures or legal rules, since those change. States use kind
 // "country" (the top level of the jobs section) and cities hang off them.
@@ -39,8 +39,8 @@ function build(name: string, locale: "en" | "ar", c: Copy): PlaceCopy {
         ? { q: `How often are the ${name} listings updated?`, a: "Every day. Openings come from company career pages and job boards, and jobs that are no longer published drop off within about a week." }
         : { q: `كم مرة تُحدَّث وظائف ${name}؟`, a: "يوميًا. تأتي الوظائف من صفحات التوظيف لدى الشركات ومواقع التوظيف، وتختفي الوظائف التي لم تعد منشورة خلال أسبوع تقريبًا." },
       en
-        ? { q: `Is it free to search jobs in ${name}?`, a: "Yes. Browsing and building your resume are free. Applying through AmericaGulfCopilot is part of Pro." }
-        : { q: `هل البحث عن وظائف في ${name} مجاني؟`, a: "نعم. التصفح وإنشاء السيرة الذاتية مجانيان، أما التقديم عبر AmericaGulfCopilot فهو ضمن اشتراك Pro." },
+        ? { q: `Is it free to search jobs in ${name}?`, a: "Yes. Browsing and building your resume are free. Applying through AmericaJobCopilot is part of Pro." }
+        : { q: `هل البحث عن وظائف في ${name} مجاني؟`, a: "نعم. التصفح وإنشاء السيرة الذاتية مجانيان، أما التقديم عبر AmericaJobCopilot فهو ضمن اشتراك Pro." },
     ],
   };
 }

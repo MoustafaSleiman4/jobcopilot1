@@ -1,16 +1,16 @@
 {
   "seo": {
     "pricing": {
-      "description": "Simple, transparent pricing for AmericaGulfCopilot. Start free with 1 resume and 1 AI enhancement, or go Pro for unlimited AI resume tools, smart job search, one-click apply and application tracking across the United States."
+      "description": "Simple, transparent pricing for AmericaJobCopilot. Start free with 1 resume and 1 AI enhancement, or go Pro for unlimited AI resume tools, smart job search, one-click apply and application tracking across the United States."
     },
     "login": {
-      "description": "Log in to your AmericaGulfCopilot account to keep building your AI-optimized resume and applying to real jobs across the United States."
+      "description": "Log in to your AmericaJobCopilot account to keep building your AI-optimized resume and applying to real jobs across the United States."
     },
     "signup": {
-      "description": "Sign up free for AmericaGulfCopilot: build an AI-optimized resume, get matched to real openings in all 50 states and apply in one click."
+      "description": "Sign up free for AmericaJobCopilot: build an AI-optimized resume, get matched to real openings in all 50 states and apply in one click."
     },
     "employerSignup": {
-      "description": "Create a free employer account on AmericaGulfCopilot to post job openings and reach job seekers across the United States."
+      "description": "Create a free employer account on AmericaJobCopilot to post job openings and reach job seekers across the United States."
     }
   },
   "home": {
@@ -30,7 +30,7 @@
       "Remote (US)"
     ],
     "social": {
-      "subtitle": "Search for and connect with other job seekers and professionals across the country, share updates, and message your connections directly, right inside AmericaGulfCopilot.",
+      "subtitle": "Search for and connect with other job seekers and professionals across the country, share updates, and message your connections directly, right inside AmericaJobCopilot.",
       "growShare": "Updates and insights from across the country"
     },
     "features": {
@@ -145,10 +145,10 @@
       "0": {
         "items": {
           "0": {
-            "a": "AmericaGulfCopilot is an AI-powered job search copilot for the United States. It helps you build a stronger resume, find real openings that match your profile, apply faster, and track every application in one place, in English or Arabic."
+            "a": "AmericaJobCopilot is an AI-powered job search copilot for the United States. It helps you build a stronger resume, find real openings that match your profile, apply faster, and track every application in one place, in English or Arabic."
           },
           "3": {
-            "q": "Which locations does AmericaGulfCopilot cover?",
+            "q": "Which locations does AmericaJobCopilot cover?",
             "a": "All 50 states and Washington, D.C., plus remote jobs open to people in the United States. Looking for work in the Gulf or the Middle East? Use GulfJobCopilot with the same account."
           }
         }

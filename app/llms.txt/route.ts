@@ -20,11 +20,11 @@ Free accounts can build a resume and browse jobs. Pro ($9.99/month or $99.90/yea
 ## Sitemap
 - [sitemap.xml](https://gulfjobcopilot.com/sitemap.xml)
 `,
-  usa: `# AmericaGulfCopilot
+  usa: `# AmericaJobCopilot
 
-> AmericaGulfCopilot is a bilingual (English/Arabic) job-search platform for people looking for work in the United States. It brings job openings from many sources into one place and adds an AI resume builder, cover letters, an application tracker and a career assistant.
+> AmericaJobCopilot is a bilingual (English/Arabic) job-search platform for people looking for work in the United States. It brings job openings from many sources into one place and adds an AI resume builder, cover letters, an application tracker and a career assistant.
 
-Free accounts can build a resume and browse jobs. Pro ($9.99/month or $99.90/year) adds applying through AmericaGulfCopilot, cover letters, reports, certifications and auto-apply.
+Free accounts can build a resume and browse jobs. Pro ($9.99/month or $99.90/year) adds applying through AmericaJobCopilot, cover letters, reports, certifications and auto-apply.
 
 ## Main pages
 - [Home (English)](${SITES.usa.url}/en)

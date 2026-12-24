@@ -105,7 +105,9 @@ export const stripeProvider: BillingProvider = {
       mode: "subscription",
       "line_items[0][price]": priceId,
       "line_items[0][quantity]": "1",
-      customer_email: email,
+      // Stripe refuses the whole checkout over an address it finds invalid. Left
+      // out, the buyer types one on the payment page instead.
+      ...(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? { customer_email: email } : {}),
       "metadata[user_id]": userId,
       "metadata[plan_id]": planId,
       "metadata[site]": site.id,
@@ -131,6 +133,8 @@ export const stripeProvider: BillingProvider = {
     });
 
     if (!res.ok) {
+      const { error } = (await res.json().catch(() => ({}))) as { error?: { code?: string; param?: string; message?: string } };
+      console.error("[stripe] checkout failed:", res.status, error?.code, error?.param, error?.message);
       throw new Error(`Stripe checkout session creation failed: ${res.status}`);
     }
 

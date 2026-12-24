@@ -20,12 +20,12 @@ import "../globals.css";
 
 const USA_META = {
   en: {
-    title: "AmericaGulfCopilot — Jobs in the USA by State & City | AI Resume Builder",
+    title: "AmericaJobCopilot — Jobs in the USA by State & City | AI Resume Builder",
     description:
       "Search live job openings across the United States, from New York and Texas to California and Florida. Build an AI-enhanced resume, get matched to real openings and track every application.",
   },
   ar: {
-    title: "AmericaGulfCopilot — وظائف في أمريكا حسب الولاية والمدينة | سيرة ذاتية بالذكاء الاصطناعي",
+    title: "AmericaJobCopilot — وظائف في أمريكا حسب الولاية والمدينة | سيرة ذاتية بالذكاء الاصطناعي",
     description:
       "ابحث عن وظائف شاغرة حقيقية في أنحاء الولايات المتحدة من نيويورك وتكساس إلى كاليفورنيا وفلوريدا. أنشئ سيرة ذاتية بالذكاء الاصطناعي واحصل على وظائف مناسبة وتابع كل طلباتك.",
   },

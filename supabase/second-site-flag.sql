@@ -1,4 +1,4 @@
--- One database, two sites: GulfJobCopilot ('gulf') and AmericaGulfCopilot ('usa').
+-- One database, two sites: GulfJobCopilot ('gulf') and AmericaJobCopilot ('usa').
 -- Already applied to production on 2026-12-24 as add_site_flag_for_second_site.
 
 do $$

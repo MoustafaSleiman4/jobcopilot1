@@ -1,4 +1,4 @@
-// Crawls United States jobs for AmericaGulfCopilot into public.retrieved_jobs
+// Crawls United States jobs for AmericaJobCopilot into public.retrieved_jobs
 // (site = 'usa'). Runs once a day from app/api/cron/crawl-usa.
 //
 // Two kinds of source, both official APIs rather than scraped pages:
