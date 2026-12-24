@@ -1539,7 +1539,7 @@
     "cancel": "إلغاء",
     "noSentRequests": "لا توجد طلبات قيد الانتظار",
     "noSentRequestsHint": "ستظهر هنا الطلبات التي ترسلها إلى أن يستجيب الشخص.",
-    "suggestionsHint": "يتم عرض حتى 10 اقتراحات",
+    "suggestionsHint": "يتم عرض حتى 40 اقتراحات",
     "country": "الدولة",
     "detail": {
       "loadingProfile": "جارٍ تحميل الملف الشخصي…",

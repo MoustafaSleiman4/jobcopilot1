@@ -6,7 +6,8 @@ import { deriveDisplayName } from "@/lib/displayName";
 
 export const runtime = "nodejs";
 
-const LIMIT = 10;
+// Long enough that members with a photo show up below all the Pro members.
+const LIMIT = 40;
 // How many recent-first candidates to pull before excluding/ranking in JS —
 // generous relative to LIMIT so that even a user with many existing
 // connections (who'll have a lot to exclude) still gets a full page of

@@ -1539,7 +1539,7 @@
     "cancel": "Cancel",
     "noSentRequests": "No pending requests",
     "noSentRequestsHint": "Requests you send will appear here until the person responds.",
-    "suggestionsHint": "Showing up to 10 suggestions",
+    "suggestionsHint": "Showing up to 40 suggestions",
     "country": "Country",
     "detail": {
       "loadingProfile": "Loading profile…",

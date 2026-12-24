@@ -8,7 +8,7 @@ import PersonCard from "@/components/PersonCard";
 import type { PersonResult } from "@/lib/social-types";
 
 // LinkedIn's right rail shows a handful of suggestions, not the full list —
-// GET /api/people/suggestions already caps at 10 (see LIMIT there); this
+// GET /api/people/suggestions returns a longer list (see LIMIT there); this
 // trims further so the rail doesn't tower over the feed column next to it.
 // "See all" links to the full Find People tab for the rest.
 const SIDEBAR_LIMIT = 4;

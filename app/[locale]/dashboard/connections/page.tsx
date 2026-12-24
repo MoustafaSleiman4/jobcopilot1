@@ -459,9 +459,8 @@ function FindPeopleTab() {
       {!showingSearch && (
         <div className="mt-4 flex items-baseline justify-between gap-2">
           <p className="text-xs font-bold uppercase tracking-wide text-gold-600">{t("suggestionsTitle")}</p>
-          {/* GET /api/people/suggestions caps its result at 10 (see LIMIT
-              in that route) — flagging that here so "only 10 show up" reads
-              as by-design, not as another missing-results bug. */}
+          {/* The list is capped (see LIMIT in GET /api/people/suggestions);
+              the hint says so, so it doesn't read as missing results. */}
           <p className="text-[11px] text-foreground/40">{t("suggestionsHint")}</p>
         </div>
       )}
