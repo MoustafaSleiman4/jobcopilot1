@@ -1,11 +1,9 @@
 // Crawls United States jobs for AmericaJobCopilot into public.retrieved_jobs
 // (site = 'usa'). Runs once a day from app/api/cron/crawl-usa.
 //
-// Three kinds of source, all official APIs rather than scraped pages:
+// Two kinds of source, all official APIs rather than scraped pages:
 //  - Company career boards on Greenhouse, Lever and Ashby. Free, no key, and
 //    complete: each call returns every job the company has open right now.
-//  - The Muse, for the fields those boards are thin on: healthcare, retail,
-//    education, hospitality, trades. Free, no key, 500 requests an hour.
 //  - Jooble, for fields employers post elsewhere (nursing, driving, trades,
 //    retail). Metered, so only a few searches a day, rotating through
 //    states and job types.
@@ -23,105 +21,70 @@ type Board = [slug: string, company: string];
 // A board that no longer exists simply returns nothing; the run's response
 // lists empty ones so they can be pruned.
 const GREENHOUSE: Board[] = [
-  ["stripe", "Stripe"], ["airbnb", "Airbnb"], ["databricks", "Databricks"], ["cloudflare", "Cloudflare"],
-  ["coinbase", "Coinbase"], ["figma", "Figma"], ["discord", "Discord"], ["reddit", "Reddit"],
-  ["pinterest", "Pinterest"], ["lyft", "Lyft"], ["instacart", "Instacart"], ["robinhood", "Robinhood"],
-  ["affirm", "Affirm"], ["brex", "Brex"], ["gusto", "Gusto"], ["asana", "Asana"], ["dropbox", "Dropbox"],
-  ["twilio", "Twilio"], ["datadog", "Datadog"], ["mongodb", "MongoDB"], ["elastic", "Elastic"],
-  ["okta", "Okta"], ["roblox", "Roblox"], ["duolingo", "Duolingo"], ["sofi", "SoFi"], ["chime", "Chime"],
-  ["samsara", "Samsara"], ["toast", "Toast"], ["verkada", "Verkada"], ["scaleai", "Scale AI"],
-  ["anthropic", "Anthropic"], ["waymo", "Waymo"], ["spacex", "SpaceX"], ["andurilindustries", "Anduril"],
-  ["flexport", "Flexport"], ["faire", "Faire"], ["gitlab", "GitLab"], ["squarespace", "Squarespace"],
-  ["peloton", "Peloton"], ["warbyparker", "Warby Parker"], ["sweetgreen", "Sweetgreen"],
-  ["doordashusa", "DoorDash"], ["klaviyo", "Klaviyo"], ["justworks", "Justworks"], ["carta", "Carta"],
-  ["marqeta", "Marqeta"], ["betterment", "Betterment"], ["thetradedesk", "The Trade Desk"],
-  ["epicgames", "Epic Games"], ["riotgames", "Riot Games"], ["coursera", "Coursera"], ["udemy", "Udemy"],
-  ["nuro", "Nuro"], ["lucidmotors", "Lucid Motors"], ["jobyaviation", "Joby Aviation"],
+  ["stripe", "Stripe"], ["airbnb", "Airbnb"], ["databricks", "Databricks"], ["coinbase", "Coinbase"],
+  ["figma", "Figma"], ["discord", "Discord"], ["reddit", "Reddit"], ["pinterest", "Pinterest"],
+  ["lyft", "Lyft"], ["instacart", "Instacart"], ["robinhood", "Robinhood"], ["affirm", "Affirm"],
+  ["brex", "Brex"], ["gusto", "Gusto"], ["asana", "Asana"], ["dropbox", "Dropbox"], ["twilio", "Twilio"],
+  ["datadog", "Datadog"], ["mongodb", "MongoDB"], ["elastic", "Elastic"], ["okta", "Okta"],
+  ["roblox", "Roblox"], ["duolingo", "Duolingo"], ["sofi", "SoFi"], ["chime", "Chime"], ["samsara", "Samsara"],
+  ["toast", "Toast"], ["verkada", "Verkada"], ["scaleai", "Scale AI"], ["anthropic", "Anthropic"],
+  ["waymo", "Waymo"], ["spacex", "SpaceX"], ["andurilindustries", "Anduril"], ["flexport", "Flexport"],
+  ["faire", "Faire"], ["gitlab", "GitLab"], ["squarespace", "Squarespace"], ["peloton", "Peloton"],
+  ["sweetgreen", "Sweetgreen"], ["doordashusa", "DoorDash"], ["klaviyo", "Klaviyo"],
+  ["justworks", "Justworks"], ["carta", "Carta"], ["thetradedesk", "The Trade Desk"],
+  ["epicgames", "Epic Games"], ["riotgames", "Riot Games"], ["nuro", "Nuro"], ["lucidmotors", "Lucid Motors"],
   ["relativity", "Relativity Space"], ["onemedical", "One Medical"], ["oscar", "Oscar Health"],
-  ["zocdoc", "Zocdoc"], ["flatironhealth", "Flatiron Health"], ["cityblockhealth", "Cityblock Health"],
-  ["headway", "Headway"], ["springhealth66", "Spring Health"], ["guardanthealth", "Guardant Health"],
-  ["10xgenomics", "10x Genomics"], ["ginkgobioworks", "Ginkgo Bioworks"], ["formlabs", "Formlabs"],
-  ["wayfair", "Wayfair"], ["stitchfix", "Stitch Fix"], ["glossier", "Glossier"], ["harrys", "Harry's"],
+  ["zocdoc", "Zocdoc"], ["flatironhealth", "Flatiron Health"], ["ginkgobioworks", "Ginkgo Bioworks"],
+  ["formlabs", "Formlabs"], ["stitchfix", "Stitch Fix"], ["glossier", "Glossier"], ["harrys", "Harry's"],
   ["buzzfeed", "BuzzFeed"], ["voxmedia", "Vox Media"], ["axios", "Axios"], ["vaynermedia", "VaynerMedia"],
-  ["tripadvisor", "Tripadvisor"], ["hubspotjobs", "HubSpot"], ["lattice", "Lattice"], ["nerdwallet", "NerdWallet"],
-  ["opendoor", "Opendoor"], ["compass", "Compass"], ["fanduel", "FanDuel"], ["natera", "Natera"],
-  ["amplify", "Amplify"], ["aledade", "Aledade"], ["devoted", "Devoted Health"], ["omadahealth", "Omada Health"],
-  ["tempus", "Tempus"], ["grailbio", "GRAIL"], ["insitro", "insitro"], ["recursionpharmaceuticals", "Recursion"],
-  ["doximity", "Doximity"], ["talkspace", "Talkspace"], ["maven", "Maven Clinic"],
-  ["hingehealth", "Hinge Health"], ["calm", "Calm"], ["headspace", "Headspace"], ["khanacademy", "Khan Academy"],
-  ["teachforamerica", "Teach For America"], ["kippnyc", "KIPP NYC"],
-  ["successacademycharterschools", "Success Academy"], ["guildeducation", "Guild"], ["outschool", "Outschool"],
-  ["janestreet", "Jane Street"], ["point72", "Point72"], ["drweng", "DRW"], ["imc", "IMC Trading"],
-  ["akunacapital", "Akuna Capital"], ["jumptrading", "Jump Trading"],
-  ["towerresearchcapital", "Tower Research Capital"], ["virtu", "Virtu Financial"],
-  ["wehrtyou", "Hudson River Trading"], ["schonfeld", "Schonfeld"],
-  ["squarepointcapital", "Squarepoint Capital"], ["oldmissioncapital", "Old Mission"],
-  ["aquaticcapitalmanagement", "Aquatic Capital"], ["addepar1", "Addepar"], ["mercury", "Mercury"],
-  ["upstart", "Upstart"], ["lendingclub", "LendingClub"], ["creditkarma", "Credit Karma"], ["stord", "Stord"],
-  ["shipbob", "ShipBob"], ["project44", "project44"], ["allbirds", "Allbirds"], ["everlane", "Everlane"],
-  ["bombas", "Bombas"], ["cava", "CAVA"], ["daveshotchicken", "Dave's Hot Chicken"],
-  ["shakeshack", "Shake Shack"], ["chewy", "Chewy"], ["bark", "BARK"], ["codeforamerica", "Code for America"],
-  ["aclu", "ACLU"], ["wikimedia", "Wikimedia Foundation"], ["mozilla", "Mozilla"],
-  ["theathletic", "The Athletic"], ["formenergy", "Form Energy"], ["fervoenergy", "Fervo Energy"],
-  ["redwoodmaterials", "Redwood Materials"], ["arcadiacareers", "Arcadia"], ["aurorasolar", "Aurora Solar"],
+  ["hubspotjobs", "HubSpot"], ["lattice", "Lattice"], ["fanduel", "FanDuel"], ["natera", "Natera"],
+  ["omadahealth", "Omada Health"], ["recursionpharmaceuticals", "Recursion"], ["doximity", "Doximity"],
+  ["talkspace", "Talkspace"], ["calm", "Calm"], ["khanacademy", "Khan Academy"], ["janestreet", "Jane Street"],
+  ["point72", "Point72"], ["drweng", "DRW"], ["imc", "IMC Trading"], ["akunacapital", "Akuna Capital"],
+  ["jumptrading", "Jump Trading"], ["towerresearchcapital", "Tower Research Capital"],
+  ["virtu", "Virtu Financial"], ["wehrtyou", "Hudson River Trading"], ["schonfeld", "Schonfeld"],
+  ["squarepointcapital", "Squarepoint Capital"], ["aquaticcapitalmanagement", "Aquatic Capital"],
+  ["addepar1", "Addepar"], ["mercury", "Mercury"], ["upstart", "Upstart"], ["project44", "project44"],
+  ["everlane", "Everlane"], ["bombas", "Bombas"], ["codeforamerica", "Code for America"], ["aclu", "ACLU"],
+  ["mozilla", "Mozilla"], ["fervoenergy", "Fervo Energy"], ["redwoodmaterials", "Redwood Materials"],
   ["flyzipline", "Zipline"], ["astranis", "Astranis"], ["rocketlab", "Rocket Lab"], ["vast", "Vast"],
-  ["planetlabs", "Planet Labs"], ["boomsupersonic", "Boom Supersonic"], ["apptronik", "Apptronik"],
-  ["figureai", "Figure"], ["agilityrobotics", "Agility Robotics"], ["neuralink", "Neuralink"], ["xai", "xAI"],
-  ["pagerduty", "PagerDuty"], ["sumologic", "Sumo Logic"], ["fastly", "Fastly"], ["newrelic", "New Relic"],
-  ["rubrik", "Rubrik"], ["purestorage", "Pure Storage"], ["zscaler", "Zscaler"], ["tanium", "Tanium"],
-  ["crunchyroll", "Crunchyroll"], ["grammarly", "Grammarly"], ["intercom", "Intercom"], ["webflow", "Webflow"],
-  ["calendly", "Calendly"], ["smartsheet", "Smartsheet"], ["qualtrics", "Qualtrics"], ["celonis", "Celonis"],
-  ["appliedintuition", "Applied Intuition"], ["coreweave", "CoreWeave"], ["cerebrassystems", "Cerebras"],
-  ["togetherai", "Together AI"], ["nextdoor", "Nextdoor"], ["thumbtack", "Thumbtack"],
-  ["taskrabbit", "Taskrabbit"], ["strava", "Strava"], ["classpass", "ClassPass"], ["vimeo", "Vimeo"],
-  ["soundcloud", "SoundCloud"], ["gopro", "GoPro"], ["hellofresh", "HelloFresh"], ["blueapron", "Blue Apron"],
-  ["goodrx", "GoodRx"], ["everquote", "EverQuote"], ["cargurus", "CarGurus"], ["carvana", "Carvana"],
-  ["vroom", "Vroom"], ["getaround", "Getaround"], ["turo", "Turo"], ["bird", "Bird"], ["lime", "Lime"],
-  ["sonder", "Sonder"], ["vacasa", "Vacasa"], ["evolvevacationrental", "Evolve"],
-  ["hopper", "Hopper"], ["tripactions", "Navan"], ["seatgeek", "SeatGeek"], ["stubhubinc", "StubHub"],
-  ["livenation", "Live Nation"], ["draftkings", "DraftKings"], ["scopely", "Scopely"], ["zynga", "Zynga"],
-  ["nianticlabs", "Niantic"], ["bungie", "Bungie"], ["andela", "Andela"], ["sezzle", "Sezzle"],
-  ["ziprecruiter", "ZipRecruiter"], ["indigoag", "Indigo Ag"], ["impossiblefoods", "Impossible Foods"],
-  ["beyondmeat", "Beyond Meat"], ["misfitsmarket", "Misfits Market"], ["thrivemarket", "Thrive Market"],
-  ["imperfectfoods", "Imperfect Foods"], ["equinox", "Equinox"], ["barrysbootcamp", "Barry's"],
-  ["orangetheory", "Orangetheory"], ["ymcaofgreaterny", "YMCA of Greater New York"], ["givewell", "GiveWell"],
-  ["urbaninstitute", "Urban Institute"],
+  ["planetlabs", "Planet Labs"], ["apptronik", "Apptronik"], ["figureai", "Figure"],
+  ["agilityrobotics", "Agility Robotics"], ["neuralink", "Neuralink"], ["pagerduty", "PagerDuty"],
+  ["sumologic", "Sumo Logic"], ["fastly", "Fastly"], ["newrelic", "New Relic"], ["rubrik", "Rubrik"],
+  ["purestorage", "Pure Storage"], ["zscaler", "Zscaler"], ["tanium", "Tanium"],
+  ["crunchyroll", "Crunchyroll"], ["intercom", "Intercom"], ["calendly", "Calendly"],
+  ["smartsheet", "Smartsheet"], ["qualtrics", "Qualtrics"], ["celonis", "Celonis"], ["coreweave", "CoreWeave"],
+  ["togetherai", "Together AI"], ["nextdoor", "Nextdoor"], ["taskrabbit", "Taskrabbit"],
+  ["hellofresh", "HelloFresh"], ["everquote", "EverQuote"], ["cargurus", "CarGurus"], ["carvana", "Carvana"],
+  ["bird", "Bird"], ["evolvevacationrental", "Evolve"], ["tripactions", "Navan"], ["seatgeek", "SeatGeek"],
+  ["stubhubinc", "StubHub"], ["scopely", "Scopely"], ["bungie", "Bungie"], ["sezzle", "Sezzle"],
+  ["ziprecruiter", "ZipRecruiter"], ["misfitsmarket", "Misfits Market"], ["thrivemarket", "Thrive Market"],
+  ["givewell", "GiveWell"],
 ];
 const LEVER: Board[] = [
-  ["palantir", "Palantir"], ["spotify", "Spotify"], ["veeva", "Veeva Systems"], ["matchgroup", "Match Group"],
-  ["shieldai", "Shield AI"], ["zoox", "Zoox"], ["plaid", "Plaid"], ["ro", "Ro"], ["whoop", "WHOOP"],
-  ["gopuff", "Gopuff"], ["wealthfront", "Wealthfront"], ["highspot", "Highspot"], ["outreach", "Outreach"],
-  ["houzz", "Houzz"], ["metabase", "Metabase"], ["included", "Included Health"], ["15five", "15Five"],
-  ["saronic", "Saronic"], ["swordhealth", "Sword Health"], ["pointclickcare", "PointClickCare"],
-  ["voleon", "The Voleon Group"], ["belvederetrading", "Belvedere Trading"],
-  ["activecampaign", "ActiveCampaign"], ["trueml", "TrueML"], ["anchorage", "Anchorage Digital"],
-  ["rover", "Rover"], ["toptal", "Toptal"], ["jumpcloud", "JumpCloud"], ["beyondfinance", "Beyond Finance"],
-  ["ltk", "LTK"], ["brillio", "Brillio"], ["nielsen", "Nielsen"],
-  ["kitware", "Kitware"], ["aledade", "Aledade"], ["lyrahealth", "Lyra Health"], ["curology", "Curology"],
-  ["everlywell", "Everlywell"], ["carbonhealth", "Carbon Health"], 
-  ["logrocket", "LogRocket"], ["weedmaps", "Weedmaps"], 
-  ["finix", "Finix Payments"], ["ethoslife", "Ethos"], ["attentive", "Attentive"], ["quantcast", "Quantcast"],
-  ["sysdig", "Sysdig"], ["netflix", "Netflix"], 
-  ["penumbrainc", "Penumbra"],
+  ["palantir", "Palantir"], ["veeva", "Veeva Systems"], ["matchgroup", "Match Group"], ["zoox", "Zoox"],
+  ["ro", "Ro"], ["gopuff", "Gopuff"], ["wealthfront", "Wealthfront"], ["outreach", "Outreach"],
+  ["houzz", "Houzz"], ["metabase", "Metabase"], ["15five", "15Five"], ["pointclickcare", "PointClickCare"],
+  ["belvederetrading", "Belvedere Trading"], ["activecampaign", "ActiveCampaign"],
+  ["anchorage", "Anchorage Digital"], ["rover", "Rover"], ["jumpcloud", "JumpCloud"], ["kitware", "Kitware"],
+  ["aledade", "Aledade"], ["lyrahealth", "Lyra Health"], ["everlywell", "Everlywell"],
+  ["logrocket", "LogRocket"], ["finix", "Finix Payments"], ["sysdig", "Sysdig"], ["penumbrainc", "Penumbra"],
 ];
 const ASHBY: Board[] = [
-  ["openai", "OpenAI"], ["notion", "Notion"], ["ramp", "Ramp"], ["linear", "Linear"], ["cursor", "Cursor"],
+  ["openai", "OpenAI"], ["notion", "Notion"], ["ramp", "Ramp"], ["linear", "Linear"],
   ["perplexity", "Perplexity"], ["replit", "Replit"], ["supabase", "Supabase"], ["posthog", "PostHog"],
   ["quora", "Quora"], ["vanta", "Vanta"], ["drata", "Drata"], ["modal", "Modal"], ["harvey", "Harvey"],
   ["sierra", "Sierra"], ["decagon", "Decagon"], ["elevenlabs", "ElevenLabs"], ["benchling", "Benchling"],
-  ["airtable", "Airtable"], ["confluent", "Confluent"], ["patreon", "Patreon"], ["lemonade", "Lemonade"],
-  ["snowflake", "Snowflake"], ["deel", "Deel"], ["whatnot", "Whatnot"], ["zip", "Zip"], ["plaid", "Plaid"],
-  ["opendoor", "Opendoor"], ["anyscale", "Anyscale"], ["cohere", "Cohere"], ["langchain", "LangChain"],
-  ["character", "Character.AI"], ["baseten", "Baseten"], ["mercor", "Mercor"], ["sardine", "Sardine"],
-  ["hims-and-hers", "Hims & Hers"], ["ambiencehealthcare", "Ambience Healthcare"], ["abridge", "Abridge"],
-  ["openevidence", "OpenEvidence"], ["tennr", "Tennr"], ["docker", "Docker"], ["1password", "1Password"],
-  ["suno", "Suno"], ["cognition", "Cognition"], ["lovable", "Lovable"], ["vapi", "Vapi"], ["nabis", "Nabis"],
-  ["commure", "Commure"], ["clickup", "ClickUp"], ["gorgias", "Gorgias"], ["watershed", "Watershed"],
-  ["rula", "Rula"], ["kalshi", "Kalshi"], ["polymarket", "Polymarket"], ["crusoe", "Crusoe"],
-  ["lambda", "Lambda"], ["writer", "Writer"], ["attentive", "Attentive"],
-  ["clipboardhealth", "Clipboard Health"], ["finch", "Finch"], ["pylon", "Pylon"], ["hightouch", "Hightouch"],
-  ["statsig", "Statsig"], ["warp", "Warp"], ["browserbase", "Browserbase"], ["mintlify", "Mintlify"],
-  ["resend", "Resend"], ["knock", "Knock"],
+  ["patreon", "Patreon"], ["lemonade", "Lemonade"], ["snowflake", "Snowflake"], ["zip", "Zip"],
+  ["plaid", "Plaid"], ["anyscale", "Anyscale"], ["cohere", "Cohere"], ["langchain", "LangChain"],
+  ["baseten", "Baseten"], ["mercor", "Mercor"], ["sardine", "Sardine"], ["hims-and-hers", "Hims & Hers"],
+  ["ambiencehealthcare", "Ambience Healthcare"], ["abridge", "Abridge"], ["tennr", "Tennr"],
+  ["docker", "Docker"], ["1password", "1Password"], ["suno", "Suno"], ["cognition", "Cognition"],
+  ["lovable", "Lovable"], ["vapi", "Vapi"], ["commure", "Commure"], ["clickup", "ClickUp"],
+  ["gorgias", "Gorgias"], ["watershed", "Watershed"], ["rula", "Rula"], ["kalshi", "Kalshi"],
+  ["polymarket", "Polymarket"], ["crusoe", "Crusoe"], ["lambda", "Lambda"], ["writer", "Writer"],
+  ["finch", "Finch"], ["pylon", "Pylon"], ["hightouch", "Hightouch"], ["warp", "Warp"],
+  ["mintlify", "Mintlify"], ["resend", "Resend"], ["knock", "Knock"],
 ];
 
 const JOOBLE_KEYWORDS = [
@@ -135,45 +98,6 @@ const JOOBLE_STATES = [
   "Tennessee", "Colorado",
 ];
 const JOOBLE_CALLS_PER_RUN = 6;
-
-// Category on The Muse -> our industry, used when the job title alone doesn't say.
-const MUSE_CATEGORIES: Record<string, string> = {
-  "Healthcare": "Healthcare",
-  "Physical Assistant": "Healthcare",
-  "Personal Care and Services": "Healthcare",
-  "Retail": "Retail & E-commerce",
-  "Food and Hospitality Services": "Aviation, Travel & Hospitality",
-  "Entertainment and Travel Services": "Aviation, Travel & Hospitality",
-  "Sports, Fitness, and Recreation": "Aviation, Travel & Hospitality",
-  "Education": "Education",
-  "Construction": "Construction & Engineering",
-  "Installation, Maintenance, and Repairs": "Manufacturing & Industrial",
-  "Manufacturing and Warehouse": "Manufacturing & Industrial",
-  "Mechanic": "Manufacturing & Industrial",
-  "Transportation and Logistics": "Operations & Supply Chain",
-  "Cleaning and Facilities": "Operations & Supply Chain",
-  "Business Operations": "Operations & Supply Chain",
-  "Administration and Office": "Operations & Supply Chain",
-  "Accounting and Finance": "Finance & Banking",
-  "Customer Service": "Customer Support",
-  "Sales": "Sales & Business Development",
-  "Account Management": "Sales & Business Development",
-  "Advertising and Marketing": "Marketing",
-  "Media, PR, and Communications": "Marketing",
-  "HR": "Human Resources",
-  "Recruiting": "Human Resources",
-  "Legal Services": "Legal",
-  "Real Estate": "Real Estate & Property",
-  "Energy Generation and Mining": "Oil & Gas & Energy",
-  "Science and Engineering": "Construction & Engineering",
-  "Social Services": "Other",
-  "Protective Services": "Other",
-  "Design and UX": "Design",
-  "Data and Analytics": "Technology/Software/IT",
-  "Computer and IT": "Technology/Software/IT",
-};
-const MUSE_PAGES_PER_CATEGORY = 12; // 20 jobs a page; about 400 requests a run
-const MUSE_MAX_AGE_DAYS = 90;
 
 const MAX_PER_COMPANY = 150; // keeps one giant from filling the site
 const LIFETIME_DAYS = 7;
@@ -190,8 +114,6 @@ type Row = {
   /** Real posting date. Missing for Jooble when it doesn't give one. */
   posted_at: string | null;
   hint: string;
-  /** The source's own category, for titles that don't reveal the field. */
-  industry?: string;
 };
 
 async function getJson<T>(url: string, init?: RequestInit): Promise<T | null> {
@@ -285,38 +207,6 @@ async function ashby([slug, company]: Board): Promise<Row[]> {
   });
 }
 
-type MuseJob = {
-  id?: number;
-  name?: string;
-  company?: { name?: string };
-  locations?: { name?: string }[];
-  publication_date?: string;
-  refs?: { landing_page?: string };
-};
-
-async function muse(category: string): Promise<Row[]> {
-  const oldest = new Date(Date.now() - MUSE_MAX_AGE_DAYS * 86_400_000).toISOString();
-  const rows: Row[] = [];
-  for (let page = 0; page < MUSE_PAGES_PER_CATEGORY; page++) {
-    const query = new URLSearchParams({ category, page: String(page), descending: "true" });
-    const data = await getJson<{ results?: MuseJob[]; page_count?: number }>(`https://www.themuse.com/api/public/jobs?${query}`);
-    const results = data?.results ?? [];
-    for (const j of results) {
-      const raw = (j.locations ?? []).map((l) => l.name ?? "").join(" | ");
-      const location = normalizeUsLocation(raw);
-      const posted_at = isoDate(j.publication_date);
-      if (!location || !j.id || !j.name || !j.company?.name || !j.refs?.landing_page) continue;
-      if (posted_at && posted_at < oldest) continue;
-      rows.push({
-        source: "themuse", source_job_id: `usa-tm-${j.id}`, title: j.name, company: j.company.name, location,
-        apply_url: j.refs.landing_page, posted_at, hint: raw, industry: MUSE_CATEGORIES[category],
-      });
-    }
-    if (results.length === 0 || page + 1 >= (data?.page_count ?? 0)) break;
-  }
-  return rows;
-}
-
 type JoobleJob = { id?: string | number; title?: string; company?: string; location?: string; link?: string; snippet?: string; updated?: string };
 
 /** Today's searches: a different slice of keyword x state every day. */
@@ -376,9 +266,26 @@ export function selectRows(rows: Row[]): Row[] {
     });
 }
 
+// American job titles the shared list (written for Gulf listings) doesn't know.
+// Only asked when that list says "Other"; the first match wins.
+const US_TITLES: [industry: string, title: RegExp][] = [
+  ["Healthcare", /\b(therap(y|ist)|phlebotom|medical|patient|caregiver|dental|clinic|mental health|psycholog|psychiatr|nutrition|dietit|lpn|cna|rn)/i],
+  ["Legal", /\b(counsel|legal|law clerk|litigation)\b/i],
+  ["Human Resources", /\b(recruit|people (partner|operations|ops)|talent|sourcer|compensation|benefits|workplace)/i],
+  ["Customer Support", /\b(customer|client) (success|experience|support|care|solutions)|\bsupport\b|\bmember (services|experience)/i],
+  ["Finance & Banking", /\b(accounting|accounts (payable|receivable)|tax|treasury|controller|payroll|trader|trading|quantitative|risk|underwrit|actuar|revenue|fp&a|billing|compliance)\b/i],
+  ["Marketing", /\b(communications|public relations|media|copywriter|editor|social|campaign|community|creative|events?)\b/i],
+  ["Sales & Business Development", /\b(account (manager|director|management|lead)|partner(ships)?|enterprise|solutions consultant|go-to-market|gtm|commercial|customer engagement|enablement)\b/i],
+  ["Manufacturing & Industrial", /\b(technician|mechanic|machin(e|ist)|assembl|weld|electrician|production|maintenance|electrical|mechanical|automotive|tooling|quality|fabricat|avionics|propulsion|cnc|test operator)/i],
+  ["Operations & Supply Chain", /\b(driver|truck|courier|delivery|fulfillment|inventory|sourcing|buyer|planner|shift|facilities|fleet|dispatch|program manager|project manager|technical program|chief of staff|administrative|executive assistant|coordinator|security officer|strategy)\b/i],
+  ["Education", /\b(learning|instructor|education|training|teaching)\b/i],
+  ["Design", /\b(design|artist|animator|illustrator)\b/i],
+  ["Technology/Software/IT", /\b(engineering|technical|product|research(er)?|scientist|analytics|platform|infrastructure|security|systems|architecture|machine learning|ai|technology|analyst)\b/i],
+];
+
 function industryOf(r: Row): string {
-  const fromTitle = inferIndustry(r.title, r.company);
-  return fromTitle === "Other" && r.industry ? r.industry : fromTitle;
+  const known = inferIndustry(r.title, r.company);
+  return known === "Other" ? (US_TITLES.find(([, title]) => title.test(r.title))?.[0] ?? "Other") : known;
 }
 
 export type CrawlResult =
@@ -414,15 +321,14 @@ export async function crawlUsaJobs(admin: SupabaseClient, { force = false } = {}
   };
   const key = process.env.JOOBLE_API_KEY;
   const day = Math.floor(now.getTime() / 86_400_000);
-  const [gh, lv, as, tm, jo] = await Promise.all([
+  const [gh, lv, as, jo] = await Promise.all([
     crawlBoards("greenhouse", GREENHOUSE, greenhouse),
     crawlBoards("lever", LEVER, lever),
     crawlBoards("ashby", ASHBY, ashby),
-    pooled(Object.keys(MUSE_CATEGORIES), 6, muse).then((r) => r.flat()),
     key && joobleDue ? pooled(joobleSearches(day), 3, (s) => jooble(key, s)).then((r) => r.flat()) : [],
   ]);
 
-  const found = [...gh, ...lv, ...as, ...tm, ...jo];
+  const found = [...gh, ...lv, ...as, ...jo];
   const rows = selectRows(found);
   if (rows.length === 0) {
     // Nothing came back at all: a network problem, not an empty country. Release
@@ -468,7 +374,7 @@ export async function crawlUsaJobs(admin: SupabaseClient, { force = false } = {}
     crawled: true,
     found: found.length,
     stored,
-    bySource: { greenhouse: gh.length, lever: lv.length, ashby: as.length, themuse: tm.length, jooble: jo.length },
+    bySource: { greenhouse: gh.length, lever: lv.length, ashby: as.length, jooble: jo.length },
     emptyBoards,
     errors,
   };
