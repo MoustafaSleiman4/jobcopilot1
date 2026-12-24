@@ -53,9 +53,9 @@ export const SITES: Record<SiteId, Site> = {
     name: "AmericaJobCopilot",
     wordmark: ["America", "JobCopilot"],
     // When the site gets its own domain, set NEXT_PUBLIC_USA_APP_URL in Vercel.
-    url: clean(process.env.NEXT_PUBLIC_USA_APP_URL || "https://americajobcopilot.vercel.app"),
+    url: clean(process.env.NEXT_PUBLIC_USA_APP_URL || "https://americajobcopilot.work"),
     label: "USA",
-    // Sent from the Gulf domain until americajobcopilot has a verified one.
+    // Sent from the Gulf domain until americajobcopilot.work is verified in Resend.
     emailFrom: `AmericaJobCopilot <${SENDER}>`,
     logoMark: "/usa/logo-mark.png",
     appleIcon: "/usa/apple-touch-icon.png",
