@@ -15,8 +15,9 @@ import Badge from "@/components/ui/Badge";
 import StatCounters, { type Stat } from "@/components/StatCounters";
 import { getHomeStats } from "@/lib/homeStats";
 import JsonLd from "@/components/seo/JsonLd";
-import { COUNTRIES } from "@/lib/seo/places";
+import { CITIES, COUNTRIES } from "@/lib/seo/places";
 import { HOME_FAQ } from "@/lib/seo/homeFaq";
+import { getIndexableRegionPages } from "@/lib/seo/liveJobs";
 import { SEO_UI } from "@/lib/seo/ui";
 import { SITE_NAME, absoluteUrl, isSeoLocale } from "@/lib/seo/site";
 import {
@@ -196,6 +197,8 @@ export default async function HomePage({
   const seoLocale = isSeoLocale(locale) ? locale : "en";
   const seoUi = SEO_UI[seoLocale];
   const faq = HOME_FAQ[seoLocale];
+  // Most-populated categories first; empty (section hidden) without live data.
+  const popularSearches = (await getIndexableRegionPages()).sort((a, b) => b.total - a.total).slice(0, 14);
   const extraLd = [
     {
       "@context": "https://schema.org",
@@ -542,6 +545,39 @@ export default async function HomePage({
                 </li>
               ))}
             </ul>
+            {/* City and category pages used to be three clicks from here; direct
+                links from the strongest page help them get crawled and rank. */}
+            <ul className="mt-6 flex flex-wrap justify-center gap-2">
+              {CITIES.map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={`/jobs/${c.slug}`}
+                    className="inline-block rounded-full border border-border bg-surface px-4 py-1.5 text-sm font-medium text-foreground/80 hover:border-emerald-400 hover:text-emerald-700"
+                  >
+                    {c[seoLocale].h1}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {popularSearches.length > 0 && (
+              <>
+                <h3 className="mt-10 text-center text-lg font-bold text-foreground">
+                  {seoLocale === "ar" ? "عمليات بحث شائعة" : "Popular job searches"}
+                </h3>
+                <ul className="mt-4 flex flex-wrap justify-center gap-2">
+                  {popularSearches.map((p) => (
+                    <li key={p.category.slug}>
+                      <Link
+                        href={`/jobs/all/${p.category.slug}`}
+                        className="inline-block rounded-full border border-border bg-surface px-4 py-1.5 text-sm font-medium text-emerald-700 hover:border-emerald-400"
+                      >
+                        {seoLocale === "ar" ? `وظائف ${p.category.name.ar}` : `${p.category.name.en} jobs`}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             <p className="mt-6 text-center text-sm">
               <Link href="/jobs" className="font-semibold text-emerald-700 hover:underline">
                 {seoUi.allCountries} →

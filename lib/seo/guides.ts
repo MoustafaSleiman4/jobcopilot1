@@ -850,6 +850,222 @@ export const GUIDES: Guide[] = [
         "جهّز واستهدف وتحقق. ويساعدك GulfJobCopilot على بناء سيرة متوافقة مع أنظمة التتبع وإيجاد وظائف في أنحاء الخليج ومتابعة كل طلب من أي مكان.",
     },
   },
+  {
+    slug: "how-to-find-a-job-in-saudi-arabia",
+    published: "2026-12-24",
+    en: {
+      title: "How to Find a Job in Saudi Arabia: A Practical Guide",
+      description:
+        "Where to look for jobs in Riyadh, Jeddah and the Eastern Province, how to prepare your CV for Saudi employers, what to check in an offer and how to avoid scams.",
+      intro:
+        "Saudi Arabia is the largest job market in the Gulf, and it is really several markets: Riyadh, Jeddah and the Eastern Province hire for different things. Knowing which one fits your experience saves weeks of applying in the wrong place.",
+      sections: [
+        {
+          h: "Choose the right city first",
+          bullets: [
+            "Riyadh: head offices, government-related work, banking, consulting and technology.",
+            "Jeddah: trade, logistics, retail, tourism and hospitality.",
+            "Dammam, Al Khobar and Jubail: energy, petrochemicals, manufacturing and industrial services.",
+          ],
+        },
+        {
+          h: "Understand nationalisation",
+          p: ["Saudi Arabia runs nationalisation programmes, often called Saudization or Nitaqat, and some roles are reserved for or give priority to Saudi nationals. If you are an expatriate, read the nationality line in each advert before applying and focus on roles where your specialist experience is the reason to hire you. The rules change, so check official Saudi government sources."],
+        },
+        {
+          h: "Prepare your CV for Saudi recruiters",
+          bullets: [
+            "Put your current city, nationality and notice period near the top.",
+            "State your Arabic and English levels honestly.",
+            "Name the projects you worked on, with their size and your exact role.",
+            "List professional registrations and certificates, and keep your degree documents ready.",
+          ],
+        },
+        {
+          h: "Search in more than one place",
+          p: ["Combine job boards, company career pages and professional networks. Large contractors, hospital groups, banks and hotel operators usually publish openings on their own sites. Search in both Arabic and English, because some employers advertise in only one of them."],
+        },
+        {
+          h: "Check the offer before you accept",
+          bullets: [
+            "Job title, basic salary and each allowance written separately.",
+            "Housing, transport, medical cover and flights: what is included and for whom.",
+            "Probation, notice period and working days.",
+            "Who pays for the visa and the medical tests.",
+          ],
+        },
+        {
+          h: "Stay safe",
+          p: ["A genuine employer does not ask you to pay for a job, an interview or a visa. Confirm that the company exists, that the recruiter's email matches the company's domain, and never send bank or card details."],
+        },
+      ],
+      takeaway:
+        "Pick the city that matches your field, tailor your CV to Saudi recruiters and get every part of the offer in writing. On GulfJobCopilot you can browse current openings in Saudi Arabia by field and prepare your CV for them.",
+    },
+    ar: {
+      title: "كيف تجد وظيفة في السعودية: دليل عملي",
+      description:
+        "أين تبحث عن وظائف في الرياض وجدة والمنطقة الشرقية، وكيف تجهّز سيرتك الذاتية لجهات التوظيف السعودية، وما الذي تراجعه في العرض الوظيفي، وكيف تتجنب الاحتيال.",
+      intro:
+        "السعودية هي أكبر سوق عمل في الخليج، وهي في الواقع عدة أسواق: فالرياض وجدة والمنطقة الشرقية توظّف في مجالات مختلفة. ومعرفة السوق الأنسب لخبرتك توفّر عليك أسابيع من التقديم في المكان الخطأ.",
+      sections: [
+        {
+          h: "اختر المدينة المناسبة أولًا",
+          bullets: [
+            "الرياض: المقرات الرئيسية والأعمال المرتبطة بالقطاع الحكومي والبنوك والاستشارات والتقنية.",
+            "جدة: التجارة واللوجستيات والتجزئة والسياحة والضيافة.",
+            "الدمام والخبر والجبيل: الطاقة والبتروكيماويات والتصنيع والخدمات الصناعية.",
+          ],
+        },
+        {
+          h: "افهم برامج التوطين",
+          p: ["تطبّق السعودية برامج توطين تُعرف بالسعودة أو نطاقات، وبعض الوظائف مخصصة للمواطنين السعوديين أو تعطيهم الأولوية. إن كنت وافدًا فاقرأ شرط الجنسية في كل إعلان قبل التقديم، وركّز على الوظائف التي تكون خبرتك المتخصصة سبب اختيارك لها. وتتغير الأنظمة، لذا راجع المصادر الحكومية السعودية الرسمية."],
+        },
+        {
+          h: "جهّز سيرتك الذاتية لمسؤولي التوظيف في السعودية",
+          bullets: [
+            "ضع مدينتك الحالية وجنسيتك وفترة الإشعار قرب أعلى السيرة.",
+            "اذكر مستواك في العربية والإنجليزية بصدق.",
+            "سمِّ المشاريع التي عملت عليها مع حجمها ودورك المحدد فيها.",
+            "اذكر التسجيلات والشهادات المهنية، وجهّز وثائق شهادتك الجامعية.",
+          ],
+        },
+        {
+          h: "ابحث في أكثر من مكان",
+          p: ["اجمع بين مواقع التوظيف وصفحات الوظائف لدى الشركات والشبكات المهنية. فكبرى شركات المقاولات والمجموعات الطبية والبنوك ومشغّلو الفنادق ينشرون وظائفهم عادةً في مواقعهم. وابحث بالعربية والإنجليزية معًا، لأن بعض الجهات تعلن بإحداهما فقط."],
+        },
+        {
+          h: "راجع العرض قبل أن تقبل",
+          bullets: [
+            "المسمى الوظيفي والراتب الأساسي وكل بدل مكتوبًا على حدة.",
+            "السكن والمواصلات والتأمين الطبي وتذاكر السفر: ما المشمول ولمن.",
+            "فترة التجربة وفترة الإشعار وأيام العمل.",
+            "من يتحمل تكلفة التأشيرة والفحوص الطبية.",
+          ],
+        },
+        {
+          h: "احمِ نفسك",
+          p: ["صاحب العمل الحقيقي لا يطلب منك دفع مال مقابل وظيفة أو مقابلة أو تأشيرة. تأكد من وجود الشركة ومن أن بريد مسؤول التوظيف يطابق نطاقها، ولا ترسل بيانات حسابك المصرفي أو بطاقتك."],
+        },
+      ],
+      takeaway:
+        "اختر المدينة التي تناسب مجالك، وخصّص سيرتك لجهات التوظيف السعودية، واحصل على كل بنود العرض كتابةً. ويمكنك عبر GulfJobCopilot تصفّح الوظائف الحالية في السعودية حسب المجال وتجهيز سيرتك لها.",
+    },
+  },
+  {
+    slug: "how-to-find-remote-jobs-in-the-gulf",
+    published: "2026-12-24",
+    en: {
+      title: "How to Find Remote Jobs in the Gulf and Middle East",
+      description:
+        "How to find genuine remote and work-from-home jobs in the UAE, Saudi Arabia, Lebanon, Egypt and the region: which roles go remote, what to check and how to spot fake offers.",
+      intro:
+        "“Remote” can mean anywhere in the world, anywhere in one country, or two days a week at home. Most disappointment comes from finding out late which one it was. This guide helps you filter early and apply to the roles that really fit.",
+      sections: [
+        {
+          h: "Know which jobs go remote",
+          p: ["Remote work is most common where the result is digital: software, design, content and translation, digital marketing, customer support, data and online teaching. Site, clinical, hospitality and retail roles are rarely remote, whatever the advert says."],
+        },
+        {
+          h: "Read the location line carefully",
+          bullets: [
+            "“Remote, UAE” usually means you must already live in the UAE.",
+            "“Hybrid” means regular office days, so you need to be near the office.",
+            "“Remote, worldwide” may still require overlap with a certain time zone.",
+            "If it isn't clear, ask before the first interview.",
+          ],
+        },
+        {
+          h: "Show that you can work remotely",
+          bullets: [
+            "Mention earlier remote or freelance work and the time zones you covered.",
+            "List the collaboration tools you use every day.",
+            "Give examples of work you finished with little supervision.",
+            "Say which languages you can work in; Arabic and English together open more regional roles.",
+          ],
+        },
+        {
+          h: "Agree on the practical points",
+          bullets: [
+            "Employee contract or freelance agreement?",
+            "Currency, payment method and payment date.",
+            "Working hours, holidays and the time zone that counts.",
+            "Who provides the laptop, software and internet allowance?",
+          ],
+        },
+        {
+          h: "Check tax and legal questions yourself",
+          p: ["Working from one country for a company in another can affect tax, social security and residency. The answer depends on both countries, so ask the official authorities or a qualified adviser before you sign."],
+        },
+        {
+          h: "Spot fake remote offers",
+          bullets: [
+            "Very high pay for simple tasks such as liking posts, testing products or basic data entry.",
+            "An offer with no interview, or an interview only by chat message.",
+            "A request to pay for training, equipment or registration.",
+            "A request to receive and forward money or parcels.",
+          ],
+        },
+      ],
+      takeaway:
+        "Confirm what remote means, prove you can work independently, and walk away from any offer that asks you for money. GulfJobCopilot has a remote jobs page that gathers current remote openings across the region.",
+    },
+    ar: {
+      title: "كيف تجد وظائف عن بُعد في الخليج والشرق الأوسط",
+      description:
+        "كيف تجد وظائف حقيقية عن بُعد ومن المنزل في الإمارات والسعودية ولبنان ومصر والمنطقة: الوظائف التي تناسب العمل عن بُعد وما الذي تتحقق منه وكيف تكتشف العروض الوهمية.",
+      intro:
+        "قد تعني عبارة «عن بُعد» العمل من أي مكان في العالم، أو من أي مكان داخل دولة واحدة، أو يومين أسبوعيًا من المنزل. وتأتي معظم الخيبات من اكتشاف المعنى المقصود متأخرًا. يساعدك هذا الدليل على الفرز مبكرًا والتقديم على الوظائف التي تناسبك فعلًا.",
+      sections: [
+        {
+          h: "اعرف الوظائف التي تصلح عن بُعد",
+          p: ["يكثر العمل عن بُعد حيث تكون النتيجة رقمية: البرمجيات والتصميم والمحتوى والترجمة والتسويق الرقمي ودعم العملاء والبيانات والتدريس عبر الإنترنت. أما وظائف المواقع والوظائف السريرية والضيافة والتجزئة فنادرًا ما تكون عن بُعد مهما قال الإعلان."],
+        },
+        {
+          h: "اقرأ خانة الموقع بعناية",
+          bullets: [
+            "«عن بُعد، الإمارات» تعني عادةً أن تكون مقيمًا في الإمارات.",
+            "«هجين» تعني أيام دوام منتظمة في المكتب، أي أن تكون قريبًا منه.",
+            "«عن بُعد، من أي مكان» قد تتطلب مع ذلك التوافق مع منطقة زمنية معينة.",
+            "إن لم يكن الأمر واضحًا فاسأل قبل المقابلة الأولى.",
+          ],
+        },
+        {
+          h: "أثبت قدرتك على العمل عن بُعد",
+          bullets: [
+            "اذكر أعمالك السابقة عن بُعد أو الحرة والمناطق الزمنية التي غطّيتها.",
+            "اذكر أدوات التعاون التي تستخدمها يوميًا.",
+            "قدّم أمثلة على أعمال أنجزتها بإشراف محدود.",
+            "اذكر اللغات التي تستطيع العمل بها؛ فالعربية والإنجليزية معًا تفتحان فرصًا إقليمية أكثر.",
+          ],
+        },
+        {
+          h: "اتفق على النقاط العملية",
+          bullets: [
+            "هل هو عقد توظيف أم اتفاق عمل حر؟",
+            "العملة وطريقة الدفع وموعده.",
+            "ساعات العمل والعطل والمنطقة الزمنية المعتمدة.",
+            "من يوفّر الحاسوب والبرامج وبدل الإنترنت؟",
+          ],
+        },
+        {
+          h: "تحقق بنفسك من الضرائب والجوانب القانونية",
+          p: ["قد يؤثر العمل من دولة لصالح شركة في دولة أخرى على الضرائب والضمان الاجتماعي والإقامة. وتعتمد الإجابة على الدولتين معًا، لذا اسأل الجهات الرسمية أو مستشارًا مؤهلًا قبل التوقيع."],
+        },
+        {
+          h: "اكتشف العروض الوهمية عن بُعد",
+          bullets: [
+            "أجر مرتفع جدًا مقابل مهام بسيطة مثل الإعجاب بالمنشورات أو تجربة المنتجات أو إدخال بيانات بسيط.",
+            "عرض من دون مقابلة، أو مقابلة عبر رسائل المحادثة فقط.",
+            "طلب دفع مال مقابل تدريب أو معدات أو تسجيل.",
+            "طلب استلام أموال أو طرود وإعادة إرسالها.",
+          ],
+        },
+      ],
+      takeaway:
+        "تأكد من معنى «عن بُعد»، وأثبت قدرتك على العمل باستقلالية، وابتعد عن أي عرض يطلب منك المال. وفي GulfJobCopilot صفحة للوظائف عن بُعد تجمع الفرص الحالية في المنطقة.",
+    },
+  },
 ];
 
 export function getGuide(slug: string): Guide | undefined {

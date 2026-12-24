@@ -23,7 +23,11 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  if (url && anonKey) {
+  // Only visitors with a Supabase session cookie have anything to refresh.
+  // Everyone else, search crawlers included, skips the auth work entirely.
+  const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
+
+  if (url && anonKey && hasSession) {
     const supabase = createServerClient(url, anonKey, {
       cookies: {
         getAll() {

@@ -8,21 +8,12 @@ import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import { PLACES, citiesOf, getPlace } from "@/lib/seo/places";
 import { getPlaceJobs, getIndexableCombos } from "@/lib/seo/liveJobs";
 import { SEO_UI } from "@/lib/seo/ui";
-import { LOCALES, absoluteUrl, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
-import { CONTENT_UPDATED } from "@/lib/seo/site";
+import { LOCALES, absoluteUrl, buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
 
 type Params = { locale: string; slug: string };
 
 export function generateStaticParams() {
   return LOCALES.flatMap((locale) => PLACES.map((p) => ({ locale, slug: p.slug })));
-}
-
-function monthYear(locale: "en" | "ar", d = new Date()): string {
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : "en-US", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(d);
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
@@ -97,7 +88,7 @@ export default async function PlacePage({ params }: { params: Promise<Params> })
       description: copy.metaDescription,
       url: absoluteUrl(path),
       inLanguage: locale,
-      dateModified: CONTENT_UPDATED,
+      dateModified: lastChanged(live?.latestAt),
       isPartOf: { "@type": "WebSite", name: "GulfJobCopilot", url: absoluteUrl(`/${locale}`) },
       about: { "@type": place.kind === "country" ? "Country" : "City", name: place.name.en },
     },

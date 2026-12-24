@@ -11,7 +11,21 @@ export type SeoLocale = (typeof LOCALES)[number];
  * Bump it when you edit that content — NOT on every request: a lastmod that
  * changes on every crawl teaches Google to ignore it.
  */
-export const CONTENT_UPDATED = "2026-12-21";
+export const CONTENT_UPDATED = "2026-12-24";
+
+/** Newest of the content revision date and the latest job shown on a page. */
+export function lastChanged(latestJobAt?: string | null): string {
+  return latestJobAt && latestJobAt > CONTENT_UPDATED ? latestJobAt : CONTENT_UPDATED;
+}
+
+/** "December 2026" / "ديسمبر 2026", for titles and "updated" labels. */
+export function monthYear(locale: SeoLocale, d = new Date()): string {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : "en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(d);
+}
 
 export function isSeoLocale(value: string): value is SeoLocale {
   return (LOCALES as readonly string[]).includes(value);

@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
-import { MIN_COMBO_JOBS, getCategory } from "@/lib/seo/categories";
-import { getIndexableCombos, getIndexableRegionPages, getRegionJobs } from "@/lib/seo/liveJobs";
+import { MIN_SERVE_JOBS, getCategory } from "@/lib/seo/categories";
+import { assertFeedReadable, getIndexableCombos, getIndexableRegionPages, getRegionJobs } from "@/lib/seo/liveJobs";
 import { SEO_UI } from "@/lib/seo/ui";
-import { CONTENT_UPDATED, absoluteUrl, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
+import { absoluteUrl, buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
 
 type Params = { locale: string; category: string };
 
 const T = {
   en: {
-    title: (c: string) => `${c} Jobs in the Gulf & Middle East: Latest Openings`,
+    title: (c: string, n: number, when: string) => `${c} Jobs in the Gulf – ${n} Open Roles (${when})`,
     h1: (c: string) => `${c} jobs in the Gulf & Middle East`,
     desc: (c: string, n: number) =>
       `Browse ${n} current ${c} openings across Saudi Arabia, the UAE, Qatar, Kuwait, Bahrain, Oman, Egypt, Jordan and Lebanon, then build an ATS-ready CV on GulfJobCopilot.`,
@@ -27,7 +27,7 @@ const T = {
     free: "Browsing and building your resume are free. Applying through GulfJobCopilot is part of Pro.",
   },
   ar: {
-    title: (c: string) => `وظائف ${c} في الخليج والشرق الأوسط: أحدث الفرص`,
+    title: (c: string, n: number, when: string) => `وظائف ${c} في الخليج – ${n} وظيفة شاغرة (${when})`,
     h1: (c: string) => `وظائف ${c} في الخليج والشرق الأوسط`,
     desc: (c: string, n: number) =>
       `تصفّح ${n} وظيفة حالية في ${c} في السعودية والإمارات وقطر والكويت والبحرين وعُمان ومصر والأردن ولبنان، ثم أنشئ سيرة ذاتية متوافقة مع أنظمة التتبع عبر GulfJobCopilot.`,
@@ -45,8 +45,11 @@ async function load(params: Promise<Params>) {
   const { locale, category } = await params;
   const cat = getCategory(category);
   if (!cat || !isSeoLocale(locale)) return null;
+  await assertFeedReadable();
   const region = await getRegionJobs(category);
-  if (!region || region.total < MIN_COMBO_JOBS) return null;
+  if (!region) return null; // no database configured
+  // Temporary redirect, not a 404: see the note in jobs/[slug]/[category].
+  if (region.total < MIN_SERVE_JOBS) redirect(`/${locale}/jobs`);
   return { locale, cat, region };
 }
 
@@ -58,7 +61,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return buildPageMetadata({
     locale,
     path: `/jobs/all/${cat.slug}`,
-    title: t.title(cat.name[locale]),
+    title: t.title(cat.name[locale], region.total, monthYear(locale)),
     description: t.desc(cat.name[locale], region.total),
   });
 }
@@ -100,7 +103,7 @@ export default async function RegionPage({ params }: { params: Promise<Params> }
       description: t.desc(catName, region.total),
       url: absoluteUrl(path),
       inLanguage: locale,
-      dateModified: CONTENT_UPDATED,
+      dateModified: lastChanged(region.latestAt),
     },
   ];
 

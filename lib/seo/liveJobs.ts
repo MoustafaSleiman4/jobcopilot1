@@ -23,6 +23,7 @@ export type LiveJob = {
   location: string | null;
   workType: string | null;
   industry: string | null;
+  createdAt: string;
 };
 
 export type PlaceJobs = {
@@ -34,79 +35,91 @@ export type PlaceJobs = {
   remote: number;
   hybrid: number;
   scanned: number;
+  /** When the newest matching job was added (ISO), for lastmod/dateModified. */
+  latestAt: string | null;
 };
 
 const LATEST_LIMIT = 20;
 const SCAN_LIMIT = 1000; // rows scanned to build the industry breakdown
 
-async function fetchPlaceJobs(terms: string[]): Promise<PlaceJobs | null> {
-  try {
-    const admin = createAdminClient();
-    const filter = terms.map((t) => `location.ilike.${t.replace(/%/g, "*")}`).join(",");
-    const { data, count, error } = await admin
-      .from("retrieved_jobs")
-      .select("id,title,company,location,work_type,industry", { count: "exact" })
-      .gt("expires_at", new Date().toISOString())
-      .or(filter)
-      .order("created_at", { ascending: false })
-      .limit(SCAN_LIMIT);
+function feedConfigured(): boolean {
+  return !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+}
 
-    if (error || !data) return null;
+// Throws on a query error. unstable_cache stores whatever is returned, so
+// returning null here would keep a one-second database blip on the page for
+// the next hour; a throw is never cached.
+async function fetchPlaceJobs(terms: string[]): Promise<PlaceJobs> {
+  const admin = createAdminClient();
+  const filter = terms.map((t) => `location.ilike.${t.replace(/%/g, "*")}`).join(",");
+  const { data, count, error } = await admin
+    .from("retrieved_jobs")
+    .select("id,title,company,location,work_type,industry,created_at", { count: "exact" })
+    .gt("expires_at", new Date().toISOString())
+    .or(filter)
+    .order("created_at", { ascending: false })
+    .limit(SCAN_LIMIT);
 
-    const byIndustry = new Map<string, number>();
-    for (const row of data) {
-      const name = (row.industry as string | null)?.trim();
-      if (!name || name.toLowerCase() === "other") continue;
-      byIndustry.set(name, (byIndustry.get(name) ?? 0) + 1);
-    }
+  if (error || !data) throw new Error(`jobs feed query failed: ${error?.message ?? "no data"}`);
 
-    const byCompany = new Map<string, number>();
-    let remote = 0;
-    let hybrid = 0;
-    for (const row of data) {
-      const company = (row.company as string | null)?.trim();
-      if (company && company.length > 1 && company.length < 60 && !/confidential/i.test(company)) {
-        byCompany.set(company, (byCompany.get(company) ?? 0) + 1);
-      }
-      if (row.work_type === "remote") remote++;
-      else if (row.work_type === "hybrid") hybrid++;
-    }
-
-    return {
-      total: count ?? data.length,
-      companies: [...byCompany.entries()]
-        .filter(([, n]) => n >= 2)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 8)
-        .map(([name, n]) => ({ name, count: n })),
-      remote,
-      hybrid,
-      scanned: data.length,
-      jobs: data.slice(0, LATEST_LIMIT).map((row) => ({
-        id: row.id as string,
-        title: cleanTitle(row.title as string),
-        company: (row.company as string | null) ?? null,
-        location: (row.location as string | null) ?? null,
-        workType: (row.work_type as string | null) ?? null,
-        industry: (row.industry as string | null) ?? null,
-      })),
-      industries: [...byIndustry.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 6)
-        .map(([name, n]) => ({ name, count: n })),
-    };
-  } catch {
-    // Supabase / service-role key not configured here (e.g. local dev, CI
-    // build): the page just omits the live block.
-    return null;
+  const byIndustry = new Map<string, number>();
+  for (const row of data) {
+    const name = (row.industry as string | null)?.trim();
+    if (!name || name.toLowerCase() === "other") continue;
+    byIndustry.set(name, (byIndustry.get(name) ?? 0) + 1);
   }
+
+  const byCompany = new Map<string, number>();
+  let remote = 0;
+  let hybrid = 0;
+  for (const row of data) {
+    const company = (row.company as string | null)?.trim();
+    if (company && company.length > 1 && company.length < 60 && !/confidential/i.test(company)) {
+      byCompany.set(company, (byCompany.get(company) ?? 0) + 1);
+    }
+    if (row.work_type === "remote") remote++;
+    else if (row.work_type === "hybrid") hybrid++;
+  }
+
+  return {
+    total: count ?? data.length,
+    companies: [...byCompany.entries()]
+      .filter(([, n]) => n >= 2)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([name, n]) => ({ name, count: n })),
+    remote,
+    hybrid,
+    scanned: data.length,
+    latestAt: (data[0]?.created_at as string | undefined) ?? null,
+    jobs: data.slice(0, LATEST_LIMIT).map((row) => ({
+      id: row.id as string,
+      title: cleanTitle(row.title as string),
+      company: (row.company as string | null) ?? null,
+      location: (row.location as string | null) ?? null,
+      workType: (row.work_type as string | null) ?? null,
+      industry: (row.industry as string | null) ?? null,
+      createdAt: row.created_at as string,
+    })),
+    industries: [...byIndustry.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([name, n]) => ({ name, count: n })),
+  };
 }
 
 export async function getPlaceJobs(slug: string, terms: string[]): Promise<PlaceJobs | null> {
-  const cached = unstable_cache(() => fetchPlaceJobs(terms), ["seo-place-jobs", slug], {
+  const cached = unstable_cache(() => fetchPlaceJobs(terms), ["seo-place-jobs-v2", slug], {
     revalidate: 3600,
   });
-  return cached();
+  // No database configured (local dev, CI) or a failed query: the page falls
+  // back to its hand-written copy and omits the live block.
+  if (!feedConfigured()) return null;
+  try {
+    return await cached();
+  } catch {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -123,38 +136,63 @@ function cleanTitle(raw: string): string {
   return raw.replace(/[\u00c2\u00c3][\u00a0\s]?/g, "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-async function fetchFreshIndex(): Promise<LiveJob[] | null> {
-  try {
-    const admin = createAdminClient();
-    const now = new Date().toISOString();
-    const rows: LiveJob[] = [];
-    for (let from = 0; from < MAX_INDEX_ROWS; from += 1000) {
-      const { data, error } = await admin
-        .from("retrieved_jobs")
-        .select("id,title,company,location,work_type,industry")
-        .gt("expires_at", now)
-        .order("created_at", { ascending: false })
-        .range(from, from + 999);
-      if (error || !data) return rows.length ? rows : null;
-      for (const r of data) {
-        rows.push({
-          id: r.id as string,
-          title: cleanTitle(r.title as string),
-          company: (r.company as string | null) ?? null,
-          location: (r.location as string | null) ?? null,
-          workType: (r.work_type as string | null) ?? null,
-          industry: (r.industry as string | null) ?? null,
-        });
-      }
-      if (data.length < 1000) break;
+// Throws on error for the same reason as fetchPlaceJobs, and so that a failure
+// part-way through paging can't be cached as if it were the whole feed.
+async function fetchFreshIndex(): Promise<LiveJob[]> {
+  const admin = createAdminClient();
+  const now = new Date().toISOString();
+  const rows: LiveJob[] = [];
+  for (let from = 0; from < MAX_INDEX_ROWS; from += 1000) {
+    const { data, error } = await admin
+      .from("retrieved_jobs")
+      .select("id,title,company,location,work_type,industry,created_at")
+      .gt("expires_at", now)
+      .order("created_at", { ascending: false })
+      // Bulk imports share one created_at; without a tiebreaker, rows can
+      // repeat or go missing between pages.
+      .order("id")
+      .range(from, from + 999);
+    if (error || !data) throw new Error(`jobs feed query failed: ${error?.message ?? "no data"}`);
+    for (const r of data) {
+      rows.push({
+        id: r.id as string,
+        title: cleanTitle(r.title as string),
+        company: (r.company as string | null) ?? null,
+        location: (r.location as string | null) ?? null,
+        workType: (r.work_type as string | null) ?? null,
+        industry: (r.industry as string | null) ?? null,
+        createdAt: r.created_at as string,
+      });
     }
-    return rows;
+    if (data.length < 1000) break;
+  }
+  return rows;
+}
+
+const cachedFreshIndex = unstable_cache(fetchFreshIndex, ["seo-fresh-index-v2"], { revalidate: 3600 });
+
+/** null = no database configured here. Throws if the feed can't be read. */
+async function readFreshIndex(): Promise<LiveJob[] | null> {
+  return feedConfigured() ? cachedFreshIndex() : null;
+}
+
+/** Same, but a failed read is just "no data", for optional blocks and links. */
+async function getFreshIndex(): Promise<LiveJob[] | null> {
+  try {
+    return await readFreshIndex();
   } catch {
     return null;
   }
 }
 
-const getFreshIndex = unstable_cache(fetchFreshIndex, ["seo-fresh-index"], { revalidate: 3600 });
+/**
+ * Fails when the jobs feed is configured but unreadable. The sitemap and the
+ * category pages call this first, so an outage is a temporary 500 (crawlers
+ * retry) instead of a 404 or a sitemap missing most of its pages.
+ */
+export async function assertFeedReadable(): Promise<void> {
+  await readFreshIndex();
+}
 
 /** Compile the same ILIKE patterns used in SQL (only % wildcards) to a regex. */
 function termsToRegex(terms: string[]): RegExp {
@@ -164,7 +202,7 @@ function termsToRegex(terms: string[]): RegExp {
   return new RegExp(parts.join("|"), "i");
 }
 
-export type ComboJobs = { total: number; jobs: LiveJob[] };
+export type ComboJobs = { total: number; jobs: LiveJob[]; latestAt: string | null };
 
 function matchPlace(rows: LiveJob[], place: Place): LiveJob[] {
   const re = termsToRegex(place.terms);
@@ -178,19 +216,23 @@ export async function getComboJobs(placeSlug: string, categorySlug: string): Pro
   const rows = await getFreshIndex();
   if (!rows) return null;
   const jobs = matchPlace(rows, place).filter((r) => jobMatches(category, r));
-  return { total: jobs.length, jobs: jobs.slice(0, 20) };
+  return { total: jobs.length, jobs: jobs.slice(0, 20), latestAt: jobs[0]?.createdAt ?? null };
 }
 
 /** All (place, category) pairs with enough live jobs to deserve their own page. */
-export async function getIndexableCombos(): Promise<{ place: Place; category: Category; total: number }[]> {
+export async function getIndexableCombos(): Promise<
+  { place: Place; category: Category; total: number; latestAt: string }[]
+> {
   const rows = await getFreshIndex();
   if (!rows) return [];
-  const out: { place: Place; category: Category; total: number }[] = [];
+  const out: { place: Place; category: Category; total: number; latestAt: string }[] = [];
   for (const place of PLACES) {
     const inPlace = matchPlace(rows, place);
     for (const category of ALL_CATEGORIES) {
-      const total = inPlace.filter((r) => jobMatches(category, r)).length;
-      if (total >= MIN_COMBO_JOBS) out.push({ place, category, total });
+      const jobs = inPlace.filter((r) => jobMatches(category, r));
+      if (jobs.length >= MIN_COMBO_JOBS) {
+        out.push({ place, category, total: jobs.length, latestAt: jobs[0].createdAt });
+      }
     }
   }
   return out;
@@ -204,18 +246,31 @@ export async function getRegionJobs(categorySlug: string): Promise<ComboJobs | n
   const rows = await getFreshIndex();
   if (!rows) return null;
   const jobs = rows.filter((r) => jobMatches(category, r));
-  return { total: jobs.length, jobs: jobs.slice(0, 20) };
+  return { total: jobs.length, jobs: jobs.slice(0, 20), latestAt: jobs[0]?.createdAt ?? null };
 }
 
-export async function getIndexableRegionPages(): Promise<{ category: Category; total: number }[]> {
+export async function getIndexableRegionPages(): Promise<{ category: Category; total: number; latestAt: string }[]> {
   const rows = await getFreshIndex();
   if (!rows) return [];
-  const out: { category: Category; total: number }[] = [];
+  const out: { category: Category; total: number; latestAt: string }[] = [];
   for (const category of ALL_CATEGORIES) {
-    const total = rows.filter((r) => jobMatches(category, r)).length;
-    if (total >= MIN_COMBO_JOBS) out.push({ category, total });
+    const jobs = rows.filter((r) => jobMatches(category, r));
+    if (jobs.length >= MIN_COMBO_JOBS) {
+      out.push({ category, total: jobs.length, latestAt: jobs[0].createdAt });
+    }
   }
   return out;
+}
+
+/** Newest job per place, plus the newest overall, for sitemap lastmod. */
+export async function getLatestByPlace(): Promise<{ overall: string | null; places: Map<string, string> }> {
+  const rows = (await getFreshIndex()) ?? [];
+  const places = new Map<string, string>();
+  for (const place of PLACES) {
+    const newest = matchPlace(rows, place)[0];
+    if (newest) places.set(place.slug, newest.createdAt);
+  }
+  return { overall: rows[0]?.createdAt ?? null, places };
 }
 
 // ---------------------------------------------------------------------------

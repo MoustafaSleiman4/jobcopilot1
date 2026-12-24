@@ -17,7 +17,15 @@ export type Category = {
   tips: Record<SeoLocale, string[]>;
 };
 
+/** Live jobs needed before a page is listed in the sitemap and linked to. */
 export const MIN_COMBO_JOBS = 8;
+
+/**
+ * Live jobs needed for an existing page to keep being served. Lower than
+ * MIN_COMBO_JOBS on purpose: with one shared threshold, a page hovering around
+ * it flips between 200 and 404 as jobs expire, and Google drops it each time.
+ */
+export const MIN_SERVE_JOBS = 3;
 
 export const CATEGORIES: Category[] = [
   {
@@ -274,7 +282,18 @@ export const ROLES: Category[] = [
     tips: { en: ["Show experience working independently across time zones.", "List the collaboration tools you use.", COMMON_EN], ar: ["أظهر خبرتك في العمل باستقلالية عبر مناطق زمنية.", "اذكر أدوات التعاون التي تستخدمها.", COMMON_AR] } },
 ];
 
-export const ALL_CATEGORIES: Category[] = [...CATEGORIES, ...ROLES];
+// First entry wins on a repeated slug ("sales" is both a field and a role),
+// matching getCategory(). Without this the sitemap listed those URLs twice.
+export const ALL_CATEGORIES: Category[] = [...CATEGORIES, ...ROLES].filter(
+  (c, i, all) => all.findIndex((x) => x.slug === c.slug) === i
+);
+
+const titleRegexes = new Map<string, RegExp>();
+function titleRegex(source: string): RegExp {
+  let re = titleRegexes.get(source);
+  if (!re) titleRegexes.set(source, (re = new RegExp(source, "i")));
+  return re;
+}
 
 /** Does a live job belong to this field / role / work-type page? */
 export function jobMatches(
@@ -282,7 +301,7 @@ export function jobMatches(
   job: { title: string; industry: string | null; workType: string | null }
 ): boolean {
   if (c.industry) return job.industry === c.industry;
-  if (c.titleRe) return new RegExp(c.titleRe, "i").test(job.title);
+  if (c.titleRe) return titleRegex(c.titleRe).test(job.title);
   if (c.workType) return job.workType === c.workType;
   return false;
 }

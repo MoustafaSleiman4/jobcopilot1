@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import { getPlace } from "@/lib/seo/places";
-import { MIN_COMBO_JOBS, getCategory } from "@/lib/seo/categories";
-import { getComboJobs, getIndexableCombos } from "@/lib/seo/liveJobs";
+import { MIN_SERVE_JOBS, getCategory } from "@/lib/seo/categories";
+import { assertFeedReadable, getComboJobs, getIndexableCombos } from "@/lib/seo/liveJobs";
 import { SEO_UI } from "@/lib/seo/ui";
-import { CONTENT_UPDATED, absoluteUrl, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
+import { absoluteUrl, buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
 
 type Params = { locale: string; slug: string; category: string };
 
 const T = {
   en: {
-    title: (c: string, p: string) => `${c} Jobs in ${p}: Latest Openings`,
+    title: (c: string, p: string, n: number, when: string) => `${c} Jobs in ${p} – ${n} Open Roles (${when})`,
     h1: (c: string, p: string) => `${c} jobs in ${p}`,
     desc: (c: string, p: string, n: number) =>
       `Browse ${n} current ${c} openings in ${p} on GulfJobCopilot, then build an ATS-ready CV and get matched to roles that fit.`,
@@ -29,7 +29,7 @@ const T = {
     free: "Browsing and building your resume are free. Applying through GulfJobCopilot is part of Pro.",
   },
   ar: {
-    title: (c: string, p: string) => `وظائف ${c} في ${p}: أحدث الفرص`,
+    title: (c: string, p: string, n: number, when: string) => `وظائف ${c} في ${p} – ${n} وظيفة شاغرة (${when})`,
     h1: (c: string, p: string) => `وظائف ${c} في ${p}`,
     desc: (c: string, p: string, n: number) =>
       `تصفّح ${n} وظيفة حالية في ${c} في ${p} عبر GulfJobCopilot، ثم أنشئ سيرة ذاتية متوافقة مع أنظمة التتبع واحصل على وظائف تناسبك.`,
@@ -49,9 +49,13 @@ async function load(params: Promise<Params>) {
   const place = getPlace(slug);
   const cat = getCategory(category);
   if (!place || !cat || !isSeoLocale(locale)) return null;
+  await assertFeedReadable();
   const combo = await getComboJobs(slug, category);
-  // Too few live jobs (or no database): 404 rather than serving a thin page.
-  if (!combo || combo.total < MIN_COMBO_JOBS) return null;
+  if (!combo) return null; // no database configured
+  // Too few live jobs for a useful page. A temporary redirect to the place page
+  // keeps the visitor and tells crawlers the URL is coming back; a 404 here made
+  // Google drop pages every time a batch of jobs expired.
+  if (combo.total < MIN_SERVE_JOBS) redirect(`/${locale}/jobs/${place.slug}`);
   return { locale, place, cat, combo };
 }
 
@@ -63,7 +67,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return buildPageMetadata({
     locale,
     path: `/jobs/${place.slug}/${cat.slug}`,
-    title: t.title(cat.name[locale], place.name[locale]),
+    title: t.title(cat.name[locale], place.name[locale], combo.total, monthYear(locale)),
     description: t.desc(cat.name[locale], place.name[locale], combo.total),
   });
 }
@@ -108,7 +112,7 @@ export default async function ComboPage({ params }: { params: Promise<Params> })
       description: t.desc(catName, placeName, combo.total),
       url: absoluteUrl(path),
       inLanguage: locale,
-      dateModified: CONTENT_UPDATED,
+      dateModified: lastChanged(combo.latestAt),
     },
   ];
 
