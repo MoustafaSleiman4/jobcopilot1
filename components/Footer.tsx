@@ -2,9 +2,16 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import Logo from "./Logo";
 import SocialLinks from "./SocialLinks";
+import { SITES } from "@/lib/site/config";
 import { getSite } from "@/lib/site/server";
 import { seoFor } from "@/lib/seo/forSite";
 import { isSeoLocale } from "@/lib/seo/site";
+
+// The link each site shows to the other one.
+const SISTER = {
+  gulf: { site: SITES.usa, label: { en: "Jobs in the USA", ar: "وظائف في أمريكا" } },
+  usa: { site: SITES.gulf, label: { en: "Jobs in the Gulf", ar: "وظائف في الخليج" } },
+};
 
 // Sitewide footer. Besides the brand block it carries real crawlable link
 // columns (product, jobs by country, guides, employers) — before this the
@@ -17,6 +24,7 @@ export default async function Footer() {
   const rawLocale = await getLocale();
   const locale = isSeoLocale(rawLocale) ? rawLocale : "en";
   const ui = allUi[locale];
+  const sister = SISTER[site.id];
   const year = new Date().getFullYear();
 
   const linkClass = "text-sm text-foreground/70 hover:text-emerald-700 hover:underline";
@@ -82,6 +90,11 @@ export default async function Footer() {
             <p className={headingClass}>{ui.footerCompany}</p>
             <ul className="mt-3 space-y-2">
               <li><Link href="/employer/signup" className={linkClass}>{ui.employers}</Link></li>
+              <li>
+                <a href={`${sister.site.url}/${locale}`} className={linkClass}>
+                  {sister.label[locale]} ({sister.site.name})
+                </a>
+              </li>
             </ul>
           </nav>
         </div>
