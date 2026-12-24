@@ -3,6 +3,7 @@ import { createClient as createServerSupabaseClient } from "@/lib/supabase/serve
 import { profileReader } from "@/lib/server/profileReader";
 import { sendConnectionAcceptedEmail } from "@/lib/email";
 import { deriveDisplayName } from "@/lib/displayName";
+import { siteForMember } from "@/lib/site/config";
 import { getSite } from "@/lib/site/server";
 
 export const runtime = "nodejs";
@@ -57,7 +58,7 @@ export async function POST(
   // app/api/connections/request/route.ts — awaited so it isn't killed by
   // the function tearing down, non-fatal to the accept itself.
   const { data: pair } = await profileReader()
-    .select("id, full_name, email, job_title, current_company")
+    .select("id, full_name, email, job_title, current_company, sites")
     .in("id", [user.id, row.requester_id]);
   const accepterProfile = pair?.find((p) => p.id === user.id);
   const requesterProfile = pair?.find((p) => p.id === row.requester_id);
@@ -70,7 +71,7 @@ export async function POST(
       .filter(Boolean)
       .join(" @ ") || null;
     await sendConnectionAcceptedEmail({
-      site: await getSite(),
+      site: siteForMember(requesterProfile.sites, await getSite()),
       to: requesterProfile.email as string,
       accepterName,
       accepterSubtitle,

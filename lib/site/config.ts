@@ -71,6 +71,16 @@ export function isSiteId(value: unknown): value is SiteId {
   return value === "gulf" || value === "usa";
 }
 
+/**
+ * The site a member knows, for emails about someone on the other one: the
+ * network is shared, so a Gulf member can hear from a USA member and should
+ * still get a GulfJobCopilot email.
+ */
+export function siteForMember(memberSites: unknown, current: Site): Site {
+  const known = Array.isArray(memberSites) ? memberSites.filter(isSiteId) : [];
+  return known.length === 0 || known.includes(current.id) ? current : SITES[known[0]];
+}
+
 export function siteFromHost(host: string | null | undefined): Site {
   // "americagulf" was the first address and still redirects here.
   return host && /americajob|americagulf/i.test(host) ? SITES.usa : SITES.gulf;

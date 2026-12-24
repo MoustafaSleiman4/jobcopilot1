@@ -3,6 +3,7 @@ import { createClient as createServerSupabaseClient } from "@/lib/supabase/serve
 import { profileReader } from "@/lib/server/profileReader";
 import { sendConnectionRequestEmail } from "@/lib/email";
 import { deriveDisplayName } from "@/lib/displayName";
+import { siteForMember } from "@/lib/site/config";
 import { getSite } from "@/lib/site/server";
 
 export const runtime = "nodejs";
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
   // it, not gated by that person's show_email peer-display preference —
   // this is a transactional notice, not a profile being shown to a peer).
   const { data: pair } = await profileReader()
-    .select("id, full_name, email, job_title, current_company")
+    .select("id, full_name, email, job_title, current_company, sites")
     .in("id", [user.id, addresseeId]);
   const requesterProfile = pair?.find((p) => p.id === user.id);
   const addresseeProfile = pair?.find((p) => p.id === addresseeId);
@@ -109,7 +110,7 @@ export async function POST(request: Request) {
     // here from turning into a 500 for what is otherwise a successful
     // connection request.
     await sendConnectionRequestEmail({
-      site: await getSite(),
+      site: siteForMember(addresseeProfile.sites, await getSite()),
       to: addresseeProfile.email as string,
       requesterName,
       requesterSubtitle,

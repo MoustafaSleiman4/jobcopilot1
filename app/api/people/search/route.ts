@@ -3,7 +3,6 @@ import { createClient as createServerSupabaseClient } from "@/lib/supabase/serve
 import { profileReader } from "@/lib/server/profileReader";
 import { visibleContact } from "@/lib/contactVisibility";
 import { deriveDisplayName } from "@/lib/displayName";
-import { getSite } from "@/lib/site/server";
 
 export const runtime = "nodejs";
 
@@ -53,7 +52,6 @@ export async function GET(request: Request) {
     .select("id, full_name, avatar_url, job_title, current_company, country, email, phone, show_email, show_phone")
     .or(`full_name.ilike.%${q}%,email.ilike.%${q}%`)
     .neq("id", user.id)
-    .contains("sites", [(await getSite()).id])
     .eq("hidden_from_discovery", false)
     .limit(LIMIT);
 
