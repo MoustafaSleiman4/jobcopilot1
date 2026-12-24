@@ -130,4 +130,36 @@ export const USA_GUIDES: Guide[] = [
       takeaway: "نتيجة واحدة وسبب صادق وأقل من 300 كلمة. يمكن لـ AmericaJobCopilot صياغة رسالة من سيرتك والمسمى الوظيفي، فأضف التفاصيل التي لا يعرفها سواك قبل إرسالها.",
     },
   },
+  {
+    slug: "how-to-find-remote-jobs-in-the-usa",
+    published,
+    en: {
+      title: "Remote Jobs in the USA: How to Find Real Ones and Get Hired",
+      description: "Where to look for genuine remote jobs in the United States, how to read \"remote\" in a job posting, how to stand out among many applicants, and which offers to walk away from.",
+      intro: "Remote jobs draw applicants from every state, so good ones fill quickly and fake ones are common. Knowing what \"remote\" means in a posting, and applying only where you truly qualify, saves most of the wasted effort.",
+      sections: [
+        { h: "Check what \"remote\" means", bullets: ["Fully remote: no office days, but often limited to certain states.", "Remote with travel: you work at home and meet the team a few times a year.", "Hybrid: set days in an office, so you must live nearby.", "Temporarily remote: the company may call people back. Ask directly."] },
+        { h: "Why your state matters", p: ["Employers register and pay tax in each state where they have staff, so many list the states they can hire in. Read that line before anything else. If you plan to move, tell the employer first, because it can change your tax and even whether they can keep you."] },
+        { h: "Fields that hire remotely most", bullets: ["Software, data and IT support.", "Customer service, often with fixed shifts.", "Sales and account management.", "Accounting, billing and insurance claims.", "Marketing, writing and design.", "Telehealth, medical coding and care coordination, where a state licence may be needed."] },
+        { h: "Show that you can work alone", p: ["Hiring managers worry about communication, not location. Name the tools you use, describe a project you ran without daily supervision, and mention the hours and time zones you have covered. A quiet workspace and reliable internet are worth one line for phone-based jobs."] },
+        { h: "Prepare for the video interview", bullets: ["Test your camera, sound and link the day before.", "Put the light in front of you and keep the background plain.", "Keep the posting, your resume and three examples beside the screen.", "Ask how the team communicates, how success is measured and what equipment is provided."] },
+        { h: "Recognise fake remote offers", bullets: ["Hired by chat only, without a real conversation.", "A cheque to buy equipment, with money to send back.", "Payment asked for training, software or a background check.", "An email address that doesn't match the company's website."], p: ["If you are unsure, find the job on the company's own careers page and apply there."] },
+      ],
+      takeaway: "Read the state list, tailor each application, and never pay to be hired. On AmericaJobCopilot you can filter openings by remote, hybrid or onsite and track every application in one place.",
+    },
+    ar: {
+      title: "وظائف عن بُعد في أمريكا: كيف تجد الحقيقي منها وتُقبل فيه",
+      description: "أين تبحث عن وظائف حقيقية عن بُعد في الولايات المتحدة، وماذا تعني كلمة «عن بُعد» في الإعلان، وكيف تبرز بين المتقدمين الكثيرين، وأي العروض ترفض.",
+      intro: "تجذب الوظائف عن بُعد متقدمين من كل الولايات، لذلك تُشغل الجيدة منها بسرعة وتكثر الوهمية. ومعرفة معنى «عن بُعد» في الإعلان والتقديم حيث تنطبق عليك الشروط فعلًا يوفّران معظم الجهد الضائع.",
+      sections: [
+        { h: "تحقق من معنى «عن بُعد»", bullets: ["عن بُعد بالكامل: لا أيام في المكتب، لكنها تقتصر كثيرًا على ولايات معينة.", "عن بُعد مع سفر: تعمل من المنزل وتلتقي الفريق مرات قليلة في السنة.", "هجين: أيام محددة في المكتب، فيجب أن تسكن قريبًا.", "عن بُعد مؤقتًا: قد تطلب الشركة العودة إلى المكتب، فاسأل مباشرة."] },
+        { h: "لماذا تهم ولايتك", p: ["يسجّل أصحاب العمل ويدفعون الضرائب في كل ولاية لديهم فيها موظفون، لذلك يذكر كثير منهم الولايات التي يمكنهم التوظيف فيها. اقرأ هذا السطر قبل أي شيء آخر. وإن كنت تنوي الانتقال فأخبر صاحب العمل أولًا، فقد يغيّر ذلك ضريبتك بل وإمكانية استمرارك معه."] },
+        { h: "المجالات الأكثر توظيفًا عن بُعد", bullets: ["البرمجيات والبيانات والدعم التقني.", "خدمة العملاء، وغالبًا بمناوبات ثابتة.", "المبيعات وإدارة الحسابات.", "المحاسبة والفوترة ومطالبات التأمين.", "التسويق والكتابة والتصميم.", "الرعاية الصحية عن بُعد والترميز الطبي وتنسيق الرعاية، وقد تتطلب ترخيصًا من الولاية."] },
+        { h: "أثبت أنك تستطيع العمل باستقلالية", p: ["ما يقلق مديري التوظيف هو التواصل لا المكان. اذكر الأدوات التي تستخدمها، وصف مشروعًا أدرته دون إشراف يومي، واذكر الساعات والمناطق الزمنية التي غطيتها. وفي الوظائف الهاتفية يستحق المكان الهادئ والإنترنت المستقر سطرًا واحدًا."] },
+        { h: "استعد لمقابلة الفيديو", bullets: ["اختبر الكاميرا والصوت والرابط قبل يوم.", "ضع الإضاءة أمامك واجعل الخلفية بسيطة.", "ضع الإعلان وسيرتك وثلاثة أمثلة بجانب الشاشة.", "اسأل كيف يتواصل الفريق وكيف يُقاس النجاح وما المعدات التي توفّرها الشركة."] },
+        { h: "تعرّف على العروض الوهمية", bullets: ["توظيف عبر المحادثة النصية فقط دون حديث حقيقي.", "شيك لشراء معدات مع طلب إعادة جزء من المبلغ.", "طلب دفع مقابل التدريب أو البرامج أو فحص الخلفية.", "بريد إلكتروني لا يطابق موقع الشركة."], p: ["إن ساورك الشك فابحث عن الوظيفة في صفحة التوظيف الرسمية للشركة وقدّم من هناك."] },
+      ],
+      takeaway: "اقرأ قائمة الولايات، وخصّص كل طلب، ولا تدفع أبدًا مقابل التوظيف. ويمكنك في AmericaJobCopilot تصفية الوظائف حسب عن بُعد أو هجين أو حضوري ومتابعة كل طلباتك في مكان واحد.",
+    },
+  },
 ];

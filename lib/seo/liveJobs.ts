@@ -133,7 +133,9 @@ export async function getPlaceJobs(site: SiteId, slug: string, terms: string[]):
 // per place x field.
 // ---------------------------------------------------------------------------
 
-const MAX_INDEX_ROWS = 4000;
+// Next caches at most 2 MB per entry, so the index is kept in chunks.
+const INDEX_CHUNK_ROWS = 4000;
+const MAX_INDEX_CHUNKS = 8;
 
 /** Some scraped titles carry encoding debris ("Â ", stray control chars). */
 function cleanTitle(raw: string): string {
@@ -142,11 +144,12 @@ function cleanTitle(raw: string): string {
 
 // Throws on error for the same reason as fetchPlaceJobs, and so that a failure
 // part-way through paging can't be cached as if it were the whole feed.
-async function fetchFreshIndex(site: SiteId): Promise<LiveJob[]> {
+async function fetchIndexChunk(site: SiteId, chunk: number): Promise<LiveJob[]> {
   const admin = createAdminClient();
   const now = new Date().toISOString();
   const rows: LiveJob[] = [];
-  for (let from = 0; from < MAX_INDEX_ROWS; from += 1000) {
+  const start = chunk * INDEX_CHUNK_ROWS;
+  for (let from = start; from < start + INDEX_CHUNK_ROWS; from += 1000) {
     const { data, error } = await admin
       .from("retrieved_jobs")
       .select("id,title,company,location,work_type,industry,created_at")
@@ -174,8 +177,24 @@ async function fetchFreshIndex(site: SiteId): Promise<LiveJob[]> {
   return rows;
 }
 
-// The site id is an argument, so it is part of the cache key.
-const cachedFreshIndex = unstable_cache(fetchFreshIndex, ["seo-fresh-index-v3"], { revalidate: 3600 });
+// The arguments are part of the cache key.
+const cachedIndexChunk = unstable_cache(fetchIndexChunk, ["seo-fresh-index-v4"], { revalidate: 3600 });
+
+async function cachedFreshIndex(site: SiteId): Promise<LiveJob[]> {
+  const rows: LiveJob[] = [];
+  const seen = new Set<string>();
+  for (let chunk = 0; chunk < MAX_INDEX_CHUNKS; chunk++) {
+    const part = await cachedIndexChunk(site, chunk);
+    // Chunks can be cached minutes apart, so a job may have moved between two.
+    for (const r of part) {
+      if (seen.has(r.id)) continue;
+      seen.add(r.id);
+      rows.push(r);
+    }
+    if (part.length < INDEX_CHUNK_ROWS) break;
+  }
+  return rows;
+}
 
 /** null = no database configured here. Throws if the feed can't be read. */
 async function readFreshIndex(site: SiteId): Promise<LiveJob[] | null> {

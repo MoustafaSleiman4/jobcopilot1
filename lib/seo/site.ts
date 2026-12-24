@@ -56,6 +56,8 @@ export function buildPageMetadata(opts: {
 }): Metadata {
   const { site, locale, path, title, description, noindex, type = "website" } = opts;
   const url = `/${locale}${path}`;
+  // Setting openGraph here also drops the image Next adds from opengraph-image.tsx.
+  const images = [{ url: `/${locale}/opengraph-image`, width: 1200, height: 630 }];
   const socialTitle = opts.socialTitle ?? `${title} | ${site.name}`;
 
   return {
@@ -77,10 +79,11 @@ export function buildPageMetadata(opts: {
       locale: locale === "ar" ? "ar_AR" : "en_US",
       alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"],
       type,
+      images,
       ...(type === "article" && opts.publishedTime ? { publishedTime: opts.publishedTime } : {}),
       ...(type === "article" && opts.modifiedTime ? { modifiedTime: opts.modifiedTime } : {}),
     },
-    twitter: { card: "summary_large_image", title: socialTitle, description },
+    twitter: { card: "summary_large_image", title: socialTitle, description, images },
     ...(noindex ? { robots: { index: false, follow: false } } : {}),
   };
 }
