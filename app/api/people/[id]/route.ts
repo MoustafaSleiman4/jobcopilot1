@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { profileReader } from "@/lib/server/profileReader";
 import { visibleContact } from "@/lib/contactVisibility";
 import { deriveDisplayName } from "@/lib/displayName";
 import type { PersonPreview } from "@/lib/social-types";
@@ -43,8 +44,7 @@ export async function GET(
     return NextResponse.json({ error: "id is required" }, { status: 400 });
   }
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
+  const { data: profile, error: profileError } = await profileReader()
     .select("id, full_name, avatar_url, job_title, current_company, country, email, phone, show_email, show_phone, headline, open_to_work")
     .eq("id", id)
     .maybeSingle();
@@ -97,8 +97,7 @@ export async function GET(
 
   let mutualConnections: PersonPreview[] = [];
   if (previewIds.length > 0) {
-    const { data: mutualProfiles } = await supabase
-      .from("profiles")
+    const { data: mutualProfiles } = await profileReader()
       .select("id, full_name, avatar_url, email")
       .in("id", previewIds);
     mutualConnections = (mutualProfiles ?? []).map((p) => ({

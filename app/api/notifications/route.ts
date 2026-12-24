@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { profileReader } from "@/lib/server/profileReader";
 import { deriveDisplayName } from "@/lib/displayName";
 
 export const runtime = "nodejs";
@@ -51,8 +52,7 @@ export async function GET(request: Request) {
   const actorIds = Array.from(new Set((rows ?? []).map((row) => row.actor_id as string).filter(Boolean)));
   const profilesById = new Map<string, { full_name: string | null; avatar_url: string | null; email: string | null }>();
   if (actorIds.length > 0) {
-    const { data: profiles } = await supabase
-      .from("profiles")
+    const { data: profiles } = await profileReader()
       .select("id, full_name, avatar_url, email")
       .in("id", actorIds);
     for (const profile of profiles ?? []) {

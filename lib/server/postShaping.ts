@@ -1,4 +1,5 @@
 import { deriveDisplayName } from "@/lib/displayName";
+import { profileReader } from "@/lib/server/profileReader";
 import type { Person, PostItem, ReactionBreakdown, ReactionType, RepostedPost } from "@/lib/social-types";
 
 // Minimal shape of a Supabase server client — avoids importing the actual
@@ -75,7 +76,7 @@ export async function shapePostRows(supabase: SupabaseLike, rows: PostRow[], vie
 
   const [profilesRes, mediaRes, reactionsRes, commentsRes, repostCountRes, viewerRepostRes, savedRes] = await Promise.all([
     authorIds.length > 0
-      ? supabase.from("profiles").select("id, full_name, avatar_url, job_title, current_company, email").in("id", authorIds)
+      ? profileReader().select("id, full_name, avatar_url, job_title, current_company, email").in("id", authorIds)
       : Promise.resolve({ data: [] as never[] }),
     allPostIdsForMedia.length > 0
       ? supabase.from("post_media").select("post_id, media_type, storage_path, order_index").in("post_id", allPostIdsForMedia).order("order_index", { ascending: true })

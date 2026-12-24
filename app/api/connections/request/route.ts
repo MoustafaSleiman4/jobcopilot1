@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { profileReader } from "@/lib/server/profileReader";
 import { sendConnectionRequestEmail } from "@/lib/email";
 import { deriveDisplayName } from "@/lib/displayName";
 
@@ -88,8 +89,7 @@ export async function POST(request: Request) {
   // addressee for the send-to address (email is the system's own record of
   // it, not gated by that person's show_email peer-display preference —
   // this is a transactional notice, not a profile being shown to a peer).
-  const { data: pair } = await supabase
-    .from("profiles")
+  const { data: pair } = await profileReader()
     .select("id, full_name, email, job_title, current_company")
     .in("id", [user.id, addresseeId]);
   const requesterProfile = pair?.find((p) => p.id === user.id);

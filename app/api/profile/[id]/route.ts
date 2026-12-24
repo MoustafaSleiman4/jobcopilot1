@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { profileReader } from "@/lib/server/profileReader";
 import { visibleContact } from "@/lib/contactVisibility";
 import { deriveDisplayName } from "@/lib/displayName";
 import type { PersonPreview, ProfileDetail, ExperienceItem, EducationItem, SkillItem, FeaturedItem } from "@/lib/social-types";
@@ -36,8 +37,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   }
   const isSelf = id === user.id;
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
+  const { data: profile, error: profileError } = await profileReader()
     .select(
       "id, full_name, avatar_url, job_title, current_company, country, email, phone, show_email, show_phone, headline, about, open_to_work, private_profile_views"
     )
@@ -116,7 +116,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   let mutualConnections: PersonPreview[] = [];
   if (previewIds.length > 0) {
-    const { data: mutualProfiles } = await supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", previewIds);
+    const { data: mutualProfiles } = await profileReader().select("id, full_name, avatar_url, email").in("id", previewIds);
     mutualConnections = (mutualProfiles ?? []).map((p) => ({
       id: p.id as string,
       fullName: deriveDisplayName(p.full_name as string | null, p.email as string | null),

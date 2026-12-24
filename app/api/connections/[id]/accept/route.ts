@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { profileReader } from "@/lib/server/profileReader";
 import { sendConnectionAcceptedEmail } from "@/lib/email";
 import { deriveDisplayName } from "@/lib/displayName";
 
@@ -54,8 +55,7 @@ export async function POST(
   // Best-effort, same reasoning as the request-sent email in
   // app/api/connections/request/route.ts — awaited so it isn't killed by
   // the function tearing down, non-fatal to the accept itself.
-  const { data: pair } = await supabase
-    .from("profiles")
+  const { data: pair } = await profileReader()
     .select("id, full_name, email, job_title, current_company")
     .in("id", [user.id, row.requester_id]);
   const accepterProfile = pair?.find((p) => p.id === user.id);

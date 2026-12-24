@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { profileReader } from "@/lib/server/profileReader";
 import { deriveDisplayName } from "@/lib/displayName";
 
 export const runtime = "nodejs";
@@ -41,8 +42,7 @@ export async function GET(
   const authorIds = Array.from(new Set((comments ?? []).map((c) => c.author_id as string)));
   const profilesById = new Map<string, { full_name: string | null; avatar_url: string | null; email: string | null }>();
   if (authorIds.length > 0) {
-    const { data: profiles } = await supabase
-      .from("profiles")
+    const { data: profiles } = await profileReader()
       .select("id, full_name, avatar_url, email")
       .in("id", authorIds);
     for (const profile of profiles ?? []) {
@@ -197,8 +197,7 @@ export async function POST(
   // CommentItem) previously made posting silently crash right after a
   // successful insert. Constructing the full author shape here avoids
   // repeating that.
-  const { data: authorProfile } = await supabase
-    .from("profiles")
+  const { data: authorProfile } = await profileReader()
     .select("full_name, avatar_url, email")
     .eq("id", user.id)
     .maybeSingle();

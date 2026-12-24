@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { profileReader } from "@/lib/server/profileReader";
 import { deriveDisplayName } from "@/lib/displayName";
 import type { ProfileAnalytics, ProfileViewerItem, PostAnalyticsItem } from "@/lib/social-types";
 
@@ -55,8 +56,7 @@ export async function GET() {
   const viewerIds = Array.from(new Set((recentViewRows ?? []).map((row) => row.viewer_id as string)));
   const viewerProfilesById = new Map<string, { full_name: string | null; avatar_url: string | null; email: string | null; private_profile_views: boolean | null }>();
   if (viewerIds.length > 0) {
-    const { data: viewerProfiles } = await supabase
-      .from("profiles")
+    const { data: viewerProfiles } = await profileReader()
       .select("id, full_name, avatar_url, email, private_profile_views")
       .in("id", viewerIds);
     for (const p of viewerProfiles ?? []) {

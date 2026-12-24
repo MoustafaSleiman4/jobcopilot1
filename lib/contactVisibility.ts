@@ -2,11 +2,10 @@
 // every API route that hands another user's profile row to a client
 // (people search, suggestions, connections list, message threads). Kept in
 // one place so the rule can't drift between routes: a profile's real
-// contact fields are only ever sent to the browser here, in TypeScript —
-// public.profiles' RLS makes the ROW readable to any signed-in user (see
-// the profiles_readable_and_email_column migration), but does not and
-// cannot restrict individual columns, so this function is the actual
-// enforcement point for "hide my email/phone from other users".
+// contact fields are only ever sent to the browser here, in TypeScript.
+// public.profiles' RLS lets a user read only their own row, so other people's
+// rows reach these routes through lib/server/profileReader.ts, and this
+// function is what enforces "hide my email/phone from other users".
 export type ProfileContactRow = {
   id: string;
   email?: string | null;

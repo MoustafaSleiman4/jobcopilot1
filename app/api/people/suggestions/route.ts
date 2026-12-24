@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { profileReader } from "@/lib/server/profileReader";
 import { visibleContact } from "@/lib/contactVisibility";
 import { deriveDisplayName } from "@/lib/displayName";
 
@@ -44,7 +45,7 @@ export async function GET() {
   }
 
   const [{ data: me }, { data: existingConnections }, { data: mutualWeighted }] = await Promise.all([
-    supabase.from("profiles").select("country, target_roles").eq("id", user.id).maybeSingle(),
+    profileReader().select("country, target_roles").eq("id", user.id).maybeSingle(),
     supabase
       .from("connections")
       .select("requester_id, addressee_id, status")
@@ -69,8 +70,7 @@ export async function GET() {
   const country = me?.country ?? null;
   const targetRoles = new Set((me?.target_roles as string[] | null) ?? []);
 
-  const { data: profiles, error } = await supabase
-    .from("profiles")
+  const { data: profiles, error } = await profileReader()
     .select("id, full_name, avatar_url, job_title, current_company, country, target_roles, email, phone, show_email, show_phone, created_at")
     .neq("id", user.id)
     .eq("hidden_from_discovery", false)
@@ -105,8 +105,7 @@ export async function GET() {
   // explicitly rather than silently dropping them from the ranking.
   const missingMutualIds = Array.from(mutualCountById.keys()).filter((id) => !candidatesById.has(id));
   if (missingMutualIds.length > 0) {
-    const { data: extraProfiles } = await supabase
-      .from("profiles")
+    const { data: extraProfiles } = await profileReader()
       .select("id, full_name, avatar_url, job_title, current_company, country, target_roles, email, phone, show_email, show_phone")
       .in("id", missingMutualIds)
       .eq("hidden_from_discovery", false);

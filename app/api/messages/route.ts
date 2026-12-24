@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { profileReader } from "@/lib/server/profileReader";
 import { visibleContact } from "@/lib/contactVisibility";
 import { deriveDisplayName } from "@/lib/displayName";
 
@@ -70,8 +71,7 @@ export async function GET() {
 
   const profilesById = new Map<string, ProfileRow>();
   if (uniqueOtherIds.length > 0) {
-    const { data: profiles } = await supabase
-      .from("profiles")
+    const { data: profiles } = await profileReader()
       .select("id, full_name, avatar_url, job_title, current_company, country, email, phone, show_email, show_phone, last_seen_at")
       .in("id", uniqueOtherIds);
     for (const profile of profiles ?? []) {
