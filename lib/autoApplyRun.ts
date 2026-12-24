@@ -1,5 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { LOCATION_ALIASES, type Job } from "@/lib/jobSources";
+import { type SiteId, SITES } from "@/lib/site/config";
+import { isInLocation } from "@/lib/locations";
+import { fetchFreeSourceJobs, dedupeJobs, type Job } from "@/lib/jobSources";
+import { getCachedJobs } from "@/lib/jobCache";
+import { getActiveCompanyJobs } from "@/lib/companyJobs";
 import { generateCoverLetter } from "@/lib/coverLetter";
 import type { StructuredResume } from "@/lib/resume-types";
 import {
@@ -37,6 +41,7 @@ export const RUN_NOW_COOLDOWN_MS = 0;
 
 export type AutoApplyPreferences = {
   user_id: string;
+  site: SiteId;
   enabled: boolean;
   daily_cap: number;
   keywords: string;
@@ -50,6 +55,18 @@ export type AutoApplyPreferences = {
   // as they did.
   resume_id: string | null;
 };
+
+/**
+ * Every job one site can match against. The live boards and curated list inside
+ * fetchFreeSourceJobs are Gulf employers, so the USA site reads its crawled cache.
+ */
+export async function loadCandidateJobs(admin: SupabaseClient, site: SiteId): Promise<Job[]> {
+  return dedupeJobs([
+    ...(site === "gulf" ? await fetchFreeSourceJobs() : []),
+    ...(await getCachedJobs(admin, { site })),
+    ...(await getActiveCompanyJobs(admin, site)),
+  ]);
+}
 
 type ResumeRow = { content: { structured?: StructuredResume } | null };
 
@@ -94,11 +111,7 @@ export function scoreJob(job: Job, resume: StructuredResume): number {
 export function matchesPreferences(job: Job, prefs: AutoApplyPreferences): boolean {
   if (prefs.excluded_companies?.some((c) => job.company.toLowerCase() === c.toLowerCase())) return false;
   if (prefs.work_type && job.workType !== prefs.work_type) return false;
-  if (prefs.location) {
-    const needles = [prefs.location.toLowerCase(), ...(LOCATION_ALIASES[prefs.location] ?? [])];
-    const loc = job.location.toLowerCase();
-    if (!needles.some((n) => loc.includes(n))) return false;
-  }
+  if (prefs.location && !isInLocation(prefs.site, job.location, prefs.location)) return false;
   if (prefs.keywords.trim()) {
     const kw = prefs.keywords.toLowerCase();
     const hay = `${job.title} ${job.company}`.toLowerCase();
@@ -144,7 +157,8 @@ export async function runAutoApplyForUser(
   await admin
     .from("auto_apply_preferences")
     .update({ last_run_at: new Date().toISOString() })
-    .eq("user_id", prefs.user_id);
+    .eq("user_id", prefs.user_id)
+    .eq("site", prefs.site);
 
   const startOfToday = new Date();
   startOfToday.setUTCHours(0, 0, 0, 0);
@@ -161,6 +175,7 @@ export async function runAutoApplyForUser(
     .from("auto_apply_queue")
     .select("id", { count: "exact", head: true })
     .eq("user_id", prefs.user_id)
+    .eq("site", prefs.site)
     .neq("status", "dismissed")
     .gte("created_at", startOfToday.toISOString());
 
@@ -226,7 +241,7 @@ export async function runAutoApplyForUser(
   for (const { job, score } of matches) {
     let coverLetter = "";
     try {
-      coverLetter = await generateCoverLetter({ resume: structured, jobTitle: job.title, company: job.company });
+      coverLetter = await generateCoverLetter({ resume: structured, jobTitle: job.title, company: job.company, site: SITES[prefs.site] });
     } catch {
       // Missing resume name etc. — already guarded above, but stay
       // defensive; an empty cover letter still leaves a reviewable queue
@@ -270,6 +285,7 @@ export async function runAutoApplyForUser(
 
     const { error: insertError } = await admin.from("auto_apply_queue").insert({
       user_id: prefs.user_id,
+      site: prefs.site,
       source_job_id: job.id,
       title: job.title,
       company: job.company,

@@ -1,3 +1,4 @@
+import { getSite } from "@/lib/site/server";
 import { getTranslations, getLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -57,6 +58,7 @@ async function loadDashboardData() {
       };
     }
 
+    const site = await getSite();
     const [
       { data: profile },
       { count: resumeCount },
@@ -69,10 +71,11 @@ async function loadDashboardData() {
     ] = await Promise.all([
       supabase.from("profiles").select("plan, full_name, target_roles, avatar_url").eq("id", user.id).single(),
       supabase.from("resumes").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-      supabase.from("applications").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+      supabase.from("applications").select("id", { count: "exact", head: true }).eq("site", site.id).eq("user_id", user.id),
       supabase
         .from("applications")
         .select("id", { count: "exact", head: true })
+        .eq("site", site.id)
         .eq("user_id", user.id)
         .eq("status", "interview"),
       // Same security-definer RPC PersonDetailModal/PostsProfileSidebar use
@@ -84,6 +87,7 @@ async function loadDashboardData() {
       supabase
         .from("applications")
         .select("id, title, company, status")
+        .eq("site", site.id)
         .eq("user_id", user.id)
         .order("updated_at", { ascending: false })
         .limit(4),

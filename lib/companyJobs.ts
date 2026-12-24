@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SiteId } from "@/lib/site/config";
 import type { Job, WorkType } from "@/lib/jobSources";
 import { detectAtsPlatform } from "@/lib/atsPlatform";
 
@@ -96,12 +97,13 @@ function toJob(row: CompanyJobWithCompanyName): Job {
  * ever changes, this is the one place to add the same .range() pagination
  * getCachedJobs() already uses.
  */
-export async function getActiveCompanyJobs(admin: SupabaseClient): Promise<Job[]> {
+export async function getActiveCompanyJobs(admin: SupabaseClient, site: SiteId): Promise<Job[]> {
   const { data, error } = await admin
     .from("company_jobs")
     .select(
       "id, company_id, title, description, responsibilities, requirements, location, work_type, employment_type, industry, salary_min, salary_max, salary_currency, apply_method, apply_url, apply_email, status, created_at, updated_at, companies ( name )"
     )
+    .eq("site", site)
     .eq("status", "active");
 
   if (error || !data) return [];

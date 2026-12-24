@@ -21,6 +21,8 @@
 // API spend.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SiteId } from "@/lib/site/config";
+import { usStateTerms } from "@/lib/usLocations";
 import { type Job, type WorkType, LOCATIONS, LOCATION_ALIASES, isRegionLocation } from "@/lib/jobSources";
 import { fetchJoobleJobsPage, fetchCareerjetJobs, fetchSerpApiJobs } from "@/lib/paidJobSources";
 import { type AtsPlatform, detectAtsPlatform } from "@/lib/atsPlatform";
@@ -185,7 +187,7 @@ const CACHE_PAGE_CAP = 50;
 // caller can ask for "Lebanon AND (remote OR onsite)" — a compound search
 // across a location plus any of several work arrangements — rather than
 // being limited to one work type at a time.
-type CachedJobFilters = { location?: string; industry?: string; workType?: WorkType[] };
+type CachedJobFilters = { site: SiteId; location?: string; industry?: string; workType?: WorkType[] };
 
 /**
  * Reads ONLY the local cache — never touches Jooble/Careerjet/SerpApi. This
@@ -202,7 +204,7 @@ type CachedJobFilters = { location?: string; industry?: string; workType?: WorkT
  * rather than a location/industry pick) just omit the filters, same as
  * before.
  */
-export async function getCachedJobs(admin: SupabaseClient, filters: CachedJobFilters = {}): Promise<Job[]> {
+export async function getCachedJobs(admin: SupabaseClient, filters: CachedJobFilters): Promise<Job[]> {
   const rows: JobRow[] = [];
   for (let page = 0; page < CACHE_PAGE_CAP; page++) {
     const from = page * CACHE_PAGE_SIZE;
@@ -210,6 +212,7 @@ export async function getCachedJobs(admin: SupabaseClient, filters: CachedJobFil
     let query = admin
       .from("retrieved_jobs")
       .select("id, title, company, location, apply_url, apply_type, industry, work_type, created_at, ats_platform")
+      .eq("site", filters.site)
       .gt("expires_at", new Date().toISOString());
 
     if (filters.industry) query = query.eq("industry", filters.industry);
@@ -217,11 +220,14 @@ export async function getCachedJobs(admin: SupabaseClient, filters: CachedJobFil
     // did for a single work type, and OR-matches across multiple.
     if (filters.workType && filters.workType.length) query = query.in("work_type", filters.workType);
     if (filters.location) {
-      const needles = [filters.location.toLowerCase(), ...(LOCATION_ALIASES[filters.location] ?? [])];
-      // PostgREST .or() filter string — safe to build directly since every
-      // needle here comes from LOCATIONS/LOCATION_ALIASES (fixed, known
-      // strings), never straight from the request's raw query params.
-      query = query.or(needles.map((n) => `location.ilike.%${n}%`).join(","));
+      const patterns =
+        filters.site === "usa"
+          ? usStateTerms(filters.location)
+          : [filters.location.toLowerCase(), ...(LOCATION_ALIASES[filters.location] ?? [])].map((n) => `%${n}%`);
+      // Quoted, because a US pattern contains a comma ("%, Texas") and commas
+      // separate conditions here. Double quotes are stripped so the value can't
+      // end its own quoting.
+      query = query.or(patterns.map((p) => `location.ilike."${p.replaceAll('"', "")}"`).join(","));
     }
 
     const { data, error } = await query.range(from, to);
@@ -252,7 +258,7 @@ export async function refreshGlobalJobCacheIfStale(
   const { data: claimed, error: claimError } = await admin
     .from("job_cache_meta")
     .update({ last_refreshed_at: nowIso })
-    .eq("id", true)
+    .eq("site", "gulf")
     .or(`last_refreshed_at.is.null,last_refreshed_at.lt.${staleBefore}`)
     .select("id");
 
@@ -353,6 +359,7 @@ async function storeJobs(admin: SupabaseClient, jobs: Job[]): Promise<number> {
       const { data, error } = await admin
         .from("retrieved_jobs")
         .select("title, company")
+        .eq("site", "gulf")
         .gt("expires_at", new Date().toISOString())
         .range(from, to);
       if (error || !data) break;
@@ -400,7 +407,7 @@ async function storeJobs(admin: SupabaseClient, jobs: Job[]): Promise<number> {
   if (rows.length > 0) {
     await admin.from("retrieved_jobs").upsert(rows, { onConflict: "apply_url" });
   }
-  await admin.from("retrieved_jobs").delete().lt("expires_at", new Date().toISOString());
+  await admin.from("retrieved_jobs").delete().eq("site", "gulf").lt("expires_at", new Date().toISOString());
 
   return rows.length;
 }
@@ -442,7 +449,7 @@ export async function seedGlobalJobCacheOnce(
     const { data: claimed, error: claimError } = await admin
       .from("job_cache_meta")
       .update({ last_seeded_at: nowIso })
-      .eq("id", true)
+      .eq("site", "gulf")
       .is("last_seeded_at", null)
       .select("id");
 
@@ -453,7 +460,7 @@ export async function seedGlobalJobCacheOnce(
       return { seeded: false };
     }
   } else {
-    await admin.from("job_cache_meta").update({ last_seeded_at: nowIso }).eq("id", true);
+    await admin.from("job_cache_meta").update({ last_seeded_at: nowIso }).eq("site", "gulf");
   }
 
   const joobleKey = process.env.JOOBLE_API_KEY;
@@ -528,7 +535,7 @@ export async function seedGlobalJobCacheOnce(
 
   // Also stamp last_refreshed_at so the daily 1-location rotation doesn't
   // immediately consider itself stale and fire again right after this.
-  await admin.from("job_cache_meta").update({ last_refreshed_at: nowIso }).eq("id", true);
+  await admin.from("job_cache_meta").update({ last_refreshed_at: nowIso }).eq("site", "gulf");
 
   return { seeded: true, stored, bySource };
 }

@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { getSite } from "@/lib/site/server";
+import { crawlUsaJobs } from "@/lib/usaJobCrawler";
 import { refreshGlobalJobCacheIfStale } from "@/lib/jobCache";
 
 export const runtime = "nodejs";
 // A refresh that actually has to call Jooble/Careerjet/SerpApi (only
 // happens once the shared cache is stale) can take a moment across 9
 // locations x up to 3 sources — give it more than the platform default.
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 // Two callers hit this route:
 //  1. A logged-in user's dashboard, once per session, right after they log
@@ -43,7 +45,10 @@ export async function GET(request: NextRequest) {
 
   try {
     const admin = createAdminClient();
-    const result = await refreshGlobalJobCacheIfStale(admin);
+    // A visitor on the USA site refreshes the USA jobs; the cron always runs on
+    // the main address and refreshes the Gulf ones (USA has its own cron).
+    const usa = !isCron && (await getSite()).id === "usa";
+    const result = usa ? await crawlUsaJobs(admin) : await refreshGlobalJobCacheIfStale(admin);
     return NextResponse.json(result);
   } catch (err) {
     return NextResponse.json(

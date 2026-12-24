@@ -9,8 +9,10 @@ import AuthShell from "@/components/AuthShell";
 import { createClient } from "@/lib/supabase/client";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { MailCheck, Loader2 } from "lucide-react";
+import { useSite } from "@/lib/site/client";
 
 export default function SignupForm() {
+  const site = useSite();
   const t = useTranslations("auth.signup");
   const locale = useLocale();
   const router = useRouter();
@@ -83,7 +85,7 @@ export default function SignupForm() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { full_name: name } },
+        options: { data: { full_name: name, site: site.id } },
       });
       if (error) throw error;
 

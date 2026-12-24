@@ -4,6 +4,8 @@ import { getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import { routing } from "@/i18n/routing";
+import { getSite } from "@/lib/site/server";
+import { SiteProvider } from "@/lib/site/client";
 // Self-hosted fonts (no runtime fetch to Google Fonts required).
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
@@ -16,7 +18,18 @@ import "@fontsource/tajawal/700.css";
 import "@fontsource/tajawal/800.css";
 import "../globals.css";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://gulfjobcopilot.com").replace(/\/$/, "");
+const USA_META = {
+  en: {
+    title: "AmericaGulfCopilot — Jobs in the USA by State & City | AI Resume Builder",
+    description:
+      "Search live job openings across the United States, from New York and Texas to California and Florida. Build an AI-enhanced resume, get matched to real openings and track every application.",
+  },
+  ar: {
+    title: "AmericaGulfCopilot — وظائف في أمريكا حسب الولاية والمدينة | سيرة ذاتية بالذكاء الاصطناعي",
+    description:
+      "ابحث عن وظائف شاغرة حقيقية في أنحاء الولايات المتحدة من نيويورك وتكساس إلى كاليفورنيا وفلوريدا. أنشئ سيرة ذاتية بالذكاء الاصطناعي واحصل على وظائف مناسبة وتابع كل طلباتك.",
+  },
+};
 
 // Locale-aware metadata (title/description are localized, and each locale
 // gets a canonical URL plus hreflang alternates pointing at the other one)
@@ -33,23 +46,25 @@ export async function generateMetadata({
   // Job-search-led title/description for search results (the on-page hero keeps
   // its own copy): the exact phrases people type are in the snippet.
   const isAr = locale === "ar";
-  const title = isAr
+  const site = await getSite();
+  const usa = site.id === "usa" ? USA_META[isAr ? "ar" : "en"] : null;
+  const title = usa?.title ?? (isAr
     ? "GulfJobCopilot — وظائف في دبي والسعودية وقطر والخليج | سيرة ذاتية بالذكاء الاصطناعي"
-    : "GulfJobCopilot — Jobs in Dubai, Saudi Arabia, Qatar & the Gulf | AI Resume Builder";
-  const description = isAr
+    : "GulfJobCopilot — Jobs in Dubai, Saudi Arabia, Qatar & the Gulf | AI Resume Builder");
+  const description = usa?.description ?? (isAr
     ? "ابحث عن وظائف شاغرة حقيقية في دبي والإمارات والسعودية وقطر والكويت والبحرين وعُمان ومصر والأردن ولبنان. أنشئ سيرة ذاتية بالذكاء الاصطناعي واحصل على وظائف مناسبة وقدّم بالعربية أو الإنجليزية."
-    : "Search live job openings in Dubai, the UAE, Saudi Arabia, Qatar, Kuwait, Bahrain, Oman, Egypt, Jordan and Lebanon. Build an AI-enhanced resume, get matched to real openings and apply in Arabic or English.";
+    : "Search live job openings in Dubai, the UAE, Saudi Arabia, Qatar, Kuwait, Bahrain, Oman, Egypt, Jordan and Lebanon. Build an AI-enhanced resume, get matched to real openings and apply in Arabic or English.");
   const path = `/${locale}`;
 
   return {
-    metadataBase: new URL(SITE_URL),
+    metadataBase: new URL(site.url),
     title: {
       default: title,
-      template: `%s | GulfJobCopilot`,
+      template: `%s | ${site.name}`,
     },
     description,
-    applicationName: "GulfJobCopilot",
-    keywords: [
+    applicationName: site.name,
+    keywords: usa ? ["jobs in the USA", "US jobs", "jobs near me", "remote jobs USA", "AI resume builder", "ATS resume", "job search", "وظائف في أمريكا"] : [
       "jobs in Saudi Arabia",
       "jobs in UAE",
       "jobs in Dubai",
@@ -75,7 +90,7 @@ export async function generateMetadata({
       title,
       description,
       url: path,
-      siteName: "GulfJobCopilot",
+      siteName: site.name,
       locale: locale === "ar" ? "ar_AR" : "en_US",
       type: "website",
     },
@@ -90,14 +105,14 @@ export async function generateMetadata({
       googleBot: { index: true, follow: true },
     },
     icons: {
-      icon: "/favicon.ico",
-      apple: "/apple-touch-icon.png",
+      icon: site.favicon,
+      apple: site.appleIcon,
     },
     // Search-console ownership meta tags, driven by env vars so no code
     // change is needed: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION and/or
     // NEXT_PUBLIC_BING_SITE_VERIFICATION in Vercel if you prefer the
     // HTML-tag method over DNS verification. Both are omitted when unset.
-    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+    ...(site.id === "gulf" && (process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION)
       ? {
           verification: {
             ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
@@ -137,11 +152,12 @@ export default async function LocaleLayout({
     notFound();
   }
 
+  const site = await getSite();
   const messages = await getMessages();
   const dir = locale === "ar" ? "rtl" : "ltr";
 
   return (
-    <html lang={locale} dir={dir}>
+    <html lang={locale} dir={dir} data-site={site.id}>
       <head>
         {/* Sets `data-theme` on <html> synchronously, before first paint —
             same light/dark palette switch the toggle in components/
@@ -160,7 +176,7 @@ export default async function LocaleLayout({
       </head>
       <body className="antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          {children}
+          <SiteProvider id={site.id}>{children}</SiteProvider>
         </NextIntlClientProvider>
         {/* Vercel Web Analytics (cookieless visitor / page-view counts). The
             script is served by Vercel itself once Web Analytics is enabled

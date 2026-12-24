@@ -5,11 +5,11 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
-import { getPlace } from "@/lib/seo/places";
+import { getSite } from "@/lib/site/server";
+import { seoFor, withBrand } from "@/lib/seo/forSite";
 import { MIN_SERVE_JOBS, getCategory } from "@/lib/seo/categories";
 import { assertFeedReadable, getComboJobs, getIndexableCombos } from "@/lib/seo/liveJobs";
-import { SEO_UI } from "@/lib/seo/ui";
-import { absoluteUrl, buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
+import { buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
 
 type Params = { locale: string; slug: string; category: string };
 
@@ -46,25 +46,27 @@ const T = {
 
 async function load(params: Promise<Params>) {
   const { locale, slug, category } = await params;
-  const place = getPlace(slug);
+  const site = await getSite();
+  const place = seoFor(site).getPlace(slug);
   const cat = getCategory(category);
   if (!place || !cat || !isSeoLocale(locale)) return null;
-  await assertFeedReadable();
-  const combo = await getComboJobs(slug, category);
+  await assertFeedReadable(site.id);
+  const combo = await getComboJobs(site.id, slug, category);
   if (!combo) return null; // no database configured
   // Too few live jobs for a useful page. A temporary redirect to the place page
   // keeps the visitor and tells crawlers the URL is coming back; a 404 here made
   // Google drop pages every time a batch of jobs expired.
   if (combo.total < MIN_SERVE_JOBS) redirect(`/${locale}/jobs/${place.slug}`);
-  return { locale, place, cat, combo };
+  return { site, locale, place, cat, combo };
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const data = await load(params);
   if (!data) return {};
-  const { locale, place, cat, combo } = data;
-  const t = T[locale];
+  const { site, locale, place, cat, combo } = data;
+  const t = withBrand(T[locale], site);
   return buildPageMetadata({
+    site,
     locale,
     path: `/jobs/${place.slug}/${cat.slug}`,
     title: t.title(cat.name[locale], place.name[locale], combo.total, monthYear(locale)),
@@ -75,13 +77,14 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function ComboPage({ params }: { params: Promise<Params> }) {
   const data = await load(params);
   if (!data) notFound();
-  const { locale, place, cat, combo } = data;
-  const t = T[locale];
-  const ui = SEO_UI[locale];
+  const { site, locale, place, cat, combo } = data;
+  const t = withBrand(T[locale], site);
+  const { absoluteUrl, getPlace, ui: allUi } = seoFor(site);
+  const ui = allUi[locale];
   const placeName = place.name[locale];
   const catName = cat.name[locale];
 
-  const all = await getIndexableCombos();
+  const all = await getIndexableCombos(site.id);
   const otherFields = all.filter((c) => c.place.slug === place.slug && c.category.slug !== cat.slug);
   const otherPlaces = all.filter((c) => c.category.slug === cat.slug && c.place.slug !== place.slug).slice(0, 8);
 

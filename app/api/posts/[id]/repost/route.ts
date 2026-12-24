@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
 import { shapePostRows } from "@/lib/server/postShaping";
 import { extractHashtags, extractMentionIds } from "@/lib/postText";
+import { getSite } from "@/lib/site/server";
 
 export const runtime = "nodejs";
 
@@ -62,7 +63,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const { data: inserted, error } = await supabase
     .from("posts")
-    .insert({ author_id: user.id, body: comment, repost_of_id: targetId })
+    .insert({ author_id: user.id, body: comment, repost_of_id: targetId, site: (await getSite()).id })
     .select("id, author_id, body, created_at, edited_at, repost_of_id")
     .single();
 

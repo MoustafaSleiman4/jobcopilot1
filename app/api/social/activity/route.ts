@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getSite } from "@/lib/site/server";
 
 export const runtime = "nodejs";
 
@@ -25,11 +26,12 @@ export const runtime = "nodejs";
 export async function GET() {
   try {
     const admin = createAdminClient();
+    const site = (await getSite()).id;
 
     const [membersRes, connectionsRes, postsRes] = await Promise.all([
-      admin.from("profiles").select("id", { count: "exact", head: true }),
+      admin.from("profiles").select("id", { count: "exact", head: true }).contains("sites", [site]),
       admin.from("connections").select("id", { count: "exact", head: true }).eq("status", "accepted"),
-      admin.from("posts").select("id", { count: "exact", head: true }).is("deleted_at", null),
+      admin.from("posts").select("id", { count: "exact", head: true }).eq("site", site).is("deleted_at", null),
     ]);
 
     return NextResponse.json(

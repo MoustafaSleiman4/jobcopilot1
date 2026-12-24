@@ -3,6 +3,7 @@ import { createClient as createServerSupabaseClient } from "@/lib/supabase/serve
 import { profileReader } from "@/lib/server/profileReader";
 import { sendConnectionRequestEmail } from "@/lib/email";
 import { deriveDisplayName } from "@/lib/displayName";
+import { getSite } from "@/lib/site/server";
 
 export const runtime = "nodejs";
 
@@ -108,6 +109,7 @@ export async function POST(request: Request) {
     // here from turning into a 500 for what is otherwise a successful
     // connection request.
     await sendConnectionRequestEmail({
+      site: await getSite(),
       to: addresseeProfile.email as string,
       requesterName,
       requesterSubtitle,

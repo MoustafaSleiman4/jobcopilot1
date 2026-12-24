@@ -1,21 +1,22 @@
-import { useLocale, useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import Logo from "./Logo";
 import SocialLinks from "./SocialLinks";
-import { COUNTRIES } from "@/lib/seo/places";
-import { GUIDES } from "@/lib/seo/guides";
-import { SEO_UI } from "@/lib/seo/ui";
+import { getSite } from "@/lib/site/server";
+import { seoFor } from "@/lib/seo/forSite";
 import { isSeoLocale } from "@/lib/seo/site";
 
 // Sitewide footer. Besides the brand block it carries real crawlable link
 // columns (product, jobs by country, guides, employers) — before this the
 // footer had no links at all, so search engines had no internal path from the
 // homepage to anything but the navbar's pricing link.
-export default function Footer() {
-  const t = useTranslations("footer");
-  const rawLocale = useLocale();
+export default async function Footer() {
+  const site = await getSite();
+  const { countries, guides, ui: allUi } = seoFor(site);
+  const t = await getTranslations("footer");
+  const rawLocale = await getLocale();
   const locale = isSeoLocale(rawLocale) ? rawLocale : "en";
-  const ui = SEO_UI[locale];
+  const ui = allUi[locale];
   const year = new Date().getFullYear();
 
   const linkClass = "text-sm text-foreground/70 hover:text-emerald-700 hover:underline";
@@ -28,7 +29,7 @@ export default function Footer() {
           <div className="flex flex-col items-start gap-3">
             <Logo />
             <p className="max-w-xs text-sm text-foreground/60">{t("tagline")}</p>
-            <SocialLinks className="mt-1" />
+            {site.socialLinks && <SocialLinks className="mt-1" />}
           </div>
 
           <nav aria-label={ui.footerProduct}>
@@ -44,7 +45,7 @@ export default function Footer() {
           <nav aria-label={ui.footerJobs}>
             <p className={headingClass}>{ui.footerJobs}</p>
             <ul className="mt-3 space-y-2">
-              {COUNTRIES.map((c) => (
+              {countries.map((c) => (
                 <li key={c.slug}>
                   <Link href={`/jobs/${c.slug}`} className={linkClass}>
                     {c.name[locale]}
@@ -62,7 +63,7 @@ export default function Footer() {
           <nav aria-label={ui.footerGuides}>
             <p className={headingClass}>{ui.footerGuides}</p>
             <ul className="mt-3 space-y-2">
-              {GUIDES.slice(0, 6).map((g) => (
+              {guides.slice(0, 6).map((g) => (
                 <li key={g.slug}>
                   <Link href={`/guides/${g.slug}`} className={linkClass}>
                     {g[locale].title}
@@ -86,7 +87,7 @@ export default function Footer() {
         </div>
 
         <p className="mt-10 border-t border-border pt-6 text-center text-xs text-foreground/40">
-          © {year} GulfJobCopilot. {t("rights")}
+          © {year} {site.name}. {t("rights")}
         </p>
       </div>
     </footer>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendAdminNotification } from "@/lib/email";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SITES } from "@/lib/site/config";
 
 export const runtime = "nodejs";
 
@@ -26,12 +27,13 @@ export async function POST(request: NextRequest) {
   }
 
   const payload = await request.json().catch(() => null);
-  const record = payload?.record as { id?: string; full_name?: string; locale?: string } | undefined;
+  const record = payload?.record as { id?: string; full_name?: string; locale?: string; sites?: string[] } | undefined;
 
   if (!record?.id) {
     return NextResponse.json({ received: true });
   }
 
+  const label = record.sites?.includes("usa") ? SITES.usa.label : SITES.gulf.label;
   let email = "unknown";
   try {
     const admin = createAdminClient();
@@ -42,7 +44,7 @@ export async function POST(request: NextRequest) {
   }
 
   await sendAdminNotification(
-    "New GulfJobCopilot signup",
+    `New ${label} signup`,
     `<p>A new user just registered.</p>
      <p><strong>Name:</strong> ${record.full_name || "—"}</p>
      <p><strong>Email:</strong> ${email}</p>

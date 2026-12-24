@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { useLocale, useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { getSite } from "@/lib/site/server";
 import { buildPageMetadata, type SeoLocale } from "@/lib/seo/site";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -23,6 +23,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.pricing" });
   return buildPageMetadata({
+    site: await getSite(),
     locale: locale as SeoLocale,
     path: "/pricing",
     title: t("title"),
@@ -30,11 +31,10 @@ export async function generateMetadata({
   });
 }
 
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://gulfjobcopilot.com").replace(/\/$/, "");
-
-export default function PricingPage() {
-  const t = useTranslations("pricing");
-  const locale = useLocale();
+export default async function PricingPage() {
+  const site = await getSite();
+  const t = await getTranslations("pricing");
+  const locale = await getLocale();
 
   // Offer-level structured data (separate from the homepage's
   // SoftwareApplication card) so a pricing-intent search ("gulfjobcopilot
@@ -43,10 +43,10 @@ export default function PricingPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: "GulfJobCopilot",
-    url: `${SITE_URL}/${locale}/pricing`,
+    name: site.name,
+    url: `${site.url}/${locale}/pricing`,
     description: t("subtitle"),
-    brand: { "@type": "Brand", name: "GulfJobCopilot" },
+    brand: { "@type": "Brand", name: site.name },
     offers: [
       { "@type": "Offer", name: t("free.name"), price: "0", priceCurrency: "USD" },
       { "@type": "Offer", name: `${t("pro.name")} monthly`, price: "9.99", priceCurrency: "USD" },

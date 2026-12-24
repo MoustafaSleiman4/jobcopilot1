@@ -5,15 +5,17 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
-import { GUIDES } from "@/lib/seo/guides";
-import { SEO_UI } from "@/lib/seo/ui";
-import { absoluteUrl, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
+import { getSite } from "@/lib/site/server";
+import { seoFor } from "@/lib/seo/forSite";
+import { buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isSeoLocale(locale)) return {};
-  const ui = SEO_UI[locale];
+  const site = await getSite();
+  const ui = seoFor(site).ui[locale];
   return buildPageMetadata({
+    site,
     locale,
     path: "/guides",
     title: ui.guidesHubTitle,
@@ -24,7 +26,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function GuidesHubPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isSeoLocale(locale)) notFound();
-  const ui = SEO_UI[locale];
+  const { absoluteUrl, guides, ui: allUi } = seoFor(await getSite());
+  const ui = allUi[locale];
 
   const jsonLd = [
     {
@@ -55,7 +58,7 @@ export default async function GuidesHubPage({ params }: { params: Promise<{ loca
           <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">{ui.guidesHubH1}</h1>
           <p className="mt-3 max-w-3xl text-base leading-relaxed text-foreground/70">{ui.guidesHubIntro}</p>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-            {GUIDES.map((g) => (
+            {guides.map((g) => (
               <li key={g.slug} className="flex flex-col rounded-2xl border border-border bg-surface p-5">
                 <h2 className="text-lg font-bold leading-snug text-foreground">
                   <Link href={`/guides/${g.slug}`} className="hover:text-emerald-700">

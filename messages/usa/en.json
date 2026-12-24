@@ -1,0 +1,172 @@
+{
+  "seo": {
+    "pricing": {
+      "description": "Simple, transparent pricing for AmericaGulfCopilot. Start free with 1 resume and 1 AI enhancement, or go Pro for unlimited AI resume tools, smart job search, one-click apply and application tracking across the United States."
+    },
+    "login": {
+      "description": "Log in to your AmericaGulfCopilot account to keep building your AI-optimized resume and applying to real jobs across the United States."
+    },
+    "signup": {
+      "description": "Sign up free for AmericaGulfCopilot: build an AI-optimized resume, get matched to real openings in all 50 states and apply in one click."
+    },
+    "employerSignup": {
+      "description": "Create a free employer account on AmericaGulfCopilot to post job openings and reach job seekers across the United States."
+    }
+  },
+  "home": {
+    "badge": "AI job search & resume tools for the United States",
+    "title": "Your AI copilot for landing a job in the USA",
+    "subtitle": "Build a standout resume, get matched to real openings in all 50 states, apply in one click, and let an AI assistant guide you the whole way, in English or Arabic.",
+    "trustedBy": "Openings from New York, Texas, California, Florida, Washington, Illinois and beyond",
+    "regions": [
+      "California",
+      "Texas",
+      "New York",
+      "Florida",
+      "Illinois",
+      "Washington",
+      "Massachusetts",
+      "Georgia",
+      "Remote (US)"
+    ],
+    "social": {
+      "subtitle": "Search for and connect with other job seekers and professionals across the country, share updates, and message your connections directly, right inside AmericaGulfCopilot.",
+      "growShare": "Updates and insights from across the country"
+    },
+    "features": {
+      "search": {
+        "desc": "Your copilot scans thousands of real openings from US company career pages and job boards, matches them to your profile every day, and preps your contact info and a tailored cover letter for every job you apply to."
+      }
+    },
+    "howItWorks": {
+      "steps": {
+        "match": {
+          "desc": "We scan US company career pages and job boards every day and match them to your profile."
+        }
+      }
+    }
+  },
+  "pricing": {
+    "employerBanner": {
+      "subtitle": "Post jobs for free and reach candidates across the United States."
+    }
+  },
+  "auth": {
+    "authPanel": {
+      "bullets": {
+        "1": "Smart job matching across all 50 states"
+      }
+    }
+  },
+  "dashboard": {
+    "jobs": {
+      "subtitle": "Real openings across the United States, matched to your profile, with a copilot that preps your application for every job.",
+      "lockedBody": "Upgrade to Pro to search real openings across the United States, apply in one click, and let the copilot prep your contact info and a tailored cover letter for every job automatically.",
+      "comboHint": "Pick a location + work type, click \"Add combination,\" then pick another and search. For example, add Texas + Onsite, add New York + Remote, and one search covers both.",
+      "locationNames": {
+        "Alabama": "Alabama",
+        "Alaska": "Alaska",
+        "Arizona": "Arizona",
+        "Arkansas": "Arkansas",
+        "California": "California",
+        "Colorado": "Colorado",
+        "Connecticut": "Connecticut",
+        "Delaware": "Delaware",
+        "District of Columbia": "District of Columbia",
+        "Florida": "Florida",
+        "Georgia": "Georgia",
+        "Hawaii": "Hawaii",
+        "Idaho": "Idaho",
+        "Illinois": "Illinois",
+        "Indiana": "Indiana",
+        "Iowa": "Iowa",
+        "Kansas": "Kansas",
+        "Kentucky": "Kentucky",
+        "Louisiana": "Louisiana",
+        "Maine": "Maine",
+        "Maryland": "Maryland",
+        "Massachusetts": "Massachusetts",
+        "Michigan": "Michigan",
+        "Minnesota": "Minnesota",
+        "Mississippi": "Mississippi",
+        "Missouri": "Missouri",
+        "Montana": "Montana",
+        "Nebraska": "Nebraska",
+        "Nevada": "Nevada",
+        "New Hampshire": "New Hampshire",
+        "New Jersey": "New Jersey",
+        "New Mexico": "New Mexico",
+        "New York": "New York",
+        "North Carolina": "North Carolina",
+        "North Dakota": "North Dakota",
+        "Ohio": "Ohio",
+        "Oklahoma": "Oklahoma",
+        "Oregon": "Oregon",
+        "Pennsylvania": "Pennsylvania",
+        "Rhode Island": "Rhode Island",
+        "South Carolina": "South Carolina",
+        "South Dakota": "South Dakota",
+        "Tennessee": "Tennessee",
+        "Texas": "Texas",
+        "Utah": "Utah",
+        "Vermont": "Vermont",
+        "Virginia": "Virginia",
+        "Washington": "Washington",
+        "West Virginia": "West Virginia",
+        "Wisconsin": "Wisconsin",
+        "Wyoming": "Wyoming"
+      }
+    },
+    "autoApply": {
+      "applicantProfile": {
+        "notesPlaceholder": "e.g. valid US driver's license, can start immediately"
+      }
+    }
+  },
+  "footer": {
+    "tagline": "Your AI copilot for the US job market."
+  },
+  "employer": {
+    "signup": {
+      "subtitle": "Post jobs for free and reach job seekers across the United States."
+    },
+    "postings": {
+      "emptyBody": "Post your first job for free and start reaching job seekers across the United States."
+    },
+    "authPanel": {
+      "heading": "Hire top talent across the United States",
+      "bullets": {
+        "1": "Reach job seekers across the United States"
+      }
+    }
+  },
+  "help": {
+    "categories": {
+      "0": {
+        "items": {
+          "0": {
+            "a": "AmericaGulfCopilot is an AI-powered job search copilot for the United States. It helps you build a stronger resume, find real openings that match your profile, apply faster, and track every application in one place, in English or Arabic."
+          },
+          "3": {
+            "q": "Which locations does AmericaGulfCopilot cover?",
+            "a": "All 50 states and Washington, D.C., plus remote jobs open to people in the United States. Looking for work in the Gulf or the Middle East? Use GulfJobCopilot with the same account."
+          }
+        }
+      },
+      "2": {
+        "items": {
+          "0": {
+            "a": "We combine employer postings from our Employer portal with openings from US company career pages and public job boards, refreshed daily, and match them against your resume and search filters."
+          }
+        }
+      },
+      "7": {
+        "items": {
+          "0": {
+            "a": "Create a free employer account from \"For employers,\" complete your company profile, and post your first job. It'll be visible to job seekers across the country."
+          }
+        }
+      }
+    }
+  }
+}

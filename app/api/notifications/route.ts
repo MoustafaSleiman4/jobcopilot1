@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
 import { profileReader } from "@/lib/server/profileReader";
 import { deriveDisplayName } from "@/lib/displayName";
+import { getSite } from "@/lib/site/server";
 
 export const runtime = "nodejs";
 
@@ -64,6 +65,7 @@ export async function GET(request: Request) {
     }
   }
 
+  const site = await getSite();
   const items = (rows ?? []).map((row) => {
     const actor = row.actor_id ? profilesById.get(row.actor_id as string) : undefined;
     // A broadcast has no real actor (actor_id is null by design — see
@@ -73,7 +75,7 @@ export async function GET(request: Request) {
     // a clean branded label instead for that one type.
     const actorFullName =
       row.type === "admin_broadcast"
-        ? "GulfJobCopilot"
+        ? site.name
         : deriveDisplayName(actor?.full_name ?? null, actor?.email ?? null);
     return {
       id: row.id,

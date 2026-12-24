@@ -1,4 +1,6 @@
 import type { StructuredResume } from "@/lib/resume-types";
+import type { Site } from "@/lib/site/config";
+import { textForSite } from "@/lib/site/text";
 
 // Extracted from app/api/resume/cover-letter/route.ts (pure extraction, same
 // behavior) so app/api/cron/auto-apply/route.ts can generate a cover letter
@@ -10,6 +12,7 @@ export type CoverLetterInput = {
   company?: string;
   jobDescription?: string;
   tone?: "professional" | "enthusiastic" | "concise";
+  site: Site;
 };
 
 /** Used when no ANTHROPIC_API_KEY is set, and as a safety net if a real AI
@@ -51,7 +54,7 @@ const TONE_GUIDANCE: Record<NonNullable<CoverLetterInput["tone"]>, string> = {
  * only on a malformed/missing resume, same validation the route already had.
  */
 export async function generateCoverLetter(input: CoverLetterInput): Promise<string> {
-  const { resume, jobTitle, company, jobDescription, tone = "professional" } = input;
+  const { resume, jobTitle, company, jobDescription, tone = "professional", site } = input;
   if (!resume || !resume.fullName) {
     throw new Error("Missing resume details");
   }
@@ -70,7 +73,7 @@ Experience: ${(resume.experience ?? [])
     .join(" | ")}
 Education: ${(resume.education ?? []).map((e) => `${e.degree}, ${e.school} (${e.period})`).join(" | ")}`;
 
-  const prompt = `You are an expert career writer for candidates applying to jobs in the Gulf, Levant, and wider MEA region.
+  const prompt = `${textForSite(site, "You are an expert career writer for candidates applying to jobs in the Gulf, Levant, and wider MEA region.")}
 
 Write a tailored, truthful cover letter for the candidate below applying to the job described. Never invent employers, dates, titles, or achievements not implied by the resume. Keep the tone ${TONE_GUIDANCE[tone] ?? TONE_GUIDANCE.professional}. Address it generically ("Dear Hiring Manager") unless a hiring manager name is given. Return ONLY the letter text — no markdown fences, no commentary, no subject line.
 

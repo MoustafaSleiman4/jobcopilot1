@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getBillingProvider } from "@/lib/billing";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendAdminNotification } from "@/lib/email";
+import { SITES, isSiteId, type SiteId } from "@/lib/site/config";
 
 /**
  * Single webhook endpoint for whichever billing provider is active.
@@ -78,6 +79,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ received: true });
   }
 
+  // "Gulf Pro" or "USA Pro" in the admin emails. Subscriptions bought before the
+  // USA site existed carry no site, so fall back to the saved row, then Gulf.
+  let site: SiteId = event.site ?? "gulf";
+  if (!event.site) {
+    const { data } = await admin.from("subscriptions").select("site").eq("user_id", event.userId).maybeSingle();
+    if (isSiteId(data?.site)) site = data.site;
+  }
+  const proLabel = `${SITES[site].label} Pro`;
+
   // Each side effect gets its own try/catch and runs independently. This
   // used to be one big try block where a failed `subscriptions` upsert (it
   // was missing a unique constraint on user_id, which `onConflict: "user_id"`
@@ -108,6 +118,8 @@ export async function POST(request: NextRequest) {
             provider: provider.name,
             plan: event.plan,
             status: "active",
+            // Left alone when unknown, so an old subscription keeps its site.
+            ...(event.site ? { site: event.site } : {}),
             // periodEnd (Unix seconds) comes from the provider's own
             // subscription/invoice data — see lib/billing/provider.ts. When
             // a provider or event doesn't supply one, explicitly clear
@@ -132,8 +144,9 @@ export async function POST(request: NextRequest) {
       }
       const isNew = event.type === "subscription.created";
       await sendAdminNotification(
-        isNew ? "New GulfJobCopilot Pro subscriber" : "GulfJobCopilot subscription renewed",
-        `<p>${isNew ? "A user just subscribed to Pro." : "A Pro subscription just renewed."}</p>
+        isNew ? `New ${proLabel} subscriber` : `${proLabel} subscription renewed`,
+        `<p>${isNew ? `A user just subscribed to ${proLabel}.` : `A ${proLabel} subscription just renewed.`}</p>
+         <p><strong>Site:</strong> ${SITES[site].name}</p>
          <p><strong>Email:</strong> ${userEmail}</p>
          <p><strong>Plan:</strong> ${event.plan}</p>
          <p><strong>Provider:</strong> ${provider.name}</p>`
@@ -163,8 +176,8 @@ export async function POST(request: NextRequest) {
         // Best-effort lookup — don't let it block the notification email.
       }
       await sendAdminNotification(
-        "GulfJobCopilot subscription cancelled",
-        `<p>A Pro subscription was just cancelled.</p><p><strong>Email:</strong> ${userEmail}</p>`
+        `${proLabel} subscription cancelled`,
+        `<p>A ${proLabel} subscription was just cancelled.</p><p><strong>Email:</strong> ${userEmail}</p>`
       );
     } catch (err) {
       console.error("Billing webhook: failed to send admin notification", err);

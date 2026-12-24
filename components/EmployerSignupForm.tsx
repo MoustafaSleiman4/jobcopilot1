@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { isProfessionalEmail } from "@/lib/professionalEmail";
 import { MailCheck, Loader2, Briefcase } from "lucide-react";
+import { useSite } from "@/lib/site/client";
 
 /**
  * Employer signup — deliberately minimal (company name, work email,
@@ -28,6 +29,7 @@ import { MailCheck, Loader2, Briefcase } from "lucide-react";
  * public.profiles is touched or relied on here.
  */
 export default function EmployerSignupForm() {
+  const site = useSite();
   const t = useTranslations("employer.signup");
   const router = useRouter();
   const { user, loading: checkingSession } = useAuthUser();
@@ -90,7 +92,7 @@ export default function EmployerSignupForm() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { full_name: companyName, account_type: "employer" } },
+        options: { data: { full_name: companyName, account_type: "employer", site: site.id } },
       });
       if (error) throw error;
 

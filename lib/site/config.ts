@@ -1,0 +1,76 @@
+// Two sites run from this one deployment: GulfJobCopilot and
+// AmericaGulfCopilot. They share the database, accounts, Pro plan, Stripe and
+// AI keys; the web address decides which brand, jobs and content a visitor
+// gets. Rows that belong to one site carry a `site` column with these ids.
+//
+// Server code: `await getSite()` (lib/site/server.ts).
+// Client components: `useSite()` (lib/site/client.tsx).
+
+export type SiteId = "gulf" | "usa";
+
+export type Site = {
+  id: SiteId;
+  name: string;
+  /** Logo wordmark, split where the accent colour starts. */
+  wordmark: [string, string];
+  url: string;
+  /** Short name for admin emails: "New USA Pro subscriber". */
+  label: string;
+  /** Display name plus the verified Resend address. */
+  emailFrom: string;
+  logoMark: string;
+  appleIcon: string;
+  favicon: string;
+  themeColor: string;
+  /** Whish is a Lebanese wallet; the USA site takes Stripe only. */
+  whish: boolean;
+  /** Homepage quotes and social pages exist for this site. */
+  testimonials: boolean;
+  socialLinks: boolean;
+};
+
+const clean = (url: string) => url.replace(/\/$/, "");
+const SENDER = "invites@mail.gulfjobcopilot.com";
+
+export const SITES: Record<SiteId, Site> = {
+  gulf: {
+    id: "gulf",
+    name: "GulfJobCopilot",
+    wordmark: ["Gulf", "JobCopilot"],
+    url: clean(process.env.NEXT_PUBLIC_APP_URL || "https://gulfjobcopilot.com"),
+    label: "Gulf",
+    emailFrom: `GulfJobCopilot <${SENDER}>`,
+    logoMark: "/logo-mark.png",
+    appleIcon: "/apple-touch-icon.png",
+    favicon: "/favicon.ico",
+    themeColor: "#059669",
+    whish: true,
+    testimonials: true,
+    socialLinks: true,
+  },
+  usa: {
+    id: "usa",
+    name: "AmericaGulfCopilot",
+    wordmark: ["America", "GulfCopilot"],
+    // When the site gets its own domain, set NEXT_PUBLIC_USA_APP_URL in Vercel.
+    url: clean(process.env.NEXT_PUBLIC_USA_APP_URL || "https://americagulfcopilot.vercel.app"),
+    label: "USA",
+    // Sent from the Gulf domain until americagulfcopilot has a verified one.
+    emailFrom: `AmericaGulfCopilot <${SENDER}>`,
+    logoMark: "/usa/logo-mark.png",
+    appleIcon: "/usa/apple-touch-icon.png",
+    favicon: "/usa/icon.png",
+    themeColor: "#1d3f8f",
+    whish: false,
+    testimonials: false,
+    socialLinks: false,
+  },
+};
+
+export function isSiteId(value: unknown): value is SiteId {
+  return value === "gulf" || value === "usa";
+}
+
+export function siteFromHost(host: string | null | undefined): Site {
+  return host && host.toLowerCase().includes("americagulf") ? SITES.usa : SITES.gulf;
+}

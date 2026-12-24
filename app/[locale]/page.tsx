@@ -15,11 +15,12 @@ import Badge from "@/components/ui/Badge";
 import StatCounters, { type Stat } from "@/components/StatCounters";
 import { getHomeStats } from "@/lib/homeStats";
 import JsonLd from "@/components/seo/JsonLd";
-import { CITIES, COUNTRIES } from "@/lib/seo/places";
-import { HOME_FAQ } from "@/lib/seo/homeFaq";
+import { seoFor } from "@/lib/seo/forSite";
 import { getIndexableRegionPages } from "@/lib/seo/liveJobs";
-import { SEO_UI } from "@/lib/seo/ui";
-import { SITE_NAME, absoluteUrl, isSeoLocale } from "@/lib/seo/site";
+import { isSeoLocale } from "@/lib/seo/site";
+import { getSite } from "@/lib/site/server";
+import UsaFlag from "@/components/site/UsaFlag";
+import UsaSkyline from "@/components/site/UsaSkyline";
 import {
   FileText,
   Search,
@@ -86,8 +87,6 @@ const AVATAR_COLORS = [
   "bg-sand-200 text-foreground/70",
 ];
 
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://gulfjobcopilot.com").replace(/\/$/, "");
-
 // Reads cookies (via the Supabase server client) to check for a session, so
 // this page can never be statically prerendered for everyone at once — same
 // reasoning as app/[locale]/dashboard/layout.tsx.
@@ -125,6 +124,8 @@ export default async function HomePage({
     redirect(`/${locale}/dashboard`);
   }
 
+  const site = await getSite();
+  const { absoluteUrl, cities, countries, faq: allFaq, ui: allUi } = seoFor(site);
   const t = await getTranslations({ locale, namespace: "home" });
 
   const featureKeys = Object.keys(featureIcons) as (keyof typeof featureIcons)[];
@@ -139,8 +140,8 @@ export default async function HomePage({
   // an animated number. Only plain, serializable values (strings/numbers)
   // go into `heroStats` — it crosses the Server->Client boundary into
   // StatCounters, which resolves each stat's icon itself by `key`.
-  const homeStats = await getHomeStats();
-  const heroStats: Stat[] = [
+  const homeStats = await getHomeStats(site.id);
+  const allStats: Stat[] = [
     {
       key: "jobsTracked",
       value: homeStats?.jobsTracked ?? 0,
@@ -157,6 +158,9 @@ export default async function HomePage({
       approxText: t("stats.membersApprox"),
     },
   ];
+  // A new site has no members or applications yet. Leave those out rather than
+  // showing zero or the approximate fallback text.
+  const heroStats = site.id === "usa" ? allStats.filter((s) => s.value >= 50) : allStats;
   const statLabels = {
     jobsTracked: t("stats.jobsTracked"),
     applicationsSent: t("stats.applicationsSent"),
@@ -169,10 +173,10 @@ export default async function HomePage({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "GulfJobCopilot",
+    name: site.name,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
-    url: `${SITE_URL}/${locale}`,
+    url: `${site.url}/${locale}`,
     inLanguage: locale,
     description: t("subtitle"),
     offers: [
@@ -181,8 +185,8 @@ export default async function HomePage({
     ],
     provider: {
       "@type": "Organization",
-      name: "GulfJobCopilot",
-      url: SITE_URL,
+      name: site.name,
+      url: site.url,
       // Square (512x512) render of the same Burj Khalifa mark used in
       // Logo.tsx, generated via Playwright straight from the site's own
       // brand gradient (globals.css --emerald-500/--emerald-700) and gold
@@ -190,30 +194,30 @@ export default async function HomePage({
       // a roughly square image, which the site's actual wordmark logo
       // (wide aspect) isn't, so this is a separate square-cropped asset
       // rather than reusing the wordmark.
-      logo: `${SITE_URL}/logo-mark.png`,
+      logo: absoluteUrl(site.logoMark),
     },
   };
 
   const seoLocale = isSeoLocale(locale) ? locale : "en";
-  const seoUi = SEO_UI[seoLocale];
-  const faq = HOME_FAQ[seoLocale];
+  const seoUi = allUi[seoLocale];
+  const faq = allFaq[seoLocale];
   // Most-populated categories first; empty (section hidden) without live data.
-  const popularSearches = (await getIndexableRegionPages()).sort((a, b) => b.total - a.total).slice(0, 14);
+  const popularSearches = (await getIndexableRegionPages(site.id)).sort((a, b) => b.total - a.total).slice(0, 14);
   const extraLd = [
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: SITE_NAME,
+      name: site.name,
       url: absoluteUrl(`/${seoLocale}`),
       inLanguage: seoLocale,
     },
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      name: SITE_NAME,
+      name: site.name,
       url: absoluteUrl("/"),
-      logo: absoluteUrl("/logo-mark.png"),
-      sameAs: SOCIAL_LINKS.map((s) => s.href),
+      logo: absoluteUrl(site.logoMark),
+      ...(site.socialLinks ? { sameAs: SOCIAL_LINKS.map((s) => s.href) } : {}),
     },
     {
       "@context": "https://schema.org",
@@ -288,8 +292,17 @@ export default async function HomePage({
             skyline). The product's own substance (real job counts above,
             the feature list and social stats below) carries the page now,
             not decorative motion. */}
-        <section className="border-y border-border bg-surface">
-          <div className="mx-auto max-w-4xl px-6 py-14 text-center sm:py-20">
+        <section className="relative overflow-hidden border-y border-border bg-surface">
+          {site.id === "usa" && (
+            <>
+              <div className="usa-ribbon" aria-hidden="true" />
+              <UsaSkyline className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-28 w-full max-w-6xl text-emerald-600 opacity-10 sm:h-44" />
+            </>
+          )}
+          <div className={`relative mx-auto max-w-4xl px-6 py-14 text-center sm:py-20 ${site.id === "usa" ? "pb-28 sm:pb-48" : ""}`}>
+            {site.id === "usa" && (
+              <UsaFlag className="mx-auto mb-5 h-16 w-auto rounded-md shadow-md ring-1 ring-black/10 sm:h-20" label="Flag of the United States" />
+            )}
             <ScrollReveal direction="none">
               <Badge tone="gold">{t("badge")}</Badge>
             </ScrollReveal>
@@ -453,7 +466,7 @@ export default async function HomePage({
               <SocialActivityStrip />
             </ScrollReveal>
 
-            <ScrollReveal delay={300}>
+            {site.socialLinks && <ScrollReveal delay={300}>
               <div className="mx-auto mt-10 max-w-2xl">
                 <p className="text-center text-xs font-bold uppercase tracking-wide text-gold-600">
                   {t("social.followTitle")}
@@ -482,12 +495,12 @@ export default async function HomePage({
                   ))}
                 </div>
               </div>
-            </ScrollReveal>
+            </ScrollReveal>}
           </div>
         </section>
 
         {/* Testimonials */}
-        <section className="border-t border-border bg-surface py-20">
+        {site.testimonials && <section className="border-t border-border bg-surface py-20">
           <div className="mx-auto max-w-6xl px-6">
             <ScrollReveal>
               <h2 className="text-center text-3xl font-bold text-foreground sm:text-4xl">
@@ -523,7 +536,7 @@ export default async function HomePage({
               ))}
             </div>
           </div>
-        </section>
+        </section>}
 
         {/* Browse jobs by country — real crawlable links into the country
             pages (the homepage previously linked to nothing but pricing). */}
@@ -534,7 +547,7 @@ export default async function HomePage({
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-center text-foreground/70">{seoUi.homeBrowseSubtitle}</p>
             <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {COUNTRIES.map((c) => (
+              {countries.map((c) => (
                 <li key={c.slug}>
                   <Link
                     href={`/jobs/${c.slug}`}
@@ -548,7 +561,7 @@ export default async function HomePage({
             {/* City and category pages used to be three clicks from here; direct
                 links from the strongest page help them get crawled and rank. */}
             <ul className="mt-6 flex flex-wrap justify-center gap-2">
-              {CITIES.map((c) => (
+              {cities.map((c) => (
                 <li key={c.slug}>
                   <Link
                     href={`/jobs/${c.slug}`}

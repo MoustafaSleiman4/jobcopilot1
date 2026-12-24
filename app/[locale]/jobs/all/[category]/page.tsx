@@ -7,8 +7,10 @@ import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import { MIN_SERVE_JOBS, getCategory } from "@/lib/seo/categories";
 import { assertFeedReadable, getIndexableCombos, getIndexableRegionPages, getRegionJobs } from "@/lib/seo/liveJobs";
-import { SEO_UI } from "@/lib/seo/ui";
-import { absoluteUrl, buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
+import type { Site } from "@/lib/site/config";
+import { getSite } from "@/lib/site/server";
+import { seoFor, withBrand } from "@/lib/seo/forSite";
+import { type SeoLocale, buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
 
 type Params = { locale: string; category: string };
 
@@ -41,24 +43,45 @@ const T = {
   },
 } as const;
 
+const T_USA = {
+  en: {
+    title: (c: string, n: number, when: string) => `${c} Jobs in the USA – ${n} Open Roles (${when})`,
+    h1: (c: string) => `${c} jobs in the United States`,
+    desc: (c: string, n: number) =>
+      `Browse ${n} current ${c} openings across the United States by state and city, then build an ATS-ready resume on GulfJobCopilot.`,
+  },
+  ar: {
+    title: (c: string, n: number, when: string) => `وظائف ${c} في أمريكا – ${n} وظيفة شاغرة (${when})`,
+    h1: (c: string) => `وظائف ${c} في الولايات المتحدة`,
+    desc: (c: string, n: number) =>
+      `تصفّح ${n} وظيفة حالية في ${c} في أنحاء الولايات المتحدة حسب الولاية والمدينة، ثم أنشئ سيرة ذاتية متوافقة مع أنظمة التتبع عبر GulfJobCopilot.`,
+  },
+};
+
+function copyFor(site: Site, locale: SeoLocale) {
+  return withBrand(site.id === "usa" ? { ...T[locale], ...T_USA[locale] } : T[locale], site);
+}
+
 async function load(params: Promise<Params>) {
   const { locale, category } = await params;
   const cat = getCategory(category);
   if (!cat || !isSeoLocale(locale)) return null;
-  await assertFeedReadable();
-  const region = await getRegionJobs(category);
+  const site = await getSite();
+  await assertFeedReadable(site.id);
+  const region = await getRegionJobs(site.id, category);
   if (!region) return null; // no database configured
   // Temporary redirect, not a 404: see the note in jobs/[slug]/[category].
   if (region.total < MIN_SERVE_JOBS) redirect(`/${locale}/jobs`);
-  return { locale, cat, region };
+  return { site, locale, cat, region };
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const data = await load(params);
   if (!data) return {};
-  const { locale, cat, region } = data;
-  const t = T[locale];
+  const { site, locale, cat, region } = data;
+  const t = copyFor(site, locale);
   return buildPageMetadata({
+    site,
     locale,
     path: `/jobs/all/${cat.slug}`,
     title: t.title(cat.name[locale], region.total, monthYear(locale)),
@@ -69,12 +92,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function RegionPage({ params }: { params: Promise<Params> }) {
   const data = await load(params);
   if (!data) notFound();
-  const { locale, cat, region } = data;
-  const t = T[locale];
-  const ui = SEO_UI[locale];
+  const { site, locale, cat, region } = data;
+  const t = copyFor(site, locale);
+  const { absoluteUrl, ui: allUi } = seoFor(site);
+  const ui = allUi[locale];
   const catName = cat.name[locale];
 
-  const [combos, regionPages] = await Promise.all([getIndexableCombos(), getIndexableRegionPages()]);
+  const [combos, regionPages] = await Promise.all([getIndexableCombos(site.id), getIndexableRegionPages(site.id)]);
   const byPlace = combos.filter((c) => c.category.slug === cat.slug);
   const others = regionPages.filter((r) => r.category.slug !== cat.slug);
 

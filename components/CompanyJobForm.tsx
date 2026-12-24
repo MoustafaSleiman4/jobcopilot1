@@ -4,9 +4,11 @@ import { useState, FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { LOCATIONS, INDUSTRY_KEYWORDS } from "@/lib/jobSources";
+import { siteLocations } from "@/lib/locations";
+import { INDUSTRY_KEYWORDS } from "@/lib/jobSources";
 import { EMPLOYMENT_TYPES, type CompanyJob, type ApplyMethod } from "@/lib/companyJobs";
 import { Loader2 } from "lucide-react";
+import { useSite } from "@/lib/site/client";
 
 const WORK_TYPES = ["remote", "hybrid", "onsite"] as const;
 const CURRENCIES = ["USD", "AED", "SAR", "QAR", "KWD", "BHD", "OMR", "EGP", "LBP", "JOD"];
@@ -34,7 +36,7 @@ const EMPTY_VALUES: CompanyJobFormValues = {
   description: "",
   responsibilities: "",
   requirements: "",
-  location: LOCATIONS[0],
+  location: "",
   work_type: "onsite",
   employment_type: "full_time",
   industry: "",
@@ -82,9 +84,12 @@ export default function CompanyJobForm({
   initialJob?: CompanyJob;
   onSaved: (job: CompanyJob) => void;
 }) {
+  const site = useSite();
   const t = useTranslations("employer.jobForm");
   const router = useRouter();
-  const [values, setValues] = useState<CompanyJobFormValues>(initialJob ? jobToValues(initialJob) : EMPTY_VALUES);
+  const [values, setValues] = useState<CompanyJobFormValues>(
+    initialJob ? jobToValues(initialJob) : { ...EMPTY_VALUES, location: siteLocations(site.id)[0] }
+  );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<"draft" | "active" | "update" | null>(null);
 
@@ -142,7 +147,7 @@ export default function CompanyJobForm({
         if (error) throw error;
         onSaved(data as CompanyJob);
       } else {
-        const { data, error } = await supabase.from("company_jobs").insert(payload).select().single();
+        const { data, error } = await supabase.from("company_jobs").insert({ ...payload, site: site.id }).select().single();
         if (error) throw error;
         onSaved(data as CompanyJob);
       }
@@ -214,7 +219,7 @@ export default function CompanyJobForm({
           <div>
             <label className={labelClass}>{t("location")}</label>
             <select value={values.location} onChange={(e) => set("location", e.target.value)} className={inputClass}>
-              {LOCATIONS.map((loc) => (
+              {siteLocations(site.id).map((loc) => (
                 <option key={loc} value={loc}>
                   {loc}
                 </option>

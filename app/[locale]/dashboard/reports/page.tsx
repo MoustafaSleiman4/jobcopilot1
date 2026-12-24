@@ -15,6 +15,7 @@ import {
   Building2,
   MapPin,
 } from "lucide-react";
+import { useSite } from "@/lib/site/client";
 
 type ApplicationStatus = "saved" | "applied" | "interview" | "offer" | "rejected";
 
@@ -62,6 +63,7 @@ function monthLabel(key: string) {
 }
 
 export default function ReportsPage() {
+  const site = useSite();
   const t = useTranslations("dashboard.reports");
 
   const [checking, setChecking] = useState(true);
@@ -93,6 +95,7 @@ export default function ReportsPage() {
           supabase
             .from("applications")
             .select("id, status, company, title, resume_id, created_at, applied_at")
+            .eq("site", site.id)
             .eq("user_id", uid)
             .order("created_at", { ascending: true }),
           supabase.from("resumes").select("id, title").eq("user_id", uid),
@@ -199,7 +202,7 @@ export default function ReportsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "gulfjobcopilot-applications.csv";
+    a.download = `${site.name.toLowerCase()}-applications.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -220,7 +223,7 @@ export default function ReportsPage() {
           )
         : [t("pdfNoData")]),
     ];
-    await downloadTextPdf(t("pdfTitle"), paragraphs, "gulfjobcopilot-report.pdf");
+    await downloadTextPdf(t("pdfTitle"), paragraphs, `${site.name.toLowerCase()}-report.pdf`);
   }
 
   if (checking) {

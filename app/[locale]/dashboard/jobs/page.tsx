@@ -34,6 +34,7 @@ import {
   Flag,
   Plus,
 } from "lucide-react";
+import { useSite } from "@/lib/site/client";
 
 // Bulk apply fans out one AI cover-letter generation call per selected job —
 // capped so a user can't accidentally fire off 80 simultaneous AI calls (and
@@ -105,6 +106,7 @@ function LinkedInGlyph({ className }: { className?: string }) {
 }
 
 export default function JobSearchPage() {
+  const site = useSite();
   const t = useTranslations("dashboard.jobs");
   // `query`/`location`/`industry`/`workType` are the COMMITTED search
   // params — the only ones the fetch effect below depends on, and the only
@@ -493,6 +495,7 @@ export default function JobSearchPage() {
     try {
       const supabase = createClient();
       const { error } = await supabase.from("applications").insert({
+        site: site.id,
         user_id: userId,
         source_job_id: job.id,
         resume_id: defaultResumeId,
@@ -547,6 +550,7 @@ export default function JobSearchPage() {
         }
       } else {
         const { error } = await supabase.from("applications").insert({
+          site: site.id,
           user_id: userId,
           source_job_id: job.id,
           resume_id: defaultResumeId,

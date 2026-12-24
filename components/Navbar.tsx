@@ -85,7 +85,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between px-3 py-4 sm:px-6">
         <Link href="/">
           <Logo />
         </Link>
@@ -122,7 +122,7 @@ export default function Navbar() {
             {t("forEmployers")}
           </Link>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           {/* Mobile-only entry point — below md the links above are hidden
               entirely, so without this button Pricing/For Employers were
               unreachable on mobile. */}

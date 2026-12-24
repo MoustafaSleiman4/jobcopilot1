@@ -5,8 +5,10 @@ import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { COMPANY_SIZES, type Company, type CompanySize } from "@/lib/companyJobs";
-import { LOCATIONS, INDUSTRY_KEYWORDS } from "@/lib/jobSources";
+import { siteLocations } from "@/lib/locations";
+import { INDUSTRY_KEYWORDS } from "@/lib/jobSources";
 import { Loader2, CheckCircle2 } from "lucide-react";
+import { useSite } from "@/lib/site/client";
 
 const INDUSTRY_NAMES = INDUSTRY_KEYWORDS.map(([name]) => name);
 
@@ -39,6 +41,7 @@ const EMPTY_VALUES: FormValues = {
  * companies row, same convention as CompanyJobForm.
  */
 export default function EmployerProfilePage() {
+  const site = useSite();
   const t = useTranslations("employer.profile");
   const { user, loading: userLoading } = useAuthUser();
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES);
@@ -187,7 +190,7 @@ export default function EmployerProfilePage() {
             <label className={labelClass}>{t("hqLocation")}</label>
             <select value={values.hq_location} onChange={(e) => set("hq_location", e.target.value)} className={inputClass}>
               <option value="">{t("hqLocationUnset")}</option>
-              {LOCATIONS.map((loc) => (
+              {siteLocations(site.id).map((loc) => (
                 <option key={loc} value={loc}>
                   {loc}
                 </option>

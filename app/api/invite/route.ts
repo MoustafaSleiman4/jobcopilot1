@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
 import { sendInviteEmail } from "@/lib/email";
+import { getSite } from "@/lib/site/server";
 
 export const runtime = "nodejs";
 
@@ -91,11 +92,13 @@ export async function POST(request: Request) {
   const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).single();
   const inviterName = (profile?.full_name as string | null) ?? null;
 
+  const site = await getSite();
   const sent: string[] = [];
   const failed: string[] = [];
 
   for (const email of toSend) {
     const result = await sendInviteEmail({
+      site,
       to: email,
       inviterName,
       showName,
@@ -110,7 +113,7 @@ export async function POST(request: Request) {
     const { error: upsertError } = await supabase
       .from("referrals")
       .upsert(
-        { inviter_id: user.id, invitee_email: email, show_inviter_name: showName, status: "sent", created_at: new Date().toISOString() },
+        { inviter_id: user.id, site: site.id, invitee_email: email, show_inviter_name: showName, status: "sent", created_at: new Date().toISOString() },
         { onConflict: "inviter_id,invitee_email" }
       );
     if (upsertError) {

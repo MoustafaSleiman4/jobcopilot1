@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { getSite } from "@/lib/site/server";
 
 export const runtime = "nodejs";
 
@@ -18,9 +19,17 @@ export async function POST() {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }
 
+  // The first visit to the other site adds it, so people search there finds them.
+  const site = (await getSite()).id;
+  const { data: me } = await supabase.from("profiles").select("sites").eq("id", user.id).maybeSingle();
+  const sites = (me?.sites as string[] | null) ?? [];
+
   const { error } = await supabase
     .from("profiles")
-    .update({ last_seen_at: new Date().toISOString() })
+    .update({
+      last_seen_at: new Date().toISOString(),
+      ...(me && !sites.includes(site) ? { sites: [...sites, site] } : {}),
+    })
     .eq("id", user.id);
 
   if (error) {

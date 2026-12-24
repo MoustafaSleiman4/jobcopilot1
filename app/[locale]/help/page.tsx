@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { buildPageMetadata, type SeoLocale } from "@/lib/seo/site";
+import { getSite } from "@/lib/site/server";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import HelpCenter from "@/components/HelpCenter";
@@ -18,6 +19,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.help" });
   return buildPageMetadata({
+    site: await getSite(),
     locale: locale as SeoLocale,
     path: "/help",
     title: t("title"),

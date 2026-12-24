@@ -5,23 +5,20 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
-import { PLACES, citiesOf, getPlace } from "@/lib/seo/places";
+import { getSite } from "@/lib/site/server";
+import { seoFor } from "@/lib/seo/forSite";
 import { getPlaceJobs, getIndexableCombos } from "@/lib/seo/liveJobs";
-import { SEO_UI } from "@/lib/seo/ui";
-import { LOCALES, absoluteUrl, buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
+import { buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
 
 type Params = { locale: string; slug: string };
 
-export function generateStaticParams() {
-  return LOCALES.flatMap((locale) => PLACES.map((p) => ({ locale, slug: p.slug })));
-}
-
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const place = getPlace(slug);
+  const site = await getSite();
+  const place = seoFor(site).getPlace(slug);
   if (!place || !isSeoLocale(locale)) return {};
   const copy = place[locale];
-  const live = await getPlaceJobs(place.slug, place.terms);
+  const live = await getPlaceJobs(site.id, place.slug, place.terms);
   // With live data the title leads with the exact search phrase plus a real,
   // current count and month; without it, fall back to the static copy.
   if (live && live.total >= 3) {
@@ -36,9 +33,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       locale === "ar"
         ? `${n} وظيفة شاغرة في ${place.name.ar} محدّثة ${when}${fields ? ` في مجالات مثل ${fields}` : ""}. تصفّح الوظائف حسب المجال وأعدّ سيرتك الذاتية بالذكاء الاصطناعي.`
         : `${n} live job openings in ${place.name.en}, updated ${when}${fields ? ` — hiring in ${fields} and more` : ""}. Browse by field, see top employers and build an AI-enhanced resume.`;
-    return buildPageMetadata({ locale, path: `/jobs/${place.slug}`, title, description });
+    return buildPageMetadata({ site, locale, path: `/jobs/${place.slug}`, title, description });
   }
   return buildPageMetadata({
+    site,
     locale,
     path: `/jobs/${place.slug}`,
     title: copy.metaTitle,
@@ -48,19 +46,21 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export default async function PlacePage({ params }: { params: Promise<Params> }) {
   const { locale, slug } = await params;
+  const site = await getSite();
+  const { absoluteUrl, citiesOf, getPlace, ui: allUi } = seoFor(site);
   const place = getPlace(slug);
   if (!place || !isSeoLocale(locale)) notFound();
 
   const copy = place[locale];
-  const ui = SEO_UI[locale];
+  const ui = allUi[locale];
   const placeName = place.name[locale];
   const parent = place.parent ? getPlace(place.parent) : undefined;
   const siblings = parent ? citiesOf(parent.slug).filter((c) => c.slug !== place.slug) : [];
   const children = place.kind === "country" ? citiesOf(place.slug) : [];
 
-  const live = await getPlaceJobs(place.slug, place.terms);
+  const live = await getPlaceJobs(site.id, place.slug, place.terms);
   const showLive = !!live && live.total >= 3;
-  const fieldLinks = (await getIndexableCombos()).filter((c) => c.place.slug === place.slug);
+  const fieldLinks = (await getIndexableCombos(site.id)).filter((c) => c.place.slug === place.slug);
 
   const crumbs: Crumb[] = [
     { name: ui.home, href: "/" },
@@ -89,8 +89,8 @@ export default async function PlacePage({ params }: { params: Promise<Params> })
       url: absoluteUrl(path),
       inLanguage: locale,
       dateModified: lastChanged(live?.latestAt),
-      isPartOf: { "@type": "WebSite", name: "GulfJobCopilot", url: absoluteUrl(`/${locale}`) },
-      about: { "@type": place.kind === "country" ? "Country" : "City", name: place.name.en },
+      isPartOf: { "@type": "WebSite", name: site.name, url: absoluteUrl(`/${locale}`) },
+      about: { "@type": place.kind === "city" ? "City" : site.id === "usa" ? "State" : "Country", name: place.name.en },
     },
     {
       "@context": "https://schema.org",
@@ -312,7 +312,7 @@ export default async function PlacePage({ params }: { params: Promise<Params> })
                     href="/guides"
                     className="inline-block rounded-full border border-border px-4 py-1.5 text-sm font-medium text-foreground/80 hover:bg-sand-100"
                   >
-                    {SEO_UI[locale].guides}
+                    {ui.guides}
                   </Link>
                 </li>
               </ul>

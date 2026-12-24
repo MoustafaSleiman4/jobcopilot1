@@ -23,6 +23,13 @@
   --sand-100: #f6efdc;
   --sand-200: #efe3c3;
 
+  /* Same colours as channels, for glows that need their own opacity. */
+  --glow-brand: 8 95 67;
+  --glow-brand-soft: 11 119 84;
+  --glow-accent: 217 173 63;
+  --glow-accent-soft: 201 150 43;
+  --glow-shadow: 6 30 20;
+
   --font-latin: "Inter";
   --font-arabic: "Tajawal";
 }
@@ -264,13 +271,13 @@ html[dir="rtl"] .rtl-flip {
   0%,
   100% {
     box-shadow:
-      0 0 0 0 rgba(217, 173, 63, 0.55),
-      0 0 18px 2px rgba(217, 173, 63, 0.25);
+      0 0 0 0 rgb(var(--glow-accent) / 0.55),
+      0 0 18px 2px rgb(var(--glow-accent) / 0.25);
   }
   50% {
     box-shadow:
-      0 0 0 14px rgba(217, 173, 63, 0),
-      0 0 28px 6px rgba(217, 173, 63, 0.45);
+      0 0 0 14px rgb(var(--glow-accent) / 0),
+      0 0 28px 6px rgb(var(--glow-accent) / 0.45);
   }
 }
 
@@ -479,13 +486,13 @@ html[dir="rtl"] .rtl-flip {
   0%,
   100% {
     box-shadow:
-      0 0 0 0 rgba(8, 95, 67, 0.35),
-      0 8px 20px -6px rgba(8, 95, 67, 0.4);
+      0 0 0 0 rgb(var(--glow-brand) / 0.35),
+      0 8px 20px -6px rgb(var(--glow-brand) / 0.4);
   }
   50% {
     box-shadow:
-      0 0 0 10px rgba(8, 95, 67, 0),
-      0 8px 24px -4px rgba(8, 95, 67, 0.55);
+      0 0 0 10px rgb(var(--glow-brand) / 0),
+      0 8px 24px -4px rgb(var(--glow-brand) / 0.55);
   }
 }
 
@@ -497,13 +504,13 @@ html[dir="rtl"] .rtl-flip {
   0%,
   100% {
     box-shadow:
-      0 0 0 0 rgba(201, 150, 43, 0.4),
-      0 8px 20px -6px rgba(201, 150, 43, 0.4);
+      0 0 0 0 rgb(var(--glow-accent-soft) / 0.4),
+      0 8px 20px -6px rgb(var(--glow-accent-soft) / 0.4);
   }
   50% {
     box-shadow:
-      0 0 0 10px rgba(201, 150, 43, 0),
-      0 8px 24px -4px rgba(201, 150, 43, 0.6);
+      0 0 0 10px rgb(var(--glow-accent-soft) / 0),
+      0 8px 24px -4px rgb(var(--glow-accent-soft) / 0.6);
   }
 }
 
@@ -518,10 +525,10 @@ html[dir="rtl"] .rtl-flip {
 @keyframes icon-ring-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(11, 119, 84, 0.28);
+    box-shadow: 0 0 0 0 rgb(var(--glow-brand-soft) / 0.28);
   }
   50% {
-    box-shadow: 0 0 0 7px rgba(11, 119, 84, 0);
+    box-shadow: 0 0 0 7px rgb(var(--glow-brand-soft) / 0);
   }
 }
 
@@ -540,8 +547,8 @@ html[dir="rtl"] .rtl-flip {
 .hover-lift:hover {
   transform: translateY(-4px);
   box-shadow:
-    0 16px 28px -12px rgba(6, 30, 20, 0.18),
-    0 6px 10px -6px rgba(6, 30, 20, 0.12);
+    0 16px 28px -12px rgb(var(--glow-shadow) / 0.18),
+    0 6px 10px -6px rgb(var(--glow-shadow) / 0.12);
 }
 
 :root[data-theme="dark"] .hover-lift:hover {
@@ -600,4 +607,110 @@ html[dir="rtl"] .rtl-flip {
   .confetti-piece {
     display: none;
   }
+}
+
+/* ---------------------------------------------------------------------
+ * AmericaGulfCopilot (data-site="usa" on <html>, set in the locale layout)
+ * -------------------------------------------------------------------
+ * Same token names as above with other values: "emerald" is navy blue and
+ * "gold" is flag red here, so no component needs its own USA classes. */
+:root[data-site="usa"] {
+  --background: #f7f9fd;
+  --foreground: #131a2c;
+  --surface: #ffffff;
+  --border: #dbe2f0;
+
+  --gold-50: #fdf1f2;
+  --gold-100: #fbdcdf;
+  --gold-200: #f7b9c0;
+  --gold-400: #c8323f;
+  --gold-500: #c62c3e;
+  --gold-600: #b22234;
+
+  --emerald-50: #edf2fd;
+  --emerald-100: #d5e0fa;
+  --emerald-400: #2a56b8;
+  --emerald-500: #234aa3;
+  --emerald-600: #1d3f8f;
+  --emerald-700: #152f6d;
+
+  --sand-100: #eef2fa;
+  --sand-200: #dfe7f5;
+
+  --color-emerald-300: #a9c3fa;
+  --color-emerald-800: #14295c;
+  --color-emerald-900: #0e1d45;
+
+  --glow-brand: 29 63 143;
+  --glow-brand-soft: 42 86 184;
+  --glow-accent: 178 34 52;
+  --glow-accent-soft: 178 34 52;
+  --glow-shadow: 14 26 60;
+}
+
+:root[data-site="usa"][data-theme="dark"] {
+  --background: #0b1120;
+  --foreground: #e9eefa;
+  --surface: #131b2f;
+  --border: #26314d;
+
+  --gold-50: #2b141a;
+  --gold-100: #3d1a22;
+  --gold-200: #5c2630;
+  --gold-400: #d9414f;
+  --gold-500: #e04a5a;
+  --gold-600: #ff8a94;
+
+  --emerald-50: #13213f;
+  --emerald-100: #1b2f5b;
+  --emerald-400: #6d9bf5;
+  --emerald-500: #4a7be0;
+  --emerald-600: #3563c4;
+  --emerald-700: #9dbcff;
+
+  --sand-100: #131b30;
+  --sand-200: #1c2640;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-site="usa"]:not([data-theme]) {
+    --background: #0b1120;
+    --foreground: #e9eefa;
+    --surface: #131b2f;
+    --border: #26314d;
+
+    --gold-50: #2b141a;
+    --gold-100: #3d1a22;
+    --gold-200: #5c2630;
+    --gold-400: #d9414f;
+    --gold-500: #e04a5a;
+    --gold-600: #ff8a94;
+
+    --emerald-50: #13213f;
+    --emerald-100: #1b2f5b;
+    --emerald-400: #6d9bf5;
+    --emerald-500: #4a7be0;
+    --emerald-600: #3563c4;
+    --emerald-700: #9dbcff;
+
+    --sand-100: #131b30;
+    --sand-200: #1c2640;
+  }
+}
+
+/* Red, white and blue band along the top of the homepage hero. */
+.usa-ribbon {
+  height: 6px;
+  background: linear-gradient(90deg, #b22234 0 33.33%, #ffffff 33.33% 66.66%, #3c3b6e 66.66% 100%);
+}
+
+/* Red needs white text where gold carried dark text. */
+[data-site="usa"] :is(.bg-gold-400, .bg-gold-500) {
+  color: #ffffff;
+}
+
+/* Pale five-pointed stars in place of the geometric motif. */
+[data-site="usa"] .pattern-motif {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='%237f9bdc' fill-opacity='.45'%3E%3Cpath d='M18 8l2.35 6.76 7.16.15-5.7 4.33 2.07 6.85L18 22l-5.88 4.09 2.07-6.85-5.7-4.33 7.16-.15z'/%3E%3Cpath d='M54 44l2.35 6.76 7.16.15-5.7 4.33 2.07 6.85L54 58l-5.88 4.09 2.07-6.85-5.7-4.33 7.16-.15z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 72px;
 }

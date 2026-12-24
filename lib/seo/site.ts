@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
+import type { Site } from "@/lib/site/config";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://gulfjobcopilot.com").replace(/\/$/, "");
-export const SITE_NAME = "GulfJobCopilot";
 export const LOCALES = ["en", "ar"] as const;
 export type SeoLocale = (typeof LOCALES)[number];
 
@@ -31,10 +30,6 @@ export function isSeoLocale(value: string): value is SeoLocale {
   return (LOCALES as readonly string[]).includes(value);
 }
 
-export function absoluteUrl(path: string): string {
-  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
-}
-
 /**
  * Complete per-page metadata (canonical, hreflang, Open Graph, Twitter).
  *
@@ -47,20 +42,21 @@ export function absoluteUrl(path: string): string {
  * `path` is the locale-less path ("" for home, "/pricing", "/jobs/dubai").
  */
 export function buildPageMetadata(opts: {
+  site: Site;
   locale: string;
   path: string;
   title: string;
   description: string;
-  /** Page title without the "| GulfJobCopilot" template suffix, for social cards. */
+  /** Page title without the "| <site name>" template suffix, for social cards. */
   socialTitle?: string;
   noindex?: boolean;
   type?: "website" | "article";
   publishedTime?: string;
   modifiedTime?: string;
 }): Metadata {
-  const { locale, path, title, description, noindex, type = "website" } = opts;
+  const { site, locale, path, title, description, noindex, type = "website" } = opts;
   const url = `/${locale}${path}`;
-  const socialTitle = opts.socialTitle ?? `${title} | ${SITE_NAME}`;
+  const socialTitle = opts.socialTitle ?? `${title} | ${site.name}`;
 
   return {
     title,
@@ -77,7 +73,7 @@ export function buildPageMetadata(opts: {
       title: socialTitle,
       description,
       url,
-      siteName: SITE_NAME,
+      siteName: site.name,
       locale: locale === "ar" ? "ar_AR" : "en_US",
       alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"],
       type,

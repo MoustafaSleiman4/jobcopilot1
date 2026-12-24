@@ -1,3 +1,4 @@
+import type { SiteId } from "@/lib/site/config";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Real, lightweight counts for the homepage's hero stat counters
@@ -17,20 +18,20 @@ export type HomeStats = {
   members: number;
 };
 
-export async function getHomeStats(): Promise<HomeStats | null> {
+export async function getHomeStats(site: SiteId): Promise<HomeStats | null> {
   try {
     const admin = createAdminClient();
     const nowIso = new Date().toISOString();
 
     const [jobsRes, applicationsRes, membersRes] = await Promise.all([
       // Same "still-fresh" filter the showcase route uses for its own total.
-      admin.from("retrieved_jobs").select("id", { count: "exact", head: true }).gt("expires_at", nowIso),
+      admin.from("retrieved_jobs").select("id", { count: "exact", head: true }).eq("site", site).gt("expires_at", nowIso),
       // "Sent" means an application that actually left the tracker's
       // "saved" stage — applied_at is only ever stamped once a user marks a
       // tracked job as applied/interview/offer/rejected, so this never
       // counts a job someone merely bookmarked.
-      admin.from("applications").select("id", { count: "exact", head: true }).not("applied_at", "is", null),
-      admin.from("profiles").select("id", { count: "exact", head: true }),
+      admin.from("applications").select("id", { count: "exact", head: true }).eq("site", site).not("applied_at", "is", null),
+      admin.from("profiles").select("id", { count: "exact", head: true }).contains("sites", [site]),
     ]);
 
     const jobsTracked = jobsRes.count ?? 0;

@@ -1,6 +1,8 @@
+import type { Site } from "@/lib/site/config";
 const RESEND_API_URL = "https://api.resend.com/emails";
 
 export type CancellationRequestDetails = {
+  site: Site;
   userId: string;
   email: string | null;
   fullName: string | null;
@@ -56,10 +58,11 @@ export async function sendCancellationRequestEmail(
     "GulfJobCopilot <invites@mail.gulfjobcopilot.com>";
 
   const who = details.fullName || details.email || details.userId;
-  const subject = `Pro cancellation request — ${who}`;
+  const subject = `${details.site.label} Pro cancellation request — ${who}`;
 
   const sub = details.subscription;
   const rows: [string, string | null][] = [
+    ["Site", details.site.name],
     ["Name", details.fullName],
     ["Email", details.email],
     ["Phone", details.phone],
@@ -92,7 +95,7 @@ export async function sendCancellationRequestEmail(
         : "This subscription isn't charged automatically (manual / Whish / unknown provider) — there is no card to cancel.";
 
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#18181b;max-width:640px">
-<p style="margin:0 0 12px"><strong>${escapeHtml(who)}</strong> asked to unsubscribe from Pro. Nothing has been changed on their account — it's still Pro until you cancel it.</p>
+<p style="margin:0 0 12px"><strong>${escapeHtml(who)}</strong> asked to unsubscribe from ${details.site.label} Pro. Nothing has been changed on their account — it's still Pro until you cancel it.</p>
 <table style="border-collapse:collapse;width:100%;margin:0 0 16px">
 ${rows
   .map(
@@ -111,7 +114,7 @@ ${rows
 </div>`;
 
   const text = [
-    `${who} asked to unsubscribe from Pro. Nothing has been changed on their account.`,
+    `${who} asked to unsubscribe from ${details.site.label} Pro. Nothing has been changed on their account.`,
     "",
     ...rows.map(([label, value]) => `${label}: ${value || "—"}`),
     "",

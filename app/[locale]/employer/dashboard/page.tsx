@@ -17,6 +17,7 @@ import {
   RotateCcw,
   Inbox,
 } from "lucide-react";
+import { useSite } from "@/lib/site/client";
 
 const STATUS_STYLE: Record<CompanyJob["status"], string> = {
   active: "bg-emerald-50 text-emerald-700",
@@ -25,6 +26,7 @@ const STATUS_STYLE: Record<CompanyJob["status"], string> = {
 };
 
 export default function EmployerPostingsPage() {
+  const site = useSite();
   const t = useTranslations("employer.postings");
   const locale = useLocale();
   const dateFormatter = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" });
@@ -58,6 +60,7 @@ export default function EmployerPostingsPage() {
           .from("company_jobs")
           .select("*")
           .eq("company_id", company.id)
+          .eq("site", site.id)
           .order("created_at", { ascending: false });
         if (!cancelled) setJobs((rows ?? []) as CompanyJob[]);
       } catch {

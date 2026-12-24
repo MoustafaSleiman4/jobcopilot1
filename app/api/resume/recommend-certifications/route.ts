@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { StructuredResume } from "@/lib/resume-types";
+import { getSite } from "@/lib/site/server";
+import { textForSite } from "@/lib/site/text";
 
 export const runtime = "nodejs";
 
@@ -324,10 +326,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Missing resume details" }, { status: 400 });
   }
 
+  const site = await getSite();
+  const curated = () =>
+    demoRecommendations(resume).map((r) => ({ ...r, whyItMatters: textForSite(site, r.whyItMatters) }));
+
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     return NextResponse.json({
-      recommendations: demoRecommendations(resume),
+      recommendations: curated(),
       note: "Demo recommendations — set ANTHROPIC_API_KEY to generate ones tailored by AI to this exact resume.",
     });
   }
@@ -354,14 +360,14 @@ ${targetRole ? `Target role: ${targetRole}` : ""}`;
       body: JSON.stringify({
         model: "claude-sonnet-4-5",
         max_tokens: 2000,
-        system: SYSTEM_PROMPT,
+        system: textForSite(site, SYSTEM_PROMPT),
         messages: [{ role: "user", content: resumeSummary }],
       }),
     });
 
     if (!res.ok) {
       return NextResponse.json({
-        recommendations: demoRecommendations(resume),
+        recommendations: curated(),
         note: "AI generation failed — showing curated recommendations instead.",
       });
     }
@@ -378,7 +384,7 @@ ${targetRole ? `Target role: ${targetRole}` : ""}`;
       parsed = JSON.parse(cleaned);
     } catch {
       return NextResponse.json({
-        recommendations: demoRecommendations(resume),
+        recommendations: curated(),
         note: "Couldn't parse the AI response — showing curated recommendations instead.",
       });
     }
@@ -386,7 +392,7 @@ ${targetRole ? `Target role: ${targetRole}` : ""}`;
     const list = Array.isArray(parsed) ? parsed.filter(isValidRecommendation) : [];
     if (list.length === 0) {
       return NextResponse.json({
-        recommendations: demoRecommendations(resume),
+        recommendations: curated(),
         note: "AI response was empty or malformed — showing curated recommendations instead.",
       });
     }
@@ -394,7 +400,7 @@ ${targetRole ? `Target role: ${targetRole}` : ""}`;
     return NextResponse.json({ recommendations: list });
   } catch {
     return NextResponse.json({
-      recommendations: demoRecommendations(resume),
+      recommendations: curated(),
       note: "AI generation failed — showing curated recommendations instead.",
     });
   }

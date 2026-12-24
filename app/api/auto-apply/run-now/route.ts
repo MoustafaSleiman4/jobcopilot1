@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fetchFreeSourceJobs, dedupeJobs } from "@/lib/jobSources";
-import { getCachedJobs } from "@/lib/jobCache";
-import { getActiveCompanyJobs } from "@/lib/companyJobs";
-import { runAutoApplyForUser, RUN_NOW_COOLDOWN_MS, type AutoApplyPreferences } from "@/lib/autoApplyRun";
+import { getSite } from "@/lib/site/server";
+import { loadCandidateJobs, runAutoApplyForUser, RUN_NOW_COOLDOWN_MS, type AutoApplyPreferences } from "@/lib/autoApplyRun";
 
 export const runtime = "nodejs";
 // A single user's on-demand run is much cheaper than the cron's
@@ -38,11 +36,13 @@ export async function POST() {
   }
 
   const admin = createAdminClient();
+  const site = (await getSite()).id;
 
   const { data: prefsRow, error: prefsError } = await admin
     .from("auto_apply_preferences")
-    .select("user_id, enabled, daily_cap, keywords, location, work_type, excluded_companies, resume_id, last_run_at")
+    .select("user_id, site, enabled, daily_cap, keywords, location, work_type, excluded_companies, resume_id, last_run_at")
     .eq("user_id", user.id)
+    .eq("site", site)
     .maybeSingle();
 
   if (prefsError) {
@@ -74,11 +74,7 @@ export async function POST() {
   // lib/jobSources.ts) — without this, the same real posting cached under
   // two different tracking URLs (see that comment) could get queued and
   // sent a cover letter for TWICE in one run, for what's actually one job.
-  const candidateJobs = dedupeJobs([
-    ...(await fetchFreeSourceJobs()),
-    ...(await getCachedJobs(admin)),
-    ...(await getActiveCompanyJobs(admin)),
-  ]);
+  const candidateJobs = await loadCandidateJobs(admin, site);
   const result = await runAutoApplyForUser(admin, prefsRow as AutoApplyPreferences, candidateJobs);
 
   return NextResponse.json({

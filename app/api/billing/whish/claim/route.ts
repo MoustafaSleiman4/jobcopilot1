@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendAdminNotification } from "@/lib/email";
 import { PLAN_PRICES, type PlanId } from "@/lib/billing";
+import { getSite } from "@/lib/site/server";
 
 /**
  * "I paid via Whish" claim submission — see lib/billing/whish-links.ts for
@@ -14,6 +15,8 @@ import { PLAN_PRICES, type PlanId } from "@/lib/billing";
  * /api/admin/whish/confirm (secret-protected) can flip profiles.plan.
  */
 export async function POST(request: NextRequest) {
+  if (!(await getSite()).whish) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
   const { userId, email, planId, note } = (await request.json()) as {
     userId: string;
     email: string;
@@ -53,7 +56,7 @@ export async function POST(request: NextRequest) {
     const price = PLAN_PRICES[planId];
     await sendAdminNotification(
       "Whish payment claim — needs verification",
-      `<p>A user says they paid for GulfJobCopilot Pro via Whish and needs manual confirmation.</p>
+      `<p>A user says they paid for Gulf Pro via Whish and needs manual confirmation.</p>
        <p><strong>Email:</strong> ${email}</p>
        <p><strong>User ID:</strong> ${userId}</p>
        <p><strong>Plan:</strong> ${planId} (${price.label})</p>

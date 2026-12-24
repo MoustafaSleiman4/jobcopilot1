@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { StructuredResume } from "@/lib/resume-types";
+import { getSite } from "@/lib/site/server";
+import { textForSite } from "@/lib/site/text";
 
 export const runtime = "nodejs";
 
@@ -77,7 +79,7 @@ Experience: ${(resume.experience ?? [])
     .join(" | ")}
 Education: ${(resume.education ?? []).map((e) => `${e.degree}, ${e.school} (${e.period})`).join(" | ")}`;
 
-  const prompt = `You are an expert career writer for candidates applying to jobs in the Gulf, Levant, and wider MEA region.
+  const prompt = `${textForSite(await getSite(), `You are an expert career writer for candidates applying to jobs in the Gulf, Levant, and wider MEA region.`)}
 
 Write a tailored, truthful cover letter for the candidate below applying to the job described. Never invent employers, dates, titles, or achievements not implied by the resume. Keep the tone ${TONE_GUIDANCE[tone] ?? TONE_GUIDANCE.professional}. Address it generically ("Dear Hiring Manager") unless a hiring manager name is given. Return ONLY the letter text — no markdown fences, no commentary, no subject line.
 

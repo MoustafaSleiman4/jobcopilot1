@@ -1,12 +1,12 @@
 import { routing } from "@/i18n/routing";
-import { SITE_URL, lastChanged } from "./site";
-import { PLACES } from "./places";
-import { GUIDES } from "./guides";
+import type { Site } from "@/lib/site/config";
+import { lastChanged } from "./site";
+import { seoFor } from "./forSite";
 import {
   assertFeedReadable,
   getIndexableCombos,
   getIndexableRegionPages,
-  getLatestByPlace,
+  getLatestByPlace, getMarketSnapshot,
 } from "./liveJobs";
 
 // The one list of public, indexable pages: app/sitemap.ts publishes it and
@@ -27,12 +27,14 @@ export type PublicPage = {
   lastModified: string;
 };
 
-export async function getPublicPages(): Promise<PublicPage[]> {
-  await assertFeedReadable();
-  const [combos, regionPages, latest] = await Promise.all([
-    getIndexableCombos(),
-    getIndexableRegionPages(),
-    getLatestByPlace(),
+export async function getPublicPages(site: Site): Promise<PublicPage[]> {
+  const { places, guides } = seoFor(site);
+  await assertFeedReadable(site.id);
+  const [combos, regionPages, latest, market] = await Promise.all([
+    getIndexableCombos(site.id),
+    getIndexableRegionPages(site.id),
+    getLatestByPlace(site.id),
+    getMarketSnapshot(site.id), // null (and its page a 404) until there are enough jobs
   ]);
   const written = lastChanged();
   const feed = lastChanged(latest.overall);
@@ -40,8 +42,8 @@ export async function getPublicPages(): Promise<PublicPage[]> {
   return [
     { path: "", priority: 1, changeFrequency: "weekly", lastModified: written },
     { path: "/jobs", priority: 0.9, changeFrequency: "daily", lastModified: feed },
-    { path: "/jobs/market", priority: 0.7, changeFrequency: "daily", lastModified: feed },
-    ...PLACES.map((p) => ({
+    ...(market ? [{ path: "/jobs/market", priority: 0.7, changeFrequency: "daily" as const, lastModified: feed }] : []),
+    ...places.map((p) => ({
       path: `/jobs/${p.slug}`,
       priority: p.kind === "country" ? 0.8 : 0.7,
       changeFrequency: "daily" as const,
@@ -60,7 +62,7 @@ export async function getPublicPages(): Promise<PublicPage[]> {
       lastModified: lastChanged(c.latestAt),
     })),
     { path: "/guides", priority: 0.7, changeFrequency: "monthly", lastModified: written },
-    ...GUIDES.map((g) => ({
+    ...guides.map((g) => ({
       path: `/guides/${g.slug}`,
       priority: 0.6,
       changeFrequency: "monthly" as const,
@@ -73,6 +75,6 @@ export async function getPublicPages(): Promise<PublicPage[]> {
   ];
 }
 
-export function pageUrls(path: string): string[] {
-  return routing.locales.map((l) => `${SITE_URL}/${l}${path}`);
+export function pageUrls(site: Site, path: string): string[] {
+  return routing.locales.map((l) => `${site.url}/${l}${path}`);
 }

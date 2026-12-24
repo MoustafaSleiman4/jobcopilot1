@@ -1,6 +1,9 @@
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PLACES, getPlace, type Place } from "./places";
+import type { SiteId } from "@/lib/site/config";
+import { SITES } from "@/lib/site/config";
+import { seoFor } from "./forSite";
+import type { Place } from "./places";
 import { ALL_CATEGORIES, MIN_COMBO_JOBS, jobMatches, type Category } from "./categories";
 
 // Live, real numbers for the public "Jobs in <place>" pages — so each page has
@@ -49,12 +52,13 @@ function feedConfigured(): boolean {
 // Throws on a query error. unstable_cache stores whatever is returned, so
 // returning null here would keep a one-second database blip on the page for
 // the next hour; a throw is never cached.
-async function fetchPlaceJobs(terms: string[]): Promise<PlaceJobs> {
+async function fetchPlaceJobs(site: SiteId, terms: string[]): Promise<PlaceJobs> {
   const admin = createAdminClient();
-  const filter = terms.map((t) => `location.ilike.${t.replace(/%/g, "*")}`).join(",");
+  const filter = terms.map((t) => `location.ilike."${t.replace(/%/g, "*")}"`).join(",");
   const { data, count, error } = await admin
     .from("retrieved_jobs")
     .select("id,title,company,location,work_type,industry,created_at", { count: "exact" })
+    .eq("site", site)
     .gt("expires_at", new Date().toISOString())
     .or(filter)
     .order("created_at", { ascending: false })
@@ -108,8 +112,8 @@ async function fetchPlaceJobs(terms: string[]): Promise<PlaceJobs> {
   };
 }
 
-export async function getPlaceJobs(slug: string, terms: string[]): Promise<PlaceJobs | null> {
-  const cached = unstable_cache(() => fetchPlaceJobs(terms), ["seo-place-jobs-v2", slug], {
+export async function getPlaceJobs(site: SiteId, slug: string, terms: string[]): Promise<PlaceJobs | null> {
+  const cached = unstable_cache(() => fetchPlaceJobs(site, terms), ["seo-place-jobs-v3", site, slug], {
     revalidate: 3600,
   });
   // No database configured (local dev, CI) or a failed query: the page falls
@@ -138,7 +142,7 @@ function cleanTitle(raw: string): string {
 
 // Throws on error for the same reason as fetchPlaceJobs, and so that a failure
 // part-way through paging can't be cached as if it were the whole feed.
-async function fetchFreshIndex(): Promise<LiveJob[]> {
+async function fetchFreshIndex(site: SiteId): Promise<LiveJob[]> {
   const admin = createAdminClient();
   const now = new Date().toISOString();
   const rows: LiveJob[] = [];
@@ -146,6 +150,7 @@ async function fetchFreshIndex(): Promise<LiveJob[]> {
     const { data, error } = await admin
       .from("retrieved_jobs")
       .select("id,title,company,location,work_type,industry,created_at")
+      .eq("site", site)
       .gt("expires_at", now)
       .order("created_at", { ascending: false })
       // Bulk imports share one created_at; without a tiebreaker, rows can
@@ -169,17 +174,18 @@ async function fetchFreshIndex(): Promise<LiveJob[]> {
   return rows;
 }
 
-const cachedFreshIndex = unstable_cache(fetchFreshIndex, ["seo-fresh-index-v2"], { revalidate: 3600 });
+// The site id is an argument, so it is part of the cache key.
+const cachedFreshIndex = unstable_cache(fetchFreshIndex, ["seo-fresh-index-v3"], { revalidate: 3600 });
 
 /** null = no database configured here. Throws if the feed can't be read. */
-async function readFreshIndex(): Promise<LiveJob[] | null> {
-  return feedConfigured() ? cachedFreshIndex() : null;
+async function readFreshIndex(site: SiteId): Promise<LiveJob[] | null> {
+  return feedConfigured() ? cachedFreshIndex(site) : null;
 }
 
 /** Same, but a failed read is just "no data", for optional blocks and links. */
-async function getFreshIndex(): Promise<LiveJob[] | null> {
+async function getFreshIndex(site: SiteId): Promise<LiveJob[] | null> {
   try {
-    return await readFreshIndex();
+    return await readFreshIndex(site);
   } catch {
     return null;
   }
@@ -190,8 +196,8 @@ async function getFreshIndex(): Promise<LiveJob[] | null> {
  * category pages call this first, so an outage is a temporary 500 (crawlers
  * retry) instead of a 404 or a sitemap missing most of its pages.
  */
-export async function assertFeedReadable(): Promise<void> {
-  await readFreshIndex();
+export async function assertFeedReadable(site: SiteId): Promise<void> {
+  await readFreshIndex(site);
 }
 
 /** Compile the same ILIKE patterns used in SQL (only % wildcards) to a regex. */
@@ -209,24 +215,24 @@ function matchPlace(rows: LiveJob[], place: Place): LiveJob[] {
   return rows.filter((r) => r.location && re.test(r.location));
 }
 
-export async function getComboJobs(placeSlug: string, categorySlug: string): Promise<ComboJobs | null> {
-  const place = getPlace(placeSlug);
+export async function getComboJobs(site: SiteId, placeSlug: string, categorySlug: string): Promise<ComboJobs | null> {
+  const place = seoFor(SITES[site]).getPlace(placeSlug);
   const category = ALL_CATEGORIES.find((c) => c.slug === categorySlug);
   if (!place || !category) return null;
-  const rows = await getFreshIndex();
+  const rows = await getFreshIndex(site);
   if (!rows) return null;
   const jobs = matchPlace(rows, place).filter((r) => jobMatches(category, r));
   return { total: jobs.length, jobs: jobs.slice(0, 20), latestAt: jobs[0]?.createdAt ?? null };
 }
 
 /** All (place, category) pairs with enough live jobs to deserve their own page. */
-export async function getIndexableCombos(): Promise<
+export async function getIndexableCombos(site: SiteId): Promise<
   { place: Place; category: Category; total: number; latestAt: string }[]
 > {
-  const rows = await getFreshIndex();
+  const rows = await getFreshIndex(site);
   if (!rows) return [];
   const out: { place: Place; category: Category; total: number; latestAt: string }[] = [];
-  for (const place of PLACES) {
+  for (const place of seoFor(SITES[site]).places) {
     const inPlace = matchPlace(rows, place);
     for (const category of ALL_CATEGORIES) {
       const jobs = inPlace.filter((r) => jobMatches(category, r));
@@ -240,17 +246,17 @@ export async function getIndexableCombos(): Promise<
 
 // Region-wide ("Engineer jobs in the Gulf & Middle East") pages: every fresh job
 // matching the field / role, regardless of place.
-export async function getRegionJobs(categorySlug: string): Promise<ComboJobs | null> {
+export async function getRegionJobs(site: SiteId, categorySlug: string): Promise<ComboJobs | null> {
   const category = ALL_CATEGORIES.find((c) => c.slug === categorySlug);
   if (!category) return null;
-  const rows = await getFreshIndex();
+  const rows = await getFreshIndex(site);
   if (!rows) return null;
   const jobs = rows.filter((r) => jobMatches(category, r));
   return { total: jobs.length, jobs: jobs.slice(0, 20), latestAt: jobs[0]?.createdAt ?? null };
 }
 
-export async function getIndexableRegionPages(): Promise<{ category: Category; total: number; latestAt: string }[]> {
-  const rows = await getFreshIndex();
+export async function getIndexableRegionPages(site: SiteId): Promise<{ category: Category; total: number; latestAt: string }[]> {
+  const rows = await getFreshIndex(site);
   if (!rows) return [];
   const out: { category: Category; total: number; latestAt: string }[] = [];
   for (const category of ALL_CATEGORIES) {
@@ -263,10 +269,10 @@ export async function getIndexableRegionPages(): Promise<{ category: Category; t
 }
 
 /** Newest job per place, plus the newest overall, for sitemap lastmod. */
-export async function getLatestByPlace(): Promise<{ overall: string | null; places: Map<string, string> }> {
-  const rows = (await getFreshIndex()) ?? [];
+export async function getLatestByPlace(site: SiteId): Promise<{ overall: string | null; places: Map<string, string> }> {
+  const rows = (await getFreshIndex(site)) ?? [];
   const places = new Map<string, string>();
-  for (const place of PLACES) {
+  for (const place of seoFor(SITES[site]).places) {
     const newest = matchPlace(rows, place)[0];
     if (newest) places.set(place.slug, newest.createdAt);
   }
@@ -289,14 +295,14 @@ export type MarketSnapshot = {
   hybrid: number;
 };
 
-export async function getMarketSnapshot(): Promise<MarketSnapshot | null> {
-  const rows = await getFreshIndex();
+export async function getMarketSnapshot(site: SiteId): Promise<MarketSnapshot | null> {
+  const rows = await getFreshIndex(site);
   if (!rows || rows.length < 50) return null;
 
   const count = (list: { slug: string; n: number }[]) =>
     list.filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
 
-  const placeCounts = PLACES.map((p) => ({ slug: p.slug, kind: p.kind, n: matchPlace(rows, p).length }));
+  const placeCounts = seoFor(SITES[site]).places.map((p) => ({ slug: p.slug, kind: p.kind, n: matchPlace(rows, p).length }));
   const catCounts = ALL_CATEGORIES.map((c) => ({
     slug: c.slug,
     isField: !!c.industry,
@@ -314,7 +320,7 @@ export async function getMarketSnapshot(): Promise<MarketSnapshot | null> {
 
   return {
     total: rows.length,
-    byCountry: count(placeCounts.filter((p) => p.kind === "country")).slice(0, 9).map((x) => ({ slug: x.slug, count: x.n })),
+    byCountry: count(placeCounts.filter((p) => p.kind === "country")).slice(0, 12).map((x) => ({ slug: x.slug, count: x.n })),
     byCity: count(placeCounts.filter((p) => p.kind !== "country")).slice(0, 8).map((x) => ({ slug: x.slug, count: x.n })),
     byField: count(catCounts.filter((c) => c.isField && c.slug !== "other")).slice(0, 10).map((x) => ({ slug: x.slug, count: x.n })),
     byRole: count(catCounts.filter((c) => c.isRole)).slice(0, 8).map((x) => ({ slug: x.slug, count: x.n })),

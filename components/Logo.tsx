@@ -1,3 +1,8 @@
+"use client";
+
+import { useSite } from "@/lib/site/client";
+import UsaFlag from "@/components/site/UsaFlag";
+
 export default function Logo({
   className = "",
   light = false,
@@ -13,6 +18,21 @@ export default function Logo({
   // 13 at 390px), since it doesn't shrink or truncate on its own.
   compact?: boolean;
 }) {
+  const site = useSite();
+  const [start, rest] = site.wordmark;
+  if (site.id === "usa") {
+    return (
+      <span className={`inline-flex items-center gap-1.5 font-extrabold tracking-tight sm:gap-2 ${className}`}>
+        <UsaFlag className="h-4 sm:h-6 w-auto flex-none rounded-[3px] shadow-sm ring-1 ring-black/10" />
+        {!compact && (
+          <span className={`text-sm sm:text-lg ${light ? "text-white" : ""}`}>
+            {start}
+            <span className={light ? "text-gold-200" : "text-gold-600"}>{rest}</span>
+          </span>
+        )}
+      </span>
+    );
+  }
   return (
     <span className={`inline-flex items-center gap-2 font-extrabold tracking-tight ${className}`}>
       <span
@@ -36,7 +56,7 @@ export default function Logo({
           as near-black on a dark emerald gradient otherwise. */}
       {!compact && (
         <span className={`text-lg ${light ? "text-white" : ""}`}>
-          Gulf<span className={light ? "text-gold-200" : "text-emerald-600"}>JobCopilot</span>
+          {start}<span className={light ? "text-gold-200" : "text-emerald-600"}>{rest}</span>
         </span>
       )}
     </span>

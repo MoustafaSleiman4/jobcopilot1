@@ -1,3 +1,6 @@
+import type { Site } from "@/lib/site/config";
+import { textForSite, senderForSite } from "@/lib/site/text";
+
 const RESEND_API_URL = "https://api.resend.com/emails";
 
 /**
@@ -66,21 +69,20 @@ export async function sendAdminNotification(subject: string, html: string) {
  *                              so invitees replying land somewhere sensible)
  */
 export async function sendInviteEmail({
+  site,
   to,
   inviterName,
   showName,
   refUserId,
 }: {
+  site: Site;
   to: string;
   inviterName: string | null;
   showName: boolean;
   refUserId: string;
 }): Promise<{ ok: boolean; error?: string }> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from =
-    process.env.RESEND_INVITE_FROM_EMAIL ||
-    process.env.RESEND_FROM_EMAIL ||
-    "GulfJobCopilot <invites@mail.gulfjobcopilot.com>";
+  const from = senderForSite(site, process.env.RESEND_INVITE_FROM_EMAIL || process.env.RESEND_FROM_EMAIL);
 
   const displayName = showName && inviterName ? inviterName.trim() : null;
   const subject = displayName
@@ -236,9 +238,9 @@ You received this because someone using GulfJobCopilot invited you directly. If 
       body: JSON.stringify({
         from,
         to: [to],
-        subject,
-        html,
-        text,
+        subject: textForSite(site, subject),
+        html: textForSite(site, html),
+        text: textForSite(site, text),
         headers: { "List-Unsubscribe": `<${unsubscribeMailto}>` },
       }),
     });
@@ -374,18 +376,17 @@ GulfJobCopilot · Your professional network + AI job copilot for the Gulf & MEA`
  * insert failures are handled elsewhere in this API.
  */
 export async function sendConnectionRequestEmail({
+  site,
   to,
   requesterName,
   requesterSubtitle,
 }: {
+  site: Site;
   to: string;
   requesterName: string;
   requesterSubtitle: string | null;
 }): Promise<{ ok: boolean; error?: string }> {
-  const from =
-    process.env.RESEND_INVITE_FROM_EMAIL ||
-    process.env.RESEND_FROM_EMAIL ||
-    "GulfJobCopilot <invites@mail.gulfjobcopilot.com>";
+  const from = senderForSite(site, process.env.RESEND_INVITE_FROM_EMAIL || process.env.RESEND_FROM_EMAIL);
   const unsubscribeMailto = `mailto:${from.match(/<(.+)>/)?.[1] ?? from}?subject=unsubscribe`;
 
   const { html, text } = renderConnectionNotificationEmail({
@@ -399,6 +400,7 @@ export async function sendConnectionRequestEmail({
   });
 
   return sendResendEmail({
+    site,
     to,
     from,
     subject: `${requesterName} wants to connect with you on GulfJobCopilot`,
@@ -414,18 +416,17 @@ export async function sendConnectionRequestEmail({
  * LinkedIn's "new connection" equivalent.
  */
 export async function sendConnectionAcceptedEmail({
+  site,
   to,
   accepterName,
   accepterSubtitle,
 }: {
+  site: Site;
   to: string;
   accepterName: string;
   accepterSubtitle: string | null;
 }): Promise<{ ok: boolean; error?: string }> {
-  const from =
-    process.env.RESEND_INVITE_FROM_EMAIL ||
-    process.env.RESEND_FROM_EMAIL ||
-    "GulfJobCopilot <invites@mail.gulfjobcopilot.com>";
+  const from = senderForSite(site, process.env.RESEND_INVITE_FROM_EMAIL || process.env.RESEND_FROM_EMAIL);
   const unsubscribeMailto = `mailto:${from.match(/<(.+)>/)?.[1] ?? from}?subject=unsubscribe`;
 
   const { html, text } = renderConnectionNotificationEmail({
@@ -439,6 +440,7 @@ export async function sendConnectionAcceptedEmail({
   });
 
   return sendResendEmail({
+    site,
     to,
     from,
     subject: `${accepterName} accepted your invitation to connect`,
@@ -457,6 +459,7 @@ export async function sendConnectionAcceptedEmail({
  * additive rather than touching already-verified code.
  */
 async function sendResendEmail({
+  site,
   to,
   from,
   subject,
@@ -464,6 +467,7 @@ async function sendResendEmail({
   text,
   unsubscribeMailto,
 }: {
+  site: Site;
   to: string;
   from: string;
   subject: string;
@@ -487,9 +491,9 @@ async function sendResendEmail({
       body: JSON.stringify({
         from,
         to: [to],
-        subject,
-        html,
-        text,
+        subject: textForSite(site, subject),
+        html: textForSite(site, html),
+        text: textForSite(site, text),
         headers: { "List-Unsubscribe": `<${unsubscribeMailto}>` },
       }),
     });

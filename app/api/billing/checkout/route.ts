@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBillingProvider, type PlanId } from "@/lib/billing";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getSite } from "@/lib/site/server";
 
 export async function POST(request: NextRequest) {
   const { planId, userId, email, redirectUrl } = (await request.json()) as {
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const provider = getBillingProvider();
-    const session = await provider.createCheckoutSession({ planId, userId, email, redirectUrl });
+    const session = await provider.createCheckoutSession({ planId, userId, email, redirectUrl, site: await getSite() });
     return NextResponse.json(session);
   } catch (err) {
     return NextResponse.json(

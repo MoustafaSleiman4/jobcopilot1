@@ -3,6 +3,7 @@ import { createClient as createServerSupabaseClient } from "@/lib/supabase/serve
 import { profileReader } from "@/lib/server/profileReader";
 import { sendConnectionAcceptedEmail } from "@/lib/email";
 import { deriveDisplayName } from "@/lib/displayName";
+import { getSite } from "@/lib/site/server";
 
 export const runtime = "nodejs";
 
@@ -69,6 +70,7 @@ export async function POST(
       .filter(Boolean)
       .join(" @ ") || null;
     await sendConnectionAcceptedEmail({
+      site: await getSite(),
       to: requesterProfile.email as string,
       accepterName,
       accepterSubtitle,

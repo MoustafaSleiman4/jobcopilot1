@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { StructuredResume } from "@/lib/resume-types";
+import { getSite } from "@/lib/site/server";
+import { textForSite } from "@/lib/site/text";
 
 export const runtime = "nodejs";
 
@@ -354,7 +356,7 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const prompt = `You are an expert resume writer for the Gulf, Levant, and wider MEA job market.
+  const prompt = `${textForSite(await getSite(), `You are an expert resume writer for the Gulf, Levant, and wider MEA job market.`)}
 Rewrite and structure the resume text below into clean, ATS-friendly, truthful content. Never invent employers, dates, titles, or achievements that aren't implied by the source text.
 
 Return ONLY a single JSON object — no markdown fences, no commentary before or after — matching exactly this shape:

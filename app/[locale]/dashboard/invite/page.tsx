@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { UserPlus, Loader2, CheckCircle2, AlertCircle, Send, Clock } from "lucide-react";
+import { useSite } from "@/lib/site/client";
 
 type ReferralRow = {
   invitee_email: string;
@@ -21,6 +22,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_EMAILS = 10;
 
 export default function InviteFriendsPage() {
+  const site = useSite();
   const t = useTranslations("dashboard.invite");
 
   const [emailsInput, setEmailsInput] = useState("");
@@ -54,6 +56,7 @@ export default function InviteFriendsPage() {
       const { data } = await supabase
         .from("referrals")
         .select("invitee_email, status, created_at")
+        .eq("site", site.id)
         .eq("inviter_id", uid)
         .order("created_at", { ascending: false })
         .limit(50);

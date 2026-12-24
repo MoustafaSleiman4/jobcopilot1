@@ -6,20 +6,13 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import { MIN_COMBO_JOBS, getCategory } from "@/lib/seo/categories";
-import { getPlace } from "@/lib/seo/places";
+import type { Site } from "@/lib/site/config";
+import { getSite } from "@/lib/site/server";
+import { seoFor, withBrand } from "@/lib/seo/forSite";
 import { getMarketSnapshot } from "@/lib/seo/liveJobs";
-import { SEO_UI } from "@/lib/seo/ui";
-import { absoluteUrl, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
+import { type SeoLocale, buildPageMetadata, isSeoLocale, monthYear } from "@/lib/seo/site";
 
 type Params = { locale: string };
-
-function monthYear(locale: "en" | "ar"): string {
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : "en-US", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date());
-}
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -65,15 +58,38 @@ const T = {
   },
 } as const;
 
+const T_USA = {
+  en: {
+    title: (n: number, when: string) => `US Hiring Snapshot: ${fmt(n)} Open Roles by State, City & Field (${when})`,
+    desc: (n: number) =>
+      `A live look at hiring across the United States: ${fmt(n)} current openings by state, city, field and employer.`,
+    h1: "US hiring snapshot",
+    byCountry: "Openings by state",
+  },
+  ar: {
+    title: (n: number, when: string) => `لمحة عن التوظيف في أمريكا: ${fmt(n)} وظيفة حسب الولاية والمدينة والمجال (${when})`,
+    desc: (n: number) =>
+      `نظرة حية على التوظيف في الولايات المتحدة: ${fmt(n)} وظيفة حالية حسب الولاية والمدينة والمجال وصاحب العمل.`,
+    h1: "لمحة عن التوظيف في الولايات المتحدة",
+    byCountry: "الوظائف حسب الولاية",
+  },
+};
+
+function copyFor(site: Site, locale: SeoLocale) {
+  return withBrand(site.id === "usa" ? { ...T[locale], ...T_USA[locale] } : T[locale], site);
+}
+
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isSeoLocale(locale)) return {};
-  const snap = await getMarketSnapshot();
-  const t = T[locale];
+  const site = await getSite();
+  const snap = await getMarketSnapshot(site.id);
+  const t = copyFor(site, locale);
   if (!snap) {
-    return buildPageMetadata({ locale, path: "/jobs/market", title: t.h1, description: t.desc(0) });
+    return buildPageMetadata({ site, locale, path: "/jobs/market", title: t.h1, description: t.desc(0) });
   }
   return buildPageMetadata({
+    site,
     locale,
     path: "/jobs/market",
     title: t.title(snap.total, monthYear(locale)),
@@ -97,11 +113,13 @@ const rowClass = "flex items-center justify-between gap-3 px-5 py-3 text-sm";
 export default async function MarketPage({ params }: { params: Promise<Params> }) {
   const { locale } = await params;
   if (!isSeoLocale(locale)) notFound();
-  const snap = await getMarketSnapshot();
+  const site = await getSite();
+  const snap = await getMarketSnapshot(site.id);
   if (!snap) notFound();
 
-  const t = T[locale];
-  const ui = SEO_UI[locale];
+  const { absoluteUrl, getPlace, ui: allUi } = seoFor(site);
+  const t = copyFor(site, locale);
+  const ui = allUi[locale];
   const when = monthYear(locale);
   const crumbs: Crumb[] = [
     { name: ui.home, href: "/" },
@@ -128,7 +146,7 @@ export default async function MarketPage({ params }: { params: Promise<Params> }
       url: absoluteUrl(path),
       inLanguage: locale,
       dateModified: new Date().toISOString().slice(0, 10),
-      isPartOf: { "@type": "WebSite", name: "GulfJobCopilot", url: absoluteUrl(`/${locale}`) },
+      isPartOf: { "@type": "WebSite", name: site.name, url: absoluteUrl(`/${locale}`) },
     },
   ];
 

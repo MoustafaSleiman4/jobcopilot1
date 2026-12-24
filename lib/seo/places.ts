@@ -1556,14 +1556,3 @@ export const PLACES: Place[] = [
     },
   },
 ];
-
-export function getPlace(slug: string): Place | undefined {
-  return PLACES.find((p) => p.slug === slug);
-}
-
-export const COUNTRIES = PLACES.filter((p) => p.kind === "country");
-export const CITIES = PLACES.filter((p) => p.kind === "city");
-
-export function citiesOf(countrySlug: string): Place[] {
-  return CITIES.filter((c) => c.parent === countrySlug);
-}

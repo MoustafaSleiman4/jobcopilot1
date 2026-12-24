@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { LOCATIONS } from "@/lib/jobSources";
+import { siteLocations } from "@/lib/locations";
 import { type AtsPlatform, ATS_PLATFORM_LABELS } from "@/lib/atsPlatform";
 import MatchScoreBadge from "@/components/ui/MatchScoreBadge";
 import {
@@ -23,6 +23,7 @@ import {
   Building2,
   Flag,
 } from "lucide-react";
+import { useSite } from "@/lib/site/client";
 
 // Must match RUN_NOW_COOLDOWN_MS in lib/autoApplyRun.ts — duplicated here
 // rather than imported because that file pulls in server-only Supabase
@@ -116,6 +117,7 @@ const DEFAULT_APPLICANT_PROFILE: ApplicantProfileState = {
 };
 
 export default function AutoApplyPage() {
+  const site = useSite();
   const t = useTranslations("dashboard.autoApply");
   const tJobs = useTranslations("dashboard.jobs");
 
@@ -178,6 +180,7 @@ export default function AutoApplyPage() {
         "id, source_job_id, title, company, location, apply_url, match_score, cover_letter, status, created_at, ats_platform, suggested_answers"
       )
       .eq("user_id", uid)
+      .eq("site", site.id)
       .eq("status", "pending")
       .order("match_score", { ascending: false })
       .order("created_at", { ascending: false });
@@ -230,6 +233,7 @@ export default function AutoApplyPage() {
           .from("auto_apply_preferences")
           .select("enabled, daily_cap, keywords, location, work_type, excluded_companies, resume_id, last_run_at")
           .eq("user_id", uid)
+          .eq("site", site.id)
           .maybeSingle();
         if (cancelled) return;
         if (prefsRow) {
@@ -304,6 +308,7 @@ export default function AutoApplyPage() {
       const { error } = await supabase.from("auto_apply_preferences").upsert(
         {
           user_id: userId,
+          site: site.id,
           enabled: prefs.enabled,
           daily_cap: prefs.daily_cap,
           keywords: prefs.keywords,
@@ -312,7 +317,7 @@ export default function AutoApplyPage() {
           excluded_companies: excludedCompanies,
           resume_id: prefs.resume_id,
         },
-        { onConflict: "user_id" }
+        { onConflict: "user_id,site" }
       );
       if (error) throw error;
       setPrefs((p) => ({ ...p, excluded_companies: excludedCompanies }));
@@ -455,6 +460,7 @@ export default function AutoApplyPage() {
           }
         } else {
           await supabase.from("applications").insert({
+            site: site.id,
             user_id: userId,
             source_job_id: item.source_job_id,
             resume_id: usedResumeId,
@@ -659,7 +665,7 @@ export default function AutoApplyPage() {
               className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             >
               <option value="">{t("settings.anyLocation")}</option>
-              {LOCATIONS.map((loc) => (
+              {siteLocations(site.id).map((loc) => (
                 <option key={loc} value={loc}>
                   {tJobs.has(`locationNames.${loc}`) ? tJobs(`locationNames.${loc}`) : loc}
                 </option>
@@ -730,7 +736,7 @@ export default function AutoApplyPage() {
               className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             >
               <option value="">{t("applicantProfile.workAuthorizationPlaceholder")}</option>
-              {WORK_AUTHORIZATIONS.map((wa) => (
+              {WORK_AUTHORIZATIONS.filter((wa) => site.id === "gulf" || wa !== "gcc_national").map((wa) => (
                 <option key={wa} value={wa}>
                   {t(`applicantProfile.workAuthorization.${wa}`)}
                 </option>

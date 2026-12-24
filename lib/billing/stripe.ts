@@ -1,5 +1,10 @@
 import crypto from "node:crypto";
+import { type SiteId, isSiteId } from "@/lib/site/config";
 import type { BillingProvider, NormalizedBillingEvent, PlanId } from "./provider";
+
+function siteOf(metadata: Record<string, string | undefined>): SiteId | undefined {
+  return isSiteId(metadata.site) ? metadata.site : undefined;
+}
 
 const PRICE_IDS: Record<PlanId, string | undefined> = {
   monthly: process.env.STRIPE_MONTHLY_PRICE_ID,
@@ -64,7 +69,9 @@ async function fetchStripeSubscriptionPeriodEnd(subscriptionId: string | undefin
     });
     if (!res.ok) return undefined;
     const data = await res.json();
-    return typeof data.current_period_end === "number" ? data.current_period_end : undefined;
+    // Newer Stripe API versions moved this from the subscription to its items.
+    const end = data.current_period_end ?? data.items?.data?.[0]?.current_period_end;
+    return typeof end === "number" ? end : undefined;
   } catch {
     return undefined;
   }
@@ -84,7 +91,7 @@ async function fetchStripeSubscriptionPeriodEnd(subscriptionId: string | undefin
 export const stripeProvider: BillingProvider = {
   name: "stripe",
 
-  async createCheckoutSession({ planId, userId, email, redirectUrl }) {
+  async createCheckoutSession({ planId, userId, email, redirectUrl, site }) {
     const secretKey = process.env.STRIPE_SECRET_KEY;
     const priceId = PRICE_IDS[planId];
 
@@ -101,6 +108,7 @@ export const stripeProvider: BillingProvider = {
       customer_email: email,
       "metadata[user_id]": userId,
       "metadata[plan_id]": planId,
+      "metadata[site]": site.id,
       // Stripe does NOT automatically copy Checkout Session metadata onto
       // the Subscription it creates — without this, later webhook events
       // that reference the subscription/invoice (renewal, cancellation)
@@ -108,8 +116,9 @@ export const stripeProvider: BillingProvider = {
       // of an extra round-trip back to the Stripe API.
       "subscription_data[metadata][user_id]": userId,
       "subscription_data[metadata][plan_id]": planId,
-      success_url: redirectUrl ?? `${process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}/dashboard?upgraded=1`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}/pricing`,
+      "subscription_data[metadata][site]": site.id,
+      success_url: redirectUrl ?? `${site.url}/dashboard?upgraded=1`,
+      cancel_url: `${site.url}/pricing`,
     });
 
     const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
@@ -171,7 +180,7 @@ export const stripeProvider: BillingProvider = {
       // Stripe subscriber's dashboard with no expiry date to show).
       // Best-effort: a failed lookup here shouldn't block the upgrade itself.
       const periodEnd = await fetchStripeSubscriptionPeriodEnd(obj.subscription as string | undefined);
-      const result: NormalizedBillingEvent = { type: "subscription.created", userId, plan, periodEnd };
+      const result: NormalizedBillingEvent = { type: "subscription.created", userId, plan, periodEnd, site: siteOf(metadata) };
       return result;
     }
 
@@ -185,7 +194,9 @@ export const stripeProvider: BillingProvider = {
       // Newer Stripe API versions nest subscription metadata under
       // subscription_details; older ones may only have it directly on the
       // invoice. Check both rather than assuming one API version.
-      const subscriptionDetails = (obj.subscription_details ?? {}) as { metadata?: Record<string, string> };
+      type Details = { metadata?: Record<string, string> };
+      const parent = obj.parent as { subscription_details?: Details } | null | undefined;
+      const subscriptionDetails = (obj.subscription_details ?? parent?.subscription_details ?? {}) as Details;
       const metadata = subscriptionDetails.metadata ?? (obj.metadata as Record<string, string> | undefined) ?? {};
       const userId = metadata.user_id;
       const plan = metadata.plan_id as PlanId | undefined;
@@ -193,12 +204,12 @@ export const stripeProvider: BillingProvider = {
         console.error("Stripe webhook: invoice.paid missing subscription metadata.user_id/plan_id");
         return null;
       }
-      // The Invoice object's own period_end is the end of the billing
-      // period this invoice just paid for — i.e. exactly the next renewal
-      // date, no extra API call needed here (unlike checkout.session.completed
-      // above).
-      const periodEnd = typeof obj.period_end === "number" ? obj.period_end : undefined;
-      const result: NormalizedBillingEvent = { type: "subscription.renewed", userId, plan, periodEnd };
+      // The line item covers the period just paid for, so its end is the next
+      // renewal date. The invoice's own period_end looks back one period.
+      const lines = obj.lines as { data?: { period?: { end?: number } }[] } | undefined;
+      const lineEnds = (lines?.data ?? []).flatMap((l) => (typeof l.period?.end === "number" ? [l.period.end] : []));
+      const periodEnd = lineEnds.length > 0 ? Math.max(...lineEnds) : undefined;
+      const result: NormalizedBillingEvent = { type: "subscription.renewed", userId, plan, periodEnd, site: siteOf(metadata) };
       return result;
     }
 
@@ -209,7 +220,7 @@ export const stripeProvider: BillingProvider = {
         console.error("Stripe webhook: customer.subscription.deleted missing metadata.user_id");
         return null;
       }
-      const result: NormalizedBillingEvent = { type: "subscription.cancelled", userId };
+      const result: NormalizedBillingEvent = { type: "subscription.cancelled", userId, site: siteOf(metadata) };
       return result;
     }
 

@@ -5,22 +5,20 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
-import { GUIDES, getGuide } from "@/lib/seo/guides";
-import { SEO_UI } from "@/lib/seo/ui";
-import { CONTENT_UPDATED, LOCALES, SITE_NAME, absoluteUrl, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
+import { getSite } from "@/lib/site/server";
+import { seoFor } from "@/lib/seo/forSite";
+import { CONTENT_UPDATED, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
 
 type Params = { locale: string; slug: string };
 
-export function generateStaticParams() {
-  return LOCALES.flatMap((locale) => GUIDES.map((g) => ({ locale, slug: g.slug })));
-}
-
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const guide = getGuide(slug);
+  const site = await getSite();
+  const guide = seoFor(site).getGuide(slug);
   if (!guide || !isSeoLocale(locale)) return {};
   const copy = guide[locale];
   return buildPageMetadata({
+    site,
     locale,
     path: `/guides/${guide.slug}`,
     title: copy.title,
@@ -39,13 +37,15 @@ function formatDate(iso: string, locale: string) {
 
 export default async function GuidePage({ params }: { params: Promise<Params> }) {
   const { locale, slug } = await params;
+  const site = await getSite();
+  const { absoluteUrl, getGuide, guides, ui: allUi } = seoFor(site);
   const guide = getGuide(slug);
   if (!guide || !isSeoLocale(locale)) notFound();
 
   const copy = guide[locale];
-  const ui = SEO_UI[locale];
+  const ui = allUi[locale];
   const path = `/${locale}/guides/${guide.slug}`;
-  const others = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 3);
+  const others = guides.filter((g) => g.slug !== guide.slug).slice(0, 3);
 
   const jsonLd = [
     {
@@ -66,12 +66,12 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
       datePublished: guide.published,
       dateModified: CONTENT_UPDATED,
       mainEntityOfPage: absoluteUrl(path),
-      author: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+      author: { "@type": "Organization", name: site.name, url: absoluteUrl("/") },
       publisher: {
         "@type": "Organization",
-        name: SITE_NAME,
+        name: site.name,
         url: absoluteUrl("/"),
-        logo: { "@type": "ImageObject", url: absoluteUrl("/logo-mark.png") },
+        logo: { "@type": "ImageObject", url: absoluteUrl(site.logoMark) },
       },
     },
   ];

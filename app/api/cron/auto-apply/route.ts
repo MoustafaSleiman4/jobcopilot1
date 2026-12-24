@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fetchFreeSourceJobs, dedupeJobs } from "@/lib/jobSources";
-import { getCachedJobs } from "@/lib/jobCache";
-import { getActiveCompanyJobs } from "@/lib/companyJobs";
-import { runAutoApplyForUser, type AutoApplyPreferences } from "@/lib/autoApplyRun";
+import type { Job } from "@/lib/jobSources";
+import type { SiteId } from "@/lib/site/config";
+import { loadCandidateJobs, runAutoApplyForUser, type AutoApplyPreferences } from "@/lib/autoApplyRun";
 
 export const runtime = "nodejs";
 // Cron runs can take a while once there are many opted-in users (one AI
@@ -31,7 +30,7 @@ export async function GET(request: NextRequest) {
 
   const { data: prefsRows, error: prefsError } = await admin
     .from("auto_apply_preferences")
-    .select("user_id, enabled, daily_cap, keywords, location, work_type, excluded_companies, resume_id")
+    .select("user_id, site, enabled, daily_cap, keywords, location, work_type, excluded_companies, resume_id")
     .eq("enabled", true);
 
   if (prefsError) {
@@ -58,17 +57,17 @@ export async function GET(request: NextRequest) {
   // lib/jobSources.ts) — without this, the same real posting cached under
   // two different tracking URLs (see that comment) could get queued and
   // sent a cover letter for TWICE in one run, for what's actually one job.
-  const candidateJobs = dedupeJobs([
-    ...(await fetchFreeSourceJobs()),
-    ...(await getCachedJobs(admin)),
-    ...(await getActiveCompanyJobs(admin)),
-  ]);
+  // Loaded once per site, and only for sites somebody opted in on.
+  const jobsBySite = new Map<SiteId, Job[]>();
+  for (const site of new Set(preferences.map((p) => p.site))) {
+    jobsBySite.set(site, await loadCandidateJobs(admin, site));
+  }
 
   let totalQueued = 0;
 
   for (const prefs of preferences) {
     try {
-      const result = await runAutoApplyForUser(admin, prefs, candidateJobs);
+      const result = await runAutoApplyForUser(admin, prefs, jobsBySite.get(prefs.site) ?? []);
       totalQueued += result.queued;
     } catch (err) {
       // One user's failure (bad resume shape, transient DB error) shouldn't

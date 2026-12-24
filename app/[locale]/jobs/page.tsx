@@ -5,16 +5,18 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
-import { COUNTRIES, citiesOf } from "@/lib/seo/places";
+import { getSite } from "@/lib/site/server";
+import { seoFor } from "@/lib/seo/forSite";
 import { getIndexableRegionPages, getPlaceJobs } from "@/lib/seo/liveJobs";
-import { SEO_UI } from "@/lib/seo/ui";
-import { absoluteUrl, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
+import { buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isSeoLocale(locale)) return {};
-  const ui = SEO_UI[locale];
+  const site = await getSite();
+  const ui = seoFor(site).ui[locale];
   return buildPageMetadata({
+    site,
     locale,
     path: "/jobs",
     title: ui.jobsHubTitle,
@@ -25,11 +27,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function JobsHubPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isSeoLocale(locale)) notFound();
-  const ui = SEO_UI[locale];
+  const site = await getSite();
+  const seo = seoFor(site);
+  const { absoluteUrl, countries } = seo;
+  const ui = seo.ui[locale];
 
   const [counts, popular] = await Promise.all([
-    Promise.all(COUNTRIES.map((c) => getPlaceJobs(c.slug, c.terms))),
-    getIndexableRegionPages(),
+    Promise.all(countries.map((c) => getPlaceJobs(site.id, c.slug, c.terms))),
+    getIndexableRegionPages(site.id),
   ]);
 
   const jsonLd = [
@@ -50,7 +55,7 @@ export default async function JobsHubPage({ params }: { params: Promise<{ locale
       inLanguage: locale,
       mainEntity: {
         "@type": "ItemList",
-        itemListElement: COUNTRIES.map((c, i) => ({
+        itemListElement: countries.map((c, i) => ({
           "@type": "ListItem",
           position: i + 1,
           name: c[locale].h1,
@@ -72,9 +77,9 @@ export default async function JobsHubPage({ params }: { params: Promise<{ locale
 
           <h2 className="mt-10 text-2xl font-bold text-foreground">{ui.byCountry}</h2>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {COUNTRIES.map((country, i) => {
+            {countries.map((country, i) => {
               const live = counts[i];
-              const cities = citiesOf(country.slug);
+              const cities = seo.citiesOf(country.slug);
               return (
                 <li key={country.slug} className="flex flex-col rounded-2xl border border-border bg-surface p-5">
                   <Link href={`/jobs/${country.slug}`} className="text-lg font-bold text-foreground hover:text-emerald-700">
@@ -121,7 +126,9 @@ export default async function JobsHubPage({ params }: { params: Promise<{ locale
 
           <p className="mt-10 text-sm text-foreground/70">
             <Link href="/jobs/market" className="font-semibold text-emerald-700 hover:underline">
-              {locale === "ar" ? "لمحة عن التوظيف في الخليج" : "Gulf hiring snapshot"} →
+              {site.id === "usa"
+                ? locale === "ar" ? "لمحة عن التوظيف في أمريكا" : "US hiring snapshot"
+                : locale === "ar" ? "لمحة عن التوظيف في الخليج" : "Gulf hiring snapshot"} →
             </Link>
           </p>
           <p className="mt-3 text-sm text-foreground/70">

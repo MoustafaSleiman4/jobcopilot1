@@ -7,8 +7,6 @@ import {
   GREENHOUSE_BOARDS,
   LEVER_BOARDS,
   ASHBY_BOARDS,
-  LOCATIONS,
-  LOCATION_ALIASES,
   INDUSTRY_KEYWORDS,
   FALLBACK_JOBS,
   fetchGreenhouseJobs,
@@ -17,6 +15,8 @@ import {
   fetchRemoteOkJobs,
   dedupeJobs,
 } from "@/lib/jobSources";
+import { getSite } from "@/lib/site/server";
+import { siteLocations, isInLocation } from "@/lib/locations";
 import { getCachedJobs } from "@/lib/jobCache";
 import { getActiveCompanyJobs } from "@/lib/companyJobs";
 import { scoreJob } from "@/lib/autoApplyRun";
@@ -54,6 +54,8 @@ const DAILY_SEARCH_LIMIT = 10;
 const PAGE_SIZE = 24;
 
 export async function GET(request: NextRequest) {
+  const site = (await getSite()).id;
+  const locations = siteLocations(site);
   const qRaw = request.nextUrl.searchParams.get("q") ?? "";
   const q = qRaw.toLowerCase().trim();
   // Off by default (see the any-word OR matching below, which is what most
@@ -95,7 +97,7 @@ export async function GET(request: NextRequest) {
           .map((entry) => {
             const raw = entry as { location?: unknown; workTypes?: unknown };
             const location =
-              typeof raw.location === "string" && LOCATIONS.includes(raw.location)
+              typeof raw.location === "string" && locations.includes(raw.location)
                 ? raw.location
                 : undefined;
             const workTypes = Array.isArray(raw.workTypes)
@@ -221,6 +223,7 @@ export async function GET(request: NextRequest) {
     // OR-of-AND combo logic is applied in JS below, same place the plain
     // single-filter path already does its filtering.
     const cached = await getCachedJobs(admin, {
+      site,
       location: combos.length ? undefined : locationFilter || undefined,
       industry: industryFilter || undefined,
       workType: combos.length ? undefined : workTypeFilters.length ? workTypeFilters : undefined,
@@ -236,13 +239,15 @@ export async function GET(request: NextRequest) {
     // always included alongside every other source, Pro or free/logged-out
     // alike, same as the rest of realJobs below.
     const admin = createAdminClient();
-    realJobs = realJobs.concat(await getActiveCompanyJobs(admin));
+    realJobs = realJobs.concat(await getActiveCompanyJobs(admin, site));
   } catch {
     // supabase/employer-companies.sql not migrated yet, or admin client not
     // configured — fall through; every other source below still returns.
   }
 
-  try {
+  // These live boards and the curated list below are Gulf employers. The USA
+  // site's boards are crawled into the cache once a day (lib/usaJobCrawler.ts).
+  if (site === "gulf") try {
     const [greenhouseResults, leverResults, ashbyResults, remoteOkResults] = await Promise.all([
       Promise.all(GREENHOUSE_BOARDS.map((b) => fetchGreenhouseJobs(b.slug, b.host, b.company))),
       Promise.all(LEVER_BOARDS.map((b) => fetchLeverJobs(b.slug, b.company))),
@@ -263,7 +268,7 @@ export async function GET(request: NextRequest) {
   // real listings came back, rather than replacing it — a handful of
   // unrelated Greenhouse results (generic global tech companies) shouldn't
   // silently push out every relevant curated listing.
-  let jobs = [...realJobs, ...FALLBACK_JOBS];
+  let jobs = site === "gulf" ? [...realJobs, ...FALLBACK_JOBS] : realJobs;
 
   // De-dupe by apply URL AND by normalized title+company (see dedupeJobs'
   // comment in lib/jobSources.ts) — apply-URL-only used to miss the same
@@ -304,9 +309,7 @@ export async function GET(request: NextRequest) {
   // of the full country name. Shared by both the plain single-location
   // filter and every combo row below.
   function jobMatchesLocation(job: Job, location: string): boolean {
-    const needles = [location.toLowerCase(), ...(LOCATION_ALIASES[location] ?? [])];
-    const loc = job.location.toLowerCase();
-    return needles.some((n) => loc.includes(n));
+    return isInLocation(site, job.location, location);
   }
 
   if (combos.length) {
@@ -382,7 +385,7 @@ export async function GET(request: NextRequest) {
     pageSize: PAGE_SIZE,
     isPro,
     industries: INDUSTRY_KEYWORDS.map(([name]) => name).concat("Other"),
-    locations: LOCATIONS,
+    locations,
     workTypes: ["remote", "hybrid", "onsite"] satisfies WorkType[],
     // Only set for a signed-in Pro user once supabase/job-search-rate-limit.sql
     // has been run — null otherwise (not signed in, not Pro, or the

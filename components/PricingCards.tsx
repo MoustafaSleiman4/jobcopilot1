@@ -6,8 +6,10 @@ import { Check, Loader2, BadgeCheck, ShieldCheck, RefreshCw, CreditCard } from "
 import { Link, useRouter } from "@/i18n/navigation";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { createClient } from "@/lib/supabase/client";
+import { useSite } from "@/lib/site/client";
 
 export default function PricingCards() {
+  const site = useSite();
   const t = useTranslations("pricing");
   const locale = useLocale();
   const router = useRouter();
@@ -185,7 +187,7 @@ export default function PricingCards() {
               <p className="mt-3 text-center text-xs text-foreground/50">{t("pro.currentPlanNote")}</p>
             )}
             {checkoutError && <p className="mt-3 text-center text-xs text-red-600">{checkoutError}</p>}
-            {!isAlreadyPro && (
+            {!isAlreadyPro && site.whish && (
               <Link
                 href={user ? `/dashboard/pay-with-whish?plan=${planId}` : `/signup?plan=${planId}&whish=1`}
                 className="mt-3 block text-center text-xs font-medium text-foreground/50 underline decoration-dotted underline-offset-2 hover:text-emerald-700"

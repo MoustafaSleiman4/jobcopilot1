@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
 import { sendCancellationRequestEmail } from "@/lib/cancellationEmail";
+import { getSite } from "@/lib/site/server";
+import { SITES, isSiteId } from "@/lib/site/config";
 
 export const runtime = "nodejs";
 
@@ -56,11 +58,12 @@ export async function POST(request: Request) {
 
   const { data: subscription } = await supabase
     .from("subscriptions")
-    .select("provider, provider_subscription_id, plan, status, renews_at, created_at")
+    .select("site, provider, provider_subscription_id, plan, status, renews_at, created_at")
     .eq("user_id", user.id)
     .maybeSingle();
 
   const result = await sendCancellationRequestEmail({
+    site: isSiteId(subscription?.site) ? SITES[subscription.site] : await getSite(),
     userId: user.id,
     email: user.email ?? null,
     fullName: asString(profile?.full_name),

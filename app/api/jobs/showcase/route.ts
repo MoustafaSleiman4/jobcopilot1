@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getSite } from "@/lib/site/server";
 
 export const runtime = "nodejs";
 
@@ -50,16 +51,19 @@ export async function GET() {
   try {
     const admin = createAdminClient();
     const nowIso = new Date().toISOString();
+    const site = (await getSite()).id;
 
     const [sampleRes, totalRes, companiesResult] = await Promise.all([
       admin
         .from("retrieved_jobs")
         .select("title, company, location, industry")
+        .eq("site", site)
         .gt("expires_at", nowIso)
         .limit(SAMPLE_POOL_SIZE),
       admin
         .from("retrieved_jobs")
         .select("id", { count: "exact", head: true })
+        .eq("site", site)
         .gt("expires_at", nowIso),
       (async () => {
         const companies = new Set<string>();
@@ -69,7 +73,8 @@ export async function GET() {
           const { data, error } = await admin
             .from("retrieved_jobs")
             .select("company")
-            .gt("expires_at", nowIso)
+            .eq("site", site)
+        .gt("expires_at", nowIso)
             .range(from, to);
           if (error || !data) break;
           for (const row of data as { company: string }[]) {

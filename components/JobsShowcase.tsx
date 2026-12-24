@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import type { ShowcaseCardJob } from "@/components/JobsShowcase3D";
+import { useSite } from "@/lib/site/client";
 
 // Inline dynamic(..., { ssr: false }) rather than a separate *Loader.tsx —
 // this file is already a Client Component (needs useEffect for the fetch
@@ -41,6 +42,20 @@ const FALLBACK_SHOWCASE_JOBS: ShowcaseCardJob[] = [
   { title: "Relationship Manager", company: "Bank Muscat", location: "Muscat, Oman" },
 ];
 
+// Fields and places rather than named employers: nothing here is a real listing,
+// it only fills the drum until the live jobs arrive.
+const USA_SHOWCASE_JOBS: ShowcaseCardJob[] = [
+  ["Software Engineer", "Technology", "California"], ["Registered Nurse", "Healthcare", "Texas"],
+  ["Financial Analyst", "Finance", "New York"], ["Project Manager", "Construction", "Florida"],
+  ["Data Analyst", "Technology", "Washington"], ["Logistics Coordinator", "Logistics", "Illinois"],
+  ["Marketing Manager", "Marketing", "Georgia"], ["Lab Technician", "Biotech", "Massachusetts"],
+  ["Electrician", "Construction", "Arizona"], ["Teacher", "Education", "Virginia"],
+  ["Accountant", "Finance", "Pennsylvania"], ["Mechanical Engineer", "Manufacturing", "Michigan"],
+  ["Customer Success Lead", "Support", "Colorado"], ["HR Specialist", "Human Resources", "Ohio"],
+  ["Product Designer", "Design", "Oregon"], ["Truck Driver", "Transport", "Tennessee"],
+  ["Pharmacist", "Healthcare", "North Carolina"], ["Sales Executive", "Sales", "New Jersey"],
+].map(([title, company, location]) => ({ title, company, location }));
+
 type ShowcaseStats = { total: number; companies: number; industries: number };
 
 /**
@@ -59,7 +74,8 @@ type ShowcaseStats = { total: number; companies: number; industries: number };
  */
 export default function JobsShowcase() {
   const t = useTranslations("home.jobsShowcase");
-  const [jobs, setJobs] = useState<ShowcaseCardJob[]>(FALLBACK_SHOWCASE_JOBS);
+  const site = useSite();
+  const [jobs, setJobs] = useState<ShowcaseCardJob[]>(site.id === "usa" ? USA_SHOWCASE_JOBS : FALLBACK_SHOWCASE_JOBS);
   // Hidden until the live fetch resolves, rather than showing a hardcoded
   // guess that could read as stale or overstated — the 3D drum is already
   // interesting on its own with the fallback data, so there's no rush to
@@ -105,7 +121,7 @@ export default function JobsShowcase() {
         </div>
       )}
       <div className="relative h-36 w-full sm:h-44 md:h-52">
-        <JobsShowcase3D key={live ? "live" : "fallback"} jobs={jobs} />
+        <JobsShowcase3D key={live ? "live" : "fallback"} jobs={jobs} palette={site.id} />
       </div>
     </div>
   );

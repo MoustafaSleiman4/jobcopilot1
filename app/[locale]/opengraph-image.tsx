@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
+import { getSite } from "@/lib/site/server";
 
 export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
@@ -34,6 +35,9 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "home" });
   const isAr = locale === "ar";
+  const site = await getSite();
+  const usa = site.id === "usa";
+  const accent = usa ? "#ff8a94" : "#d4a94b";
 
   const fonts = isAr
     ? [
@@ -55,13 +59,18 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px",
-          background: "linear-gradient(135deg, #064e3b 0%, #065f46 55%, #047857 100%)",
+          background: usa
+            ? "linear-gradient(135deg, #14234f 0%, #1d3f8f 60%, #b22234 100%)"
+            : "linear-gradient(135deg, #064e3b 0%, #065f46 55%, #047857 100%)",
           color: "white",
           direction: isAr ? "rtl" : "ltr",
           textAlign: isAr ? "right" : "left",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+          {usa ? (
+            <img src={`data:image/png;base64,${(await readFile(path.join(process.cwd(), "public/usa/flag.png"))).toString("base64")}`} width={137} height={72} style={{ borderRadius: 8 }} alt="" />
+          ) : (
           <div
             style={{
               width: 72,
@@ -83,6 +92,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
               />
             </svg>
           </div>
+          )}
           <div
             style={{
               fontSize: 40,
@@ -92,8 +102,8 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
               fontFamily: latinFamily,
             }}
           >
-            <span>Gulf</span>
-            <span style={{ color: "#d4a94b" }}>JobCopilot</span>
+            <span>{site.wordmark[0]}</span>
+            <span style={{ color: accent }}>{site.wordmark[1]}</span>
           </div>
         </div>
         {/* Deliberately kept to a single line (no maxWidth, a smaller size

@@ -10,6 +10,8 @@
  * that becoming an app-wide rewrite).
  */
 
+import type { Site, SiteId } from "@/lib/site/config";
+
 export type PlanId = "monthly" | "yearly";
 
 export interface CheckoutSession {
@@ -29,6 +31,8 @@ export interface BillingProvider {
     userId: string;
     email: string;
     redirectUrl?: string;
+    /** Where the purchase was made, carried through to the webhook. */
+    site: Site;
   }): Promise<CheckoutSession>;
   /** Verifies and parses an inbound webhook payload into a normalized event. */
   parseWebhookEvent(params: {
@@ -37,10 +41,11 @@ export interface BillingProvider {
   }): Promise<NormalizedBillingEvent | null>;
 }
 
+// site is missing on subscriptions bought before the USA site existed.
 export type NormalizedBillingEvent =
-  | { type: "subscription.created"; userId: string; plan: PlanId; periodEnd?: number }
-  | { type: "subscription.renewed"; userId: string; plan: PlanId; periodEnd?: number }
-  | { type: "subscription.cancelled"; userId: string };
+  | { type: "subscription.created"; userId: string; plan: PlanId; periodEnd?: number; site?: SiteId }
+  | { type: "subscription.renewed"; userId: string; plan: PlanId; periodEnd?: number; site?: SiteId }
+  | { type: "subscription.cancelled"; userId: string; site?: SiteId };
 
 // periodEnd (when present) is a Unix timestamp, in seconds, for when this
 // billing period ends / the next automatic charge happens — written into

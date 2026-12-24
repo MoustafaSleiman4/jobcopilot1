@@ -9,6 +9,19 @@ export type ShowcaseCardJob = {
   location: string;
 };
 
+// Canvas and WebGL can't read the CSS theme, so each site's colours are here.
+const PALETTES = {
+  gulf: {
+    card: "#fdf9ec", border: "rgba(217,173,63,0.65)", brand: "#0f8f66", pill: "rgba(15,143,102,0.12)",
+    title: "#085f43", company: "#b8892f", place: "rgba(8,95,67,0.6)", accent: 0xd9ad3f, column: 0xd9ad3f, light: 0x0f8f66, anywhere: "Gulf Region",
+  },
+  usa: {
+    card: "#ffffff", border: "rgba(178,34,52,0.6)", brand: "#2a56b8", pill: "rgba(42,86,184,0.12)",
+    title: "#14234f", company: "#b22234", place: "rgba(20,35,79,0.65)", accent: 0xb22234, column: 0x2a56b8, light: 0x2a56b8, anywhere: "United States",
+  },
+};
+type Palette = (typeof PALETTES)[keyof typeof PALETTES];
+
 function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -33,7 +46,7 @@ function truncateToWidth(ctx: CanvasRenderingContext2D, text: string, maxWidth: 
 // the text is real, live data pulled per-visitor and can't be a static
 // file. Deliberately unlit-material-friendly: flat, high-contrast colors
 // baked directly into the texture rather than relying on any lighting.
-function makeJobCardTexture(job: ShowcaseCardJob): THREE.CanvasTexture {
+function makeJobCardTexture(job: ShowcaseCardJob, c: Palette): THREE.CanvasTexture {
   // Rendered at 2x the card's target pixel size (roughly) so text stays
   // crisp now that cards are much bigger on screen — the earlier 320x200
   // canvas looked soft once card planes doubled in world-space size.
@@ -46,17 +59,17 @@ function makeJobCardTexture(job: ShowcaseCardJob): THREE.CanvasTexture {
   if (!ctx) return new THREE.CanvasTexture(canvas);
 
   roundRectPath(ctx, 7, 7, w - 14, h - 14, 30);
-  ctx.fillStyle = "#fdf9ec";
+  ctx.fillStyle = c.card;
   ctx.fill();
-  ctx.strokeStyle = "rgba(217,173,63,0.65)";
+  ctx.strokeStyle = c.border;
   ctx.lineWidth = 5;
   ctx.stroke();
 
   // Emerald "briefcase" badge, top-left.
   roundRectPath(ctx, 30, 30, 54, 54, 16);
-  ctx.fillStyle = "#0f8f66";
+  ctx.fillStyle = c.brand;
   ctx.fill();
-  ctx.strokeStyle = "#fdf9ec";
+  ctx.strokeStyle = c.card;
   ctx.lineWidth = 4;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -73,24 +86,24 @@ function makeJobCardTexture(job: ShowcaseCardJob): THREE.CanvasTexture {
   const pillLabel = "HIRING NOW";
   const pillWidth = ctx.measureText(pillLabel).width + 30;
   roundRectPath(ctx, w - 30 - pillWidth, 36, pillWidth, 36, 18);
-  ctx.fillStyle = "rgba(15,143,102,0.12)";
+  ctx.fillStyle = c.pill;
   ctx.fill();
-  ctx.fillStyle = "#0f8f66";
+  ctx.fillStyle = c.brand;
   ctx.textBaseline = "middle";
   ctx.fillText(pillLabel, w - 30 - pillWidth + 15, 36 + 18);
 
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = "#085f43";
+  ctx.fillStyle = c.title;
   ctx.font = "bold 32px Arial";
   ctx.fillText(truncateToWidth(ctx, job.title, w - 62), 30, 136);
 
-  ctx.fillStyle = "#b8892f";
+  ctx.fillStyle = c.company;
   ctx.font = "600 24px Arial";
   ctx.fillText(truncateToWidth(ctx, job.company, w - 62), 30, 175);
 
-  ctx.fillStyle = "rgba(8,95,67,0.6)";
+  ctx.fillStyle = c.place;
   ctx.font = "20px Arial";
-  ctx.fillText(truncateToWidth(ctx, job.location || "Gulf Region", w - 62), 30, 209);
+  ctx.fillText(truncateToWidth(ctx, job.location || c.anywhere, w - 62), 30, 209);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.needsUpdate = true;
@@ -155,7 +168,7 @@ type OrbitCard = { mesh: THREE.Mesh; baseAngle: number; radius: number; y: numbe
  * time live data replaces the static fallback, rather than this component
  * trying to rebuild textures in place.
  */
-export default function JobsShowcase3D({ jobs }: { jobs: ShowcaseCardJob[] }) {
+export default function JobsShowcase3D({ jobs, palette }: { jobs: ShowcaseCardJob[]; palette: keyof typeof PALETTES }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -171,6 +184,7 @@ export default function JobsShowcase3D({ jobs }: { jobs: ShowcaseCardJob[] }) {
       return;
     }
 
+    const c = PALETTES[palette];
     let frameId = 0;
     let disposed = false;
 
@@ -183,10 +197,10 @@ export default function JobsShowcase3D({ jobs }: { jobs: ShowcaseCardJob[] }) {
     container.appendChild(renderer.domElement);
 
     scene.add(new THREE.AmbientLight(0xfdf3d9, 0.7));
-    const goldLight = new THREE.PointLight(0xd9ad3f, 3.5, 24);
+    const goldLight = new THREE.PointLight(c.accent, 3.5, 24);
     goldLight.position.set(3, 2.5, 4);
     scene.add(goldLight);
-    const emeraldLight = new THREE.PointLight(0x0f8f66, 3, 24);
+    const emeraldLight = new THREE.PointLight(c.light, 3, 24);
     emeraldLight.position.set(-3, -1, 3);
     scene.add(emeraldLight);
 
@@ -198,12 +212,12 @@ export default function JobsShowcase3D({ jobs }: { jobs: ShowcaseCardJob[] }) {
     // the same lesson as the orbit cards below.
     const column = new THREE.Mesh(
       new THREE.CylinderGeometry(0.13, 0.13, 4.4, 18, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xd9ad3f, transparent: true, opacity: 0.4, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: c.column, transparent: true, opacity: 0.4, side: THREE.DoubleSide })
     );
     worldGroup.add(column);
 
     const columnGlow = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: makeGlowTexture("#0f8f66"), transparent: true, opacity: 0.55, depthWrite: false })
+      new THREE.SpriteMaterial({ map: makeGlowTexture(c.brand), transparent: true, opacity: 0.55, depthWrite: false })
     );
     columnGlow.scale.set(3, 3, 1);
     worldGroup.add(columnGlow);
@@ -241,7 +255,7 @@ export default function JobsShowcase3D({ jobs }: { jobs: ShowcaseCardJob[] }) {
         const job = jobs[jobCursor % jobs.length];
         let texture = cardTextureCache.get(jobCursor % jobs.length);
         if (!texture) {
-          texture = makeJobCardTexture(job);
+          texture = makeJobCardTexture(job, c);
           cardTextureCache.set(jobCursor % jobs.length, texture);
         }
         jobCursor++;
@@ -257,7 +271,7 @@ export default function JobsShowcase3D({ jobs }: { jobs: ShowcaseCardJob[] }) {
 
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(22, 22),
-      new THREE.MeshBasicMaterial({ map: makeGlowTexture("#0f8f66"), transparent: true, opacity: 0.32, depthWrite: false })
+      new THREE.MeshBasicMaterial({ map: makeGlowTexture(c.brand), transparent: true, opacity: 0.32, depthWrite: false })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -3;

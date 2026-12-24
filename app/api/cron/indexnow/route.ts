@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SITE_URL } from "@/lib/seo/site";
+import { SITES, type Site } from "@/lib/site/config";
 import { getPublicPages, pageUrls } from "@/lib/seo/publicUrls";
 
 export const runtime = "nodejs";
@@ -9,6 +9,26 @@ export const maxDuration = 60;
 // don't have to find out by crawling. Google does not take part; it reads the
 // sitemap. The key is public by design and must match public/<key>.txt.
 const INDEXNOW_KEY = "a3526d689ac7f95cd43474ca10da1bfa";
+
+async function submit(site: Site, since: number): Promise<{ submitted: number; error?: string }> {
+  const urlList = (await getPublicPages(site))
+    .filter((p) => new Date(p.lastModified).getTime() >= since)
+    .flatMap((p) => pageUrls(site, p.path));
+  if (urlList.length === 0) return { submitted: 0 };
+
+  const res = await fetch("https://api.indexnow.org/indexnow", {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify({
+      host: new URL(site.url).host,
+      key: INDEXNOW_KEY,
+      keyLocation: `${site.url}/${INDEXNOW_KEY}.txt`,
+      urlList, // the protocol allows 10,000 per call; a site has well under 1,000
+    }),
+  });
+  // 200 = accepted, 202 = accepted while the key is being verified.
+  return res.ok ? { submitted: urlList.length } : { submitted: 0, error: `IndexNow answered ${res.status}` };
+}
 
 // Two days, so one missed daily run doesn't lose a change.
 const WINDOW_MS = 2 * 24 * 60 * 60 * 1000;
@@ -25,29 +45,16 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ submitted: 0, skipped: "not production" });
   }
 
-  try {
-    const since = Date.now() - WINDOW_MS;
-    const urlList = (await getPublicPages())
-      .filter((p) => new Date(p.lastModified).getTime() >= since)
-      .flatMap((p) => pageUrls(p.path));
-    if (urlList.length === 0) return NextResponse.json({ submitted: 0 });
-
-    const res = await fetch("https://api.indexnow.org/indexnow", {
-      method: "POST",
-      headers: { "Content-Type": "application/json; charset=utf-8" },
-      body: JSON.stringify({
-        host: new URL(SITE_URL).host,
-        key: INDEXNOW_KEY,
-        keyLocation: `${SITE_URL}/${INDEXNOW_KEY}.txt`,
-        urlList, // the protocol allows 10,000 per call; the site has well under 1,000
-      }),
-    });
-    // 200 = accepted, 202 = accepted while the key is being verified.
-    if (!res.ok) {
-      return NextResponse.json({ error: `IndexNow answered ${res.status}` }, { status: 502 });
-    }
-    return NextResponse.json({ submitted: urlList.length, status: res.status });
-  } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "IndexNow failed" }, { status: 500 });
-  }
+  const since = Date.now() - WINDOW_MS;
+  const results = await Promise.all(
+    Object.values(SITES).map(async (site) => {
+      try {
+        return [site.id, await submit(site, since)] as const;
+      } catch (err) {
+        return [site.id, { submitted: 0, error: err instanceof Error ? err.message : "failed" }] as const;
+      }
+    })
+  );
+  const failed = results.some(([, r]) => r.error);
+  return NextResponse.json(Object.fromEntries(results), { status: failed ? 502 : 200 });
 }

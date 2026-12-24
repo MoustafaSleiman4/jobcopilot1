@@ -19,7 +19,7 @@ export default function LocaleSwitcher() {
         <button
           key={l}
           onClick={() => switchTo(l)}
-          className={`rounded-full px-3 py-1 font-medium transition-colors ${
+          className={`rounded-full px-2 py-1 font-medium sm:px-3 transition-colors ${
             l === locale
               ? "bg-emerald-600 text-white"
               : "text-foreground/60 hover:text-foreground"

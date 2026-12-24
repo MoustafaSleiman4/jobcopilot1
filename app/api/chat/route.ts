@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSite } from "@/lib/site/server";
+import type { SiteId } from "@/lib/site/config";
 
 export const runtime = "nodejs";
 
@@ -9,15 +11,23 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 // so it can't be bypassed by calling the API directly.
 export const FREE_CHAT_MESSAGE_LIMIT = 3;
 
-const SYSTEM_PROMPT = `You are the GulfJobCopilot assistant, embedded in a job-search and
+const INTRO: Record<SiteId, string> = {
+  gulf: `You are the GulfJobCopilot assistant, embedded in a job-search and
 professional-networking platform for users across the Gulf, the Levant, and the wider MEA region —
 explicitly including Saudi Arabia, the UAE, Qatar, Kuwait, Bahrain, Oman, and Lebanon, Jordan, and
 Egypt. Many users are based in Lebanon or are Lebanese job seekers looking at roles both locally
 and across the Gulf, so give Lebanon-specific context (local job market conditions, Beirut-based
 employers, remote/relocation options into the Gulf) the same weight as Gulf-specific context
-whenever it's relevant — never treat Lebanon as an afterthought.
+whenever it's relevant — never treat Lebanon as an afterthought.`,
+  usa: `You are the AmericaGulfCopilot assistant, embedded in a job-search and professional-networking
+platform for people already living in the United States and looking for work there. Give US-specific
+context: state and city job markets, US resume conventions (one to two pages, no photo, no age or
+marital status), salary ranges in US dollars, and benefits such as health insurance and 401(k). Do
+not assume a user's immigration status; if they ask about work authorization, explain the general
+idea and point them to USCIS or an immigration attorney for their own case.`,
+};
 
-Help registered users with resume feedback, interview preparation, job-search strategy, and
+const SHARED_PROMPT = `Help registered users with resume feedback, interview preparation, job-search strategy, and
 salary/market questions.
 
 The platform also has a LinkedIn-style professional social network built in, under "Connections"
@@ -79,7 +89,7 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         model: "claude-sonnet-4-5",
         max_tokens: 500,
-        system: SYSTEM_PROMPT,
+        system: `${INTRO[(await getSite()).id]}\n\n${SHARED_PROMPT}`,
         messages: messages.map((m) => ({ role: m.role, content: m.content })),
       }),
     });

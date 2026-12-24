@@ -19,6 +19,7 @@ import {
   CalendarCheck2,
   History,
 } from "lucide-react";
+import { useSite } from "@/lib/site/client";
 
 type ApplicationStatus = "saved" | "applied" | "interview" | "offer" | "rejected";
 
@@ -77,6 +78,19 @@ const DEMO_APPLICATIONS: Application[] = [
   { id: "demo-7", company: "Talabat", title: "Operations Lead", location: "Kuwait City, Kuwait", apply_url: null, status: "saved", notes: null, applied_at: null, updated_at: "", status_history: demoHistory(["saved"], 0) },
 ];
 
+// Invented employers, shown only as an example to visitors who aren't signed in.
+const USA_DEMO_APPLICATIONS: Application[] = (
+  [
+    ["Northlake Software", "Growth Marketing Manager", "Austin, Texas"],
+    ["Hudson Analytics", "Product Analyst", "New York, New York"],
+    ["Bayline Bank", "Digital Product Manager", "San Francisco, California"],
+    ["Peachtree Retail", "Senior Frontend Engineer", "Atlanta, Georgia"],
+    ["Lone Star Energy", "Data Analyst", "Houston, Texas"],
+    ["Beacon Financial", "Relationship Manager", "Boston, Massachusetts"],
+    ["Lakeshore Logistics", "Operations Lead", "Chicago, Illinois"],
+  ] as const
+).map(([company, title, location], i) => ({ ...DEMO_APPLICATIONS[i], company, title, location }));
+
 type FormState = {
   id: string | null;
   company: string;
@@ -98,6 +112,7 @@ const EMPTY_FORM: FormState = {
 };
 
 export default function ApplicationsPage() {
+  const site = useSite();
   const t = useTranslations("dashboard.applications");
   const locale = useLocale();
   const dateFormatter = useMemo(
@@ -126,7 +141,7 @@ export default function ApplicationsPage() {
   useEffect(() => {
     if (userLoading) return;
     if (!user) {
-      setApplications(DEMO_APPLICATIONS);
+      setApplications(site.id === "usa" ? USA_DEMO_APPLICATIONS : DEMO_APPLICATIONS);
       setLoading(false);
       return;
     }
@@ -138,6 +153,7 @@ export default function ApplicationsPage() {
           .from("applications")
           .select("id, company, title, location, apply_url, status, notes, applied_at, updated_at, status_history")
           .eq("user_id", user!.id)
+          .eq("site", site.id)
           .order("updated_at", { ascending: false });
         if (error) {
           // Postgres 42703 = "column does not exist" — happens whenever
@@ -157,6 +173,7 @@ export default function ApplicationsPage() {
               .from("applications")
               .select("id, company, title, location, apply_url, status, notes, applied_at, updated_at")
               .eq("user_id", user!.id)
+              .eq("site", site.id)
               .order("updated_at", { ascending: false });
             if (fallback.error) throw fallback.error;
             if (!cancelled) {
@@ -331,7 +348,7 @@ export default function ApplicationsPage() {
       } else {
         const { data, error } = await supabase
           .from("applications")
-          .insert({ ...payload, user_id: user!.id })
+          .insert({ ...payload, user_id: user!.id, site: site.id })
           .select("id, company, title, location, apply_url, status, notes, applied_at, updated_at, status_history")
           .single();
         if (error) {
@@ -343,7 +360,7 @@ export default function ApplicationsPage() {
           if (error.code === "42703") {
             const retry = await supabase
               .from("applications")
-              .insert({ ...payload, user_id: user!.id })
+              .insert({ ...payload, user_id: user!.id, site: site.id })
               .select("id, company, title, location, apply_url, status, notes, applied_at, updated_at")
               .single();
             if (retry.error) throw retry.error;

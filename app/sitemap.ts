@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
-import { SITE_URL } from "@/lib/seo/site";
+import { getSite } from "@/lib/site/server";
 import { getPublicPages } from "@/lib/seo/publicUrls";
 
 // sitemap.ts is cached at build time by default, which froze the job pages at
@@ -9,17 +9,18 @@ import { getPublicPages } from "@/lib/seo/publicUrls";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = await getPublicPages();
+  const site = await getSite();
+  const pages = await getPublicPages(site);
   return pages.flatMap(({ path, priority, changeFrequency, lastModified }) =>
     routing.locales.map((locale) => ({
-      url: `${SITE_URL}/${locale}${path}`,
+      url: `${site.url}/${locale}${path}`,
       lastModified: new Date(lastModified),
       changeFrequency,
       priority,
       alternates: {
         languages: {
-          ...Object.fromEntries(routing.locales.map((l) => [l, `${SITE_URL}/${l}${path}`])),
-          "x-default": `${SITE_URL}/${routing.defaultLocale}${path}`,
+          ...Object.fromEntries(routing.locales.map((l) => [l, `${site.url}/${l}${path}`])),
+          "x-default": `${site.url}/${routing.defaultLocale}${path}`,
         },
       },
     }))

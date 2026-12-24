@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSite } from "@/lib/site/server";
+import { textForSite } from "@/lib/site/text";
 
 export const runtime = "nodejs";
 
@@ -44,7 +46,7 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const prompt = `You are an expert resume writer for the Gulf, Levant, and wider MEA job market. ${KIND_INSTRUCTIONS[kind]}
+  const prompt = `${textForSite(await getSite(), `You are an expert resume writer for the Gulf, Levant, and wider MEA job market. ${KIND_INSTRUCTIONS[kind]}`)}
 
 Return ONLY the rewritten text — no quotes, no markdown, no commentary, no labels.
 
