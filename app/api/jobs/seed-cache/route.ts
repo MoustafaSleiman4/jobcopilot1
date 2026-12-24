@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
 import { seedGlobalJobCacheOnce } from "@/lib/jobCache";
+import { getSite } from "@/lib/site/server";
+import { crawlUsaJobs } from "@/lib/usaJobCrawler";
 
 export const runtime = "nodejs";
 // Fans out to all 9 locations across up to 3 sources in parallel — give it
 // real headroom rather than risk it getting killed mid-seed.
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 // Manual, ONE-TIME bulk pull to seed public.retrieved_jobs with real volume
 // right away, instead of waiting for the 1-location/day rotation in
@@ -49,6 +51,10 @@ export async function GET(request: NextRequest) {
 
   try {
     const admin = createAdminClient();
+    // On the USA site (or with ?site=usa) the same link updates the USA jobs.
+    if (request.nextUrl.searchParams.get("site") === "usa" || (await getSite()).id === "usa") {
+      return NextResponse.json(await crawlUsaJobs(admin, { force }));
+    }
     const result = await seedGlobalJobCacheOnce(admin, { force, sources });
     return NextResponse.json(result);
   } catch (err) {

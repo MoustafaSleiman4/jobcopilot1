@@ -178,6 +178,11 @@ function rowToJob(row: JobRow): Job {
 const CACHE_PAGE_SIZE = 1000;
 const CACHE_PAGE_CAP = 50;
 
+// The list changes once a day, so a warm server reuses a read for a few minutes
+// instead of transferring thousands of rows for every search.
+const READ_REUSE_MS = 5 * 60_000;
+const recentReads = new Map<string, { at: number; rows: JobRow[] }>();
+
 // Optional server-side pre-filters for getCachedJobs — `location` is a
 // country name (matched the same loose way as the rest of the app: the
 // country itself plus any LOCATION_ALIASES, e.g. "UAE" for "United Arab
@@ -205,15 +210,19 @@ type CachedJobFilters = { site: SiteId; location?: string; industry?: string; wo
  * before.
  */
 export async function getCachedJobs(admin: SupabaseClient, filters: CachedJobFilters): Promise<Job[]> {
-  const rows: JobRow[] = [];
-  for (let page = 0; page < CACHE_PAGE_CAP; page++) {
+  const cacheKey = JSON.stringify([filters.site, filters.location, filters.industry, filters.workType]);
+  const kept = recentReads.get(cacheKey);
+  if (kept && Date.now() - kept.at < READ_REUSE_MS) return kept.rows.map(rowToJob);
+
+  const now = new Date().toISOString();
+  const readPage = async (page: number) => {
     const from = page * CACHE_PAGE_SIZE;
     const to = from + CACHE_PAGE_SIZE - 1;
     let query = admin
       .from("retrieved_jobs")
-      .select("id, title, company, location, apply_url, apply_type, industry, work_type, created_at, ats_platform")
+      .select("id, title, company, location, apply_url, apply_type, industry, work_type, created_at, ats_platform", page === 0 ? { count: "exact" } : undefined)
       .eq("site", filters.site)
-      .gt("expires_at", new Date().toISOString());
+      .gt("expires_at", now);
 
     if (filters.industry) query = query.eq("industry", filters.industry);
     // .in() with a single-element array behaves the same as the old .eq()
@@ -230,11 +239,18 @@ export async function getCachedJobs(admin: SupabaseClient, filters: CachedJobFil
       query = query.or(patterns.map((p) => `location.ilike."${p.replaceAll('"', "")}"`).join(","));
     }
 
-    const { data, error } = await query.range(from, to);
+    // Ordered, or two pages could repeat one row and skip another.
+    return query.order("id").range(from, to);
+  };
 
-    if (error || !data) break;
-    rows.push(...(data as JobRow[]));
-    if (data.length < CACHE_PAGE_SIZE) break; // last page
+  const first = await readPage(0);
+  if (first.error || !first.data) return [];
+  const pages = Math.min(CACHE_PAGE_CAP, Math.ceil((first.count ?? 0) / CACHE_PAGE_SIZE));
+  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, n) => readPage(n + 1)));
+  const rows = [first, ...rest].flatMap((r) => (r.data ?? []) as JobRow[]);
+  if (rest.every((r) => !r.error)) {
+    if (recentReads.size >= 20) recentReads.clear();
+    recentReads.set(cacheKey, { at: Date.now(), rows });
   }
   return rows.map(rowToJob);
 }
