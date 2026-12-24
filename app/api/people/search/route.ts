@@ -53,6 +53,9 @@ export async function GET(request: Request) {
     .or(`full_name.ilike.%${q}%,email.ilike.%${q}%`)
     .neq("id", user.id)
     .eq("hidden_from_discovery", false)
+    // Pro members first ("pro" sorts after "free"), then members with a photo.
+    .order("plan", { ascending: false })
+    .order("avatar_url", { ascending: true, nullsFirst: false })
     .limit(LIMIT);
 
   if (error) {

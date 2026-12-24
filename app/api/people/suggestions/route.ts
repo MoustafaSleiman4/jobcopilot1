@@ -71,9 +71,12 @@ export async function GET() {
   const targetRoles = new Set((me?.target_roles as string[] | null) ?? []);
 
   const { data: profiles, error } = await profileReader()
-    .select("id, full_name, avatar_url, job_title, current_company, country, target_roles, email, phone, show_email, show_phone, created_at")
+    .select("id, full_name, avatar_url, job_title, current_company, country, target_roles, email, phone, show_email, show_phone, created_at, plan")
     .neq("id", user.id)
     .eq("hidden_from_discovery", false)
+    // Same order as the ranking below, so the pool never leaves out a Pro member.
+    .order("plan", { ascending: false })
+    .order("avatar_url", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: false })
     .limit(CANDIDATE_POOL_SIZE);
 
@@ -93,6 +96,7 @@ export async function GET() {
     phone: string | null;
     show_email: boolean | null;
     show_phone: boolean | null;
+    plan: string | null;
   };
 
   const candidatesById = new Map<string, Candidate>();
@@ -106,7 +110,7 @@ export async function GET() {
   const missingMutualIds = Array.from(mutualCountById.keys()).filter((id) => !candidatesById.has(id));
   if (missingMutualIds.length > 0) {
     const { data: extraProfiles } = await profileReader()
-      .select("id, full_name, avatar_url, job_title, current_company, country, target_roles, email, phone, show_email, show_phone")
+      .select("id, full_name, avatar_url, job_title, current_company, country, target_roles, email, phone, show_email, show_phone, plan")
       .in("id", missingMutualIds)
       .eq("hidden_from_discovery", false);
     for (const profile of (extraProfiles ?? []) as Candidate[]) {
@@ -114,7 +118,7 @@ export async function GET() {
     }
   }
 
-  // Ranking: a shared-connections match dominates (weighted heavily enough
+  // Relevance within a group: a shared-connections match dominates (weighted heavily enough
   // that even one mutual connection outranks a plain country/role match,
   // matching how prominently LinkedIn surfaces "N mutual connections" on
   // its own suggestions), then country, then any overlapping target_roles.
@@ -125,7 +129,12 @@ export async function GET() {
     return score;
   }
 
-  const ranked = Array.from(candidatesById.values()).sort((a, b) => scoreOf(b) - scoreOf(a));
+  // Pro with a photo, Pro, photo, everyone else. Relevance orders each group.
+  const groupOf = (p: Candidate) => (p.plan === "pro" ? 2 : 0) + (p.avatar_url ? 1 : 0);
+
+  const ranked = Array.from(candidatesById.values()).sort(
+    (a, b) => groupOf(b) - groupOf(a) || scoreOf(b) - scoreOf(a)
+  );
   const page = ranked.slice(0, LIMIT);
   const pageIds = page.map((p) => p.id);
 
