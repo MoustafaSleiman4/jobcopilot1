@@ -21,14 +21,14 @@ import "../globals.css";
 
 const USA_META = {
   en: {
-    title: "AmericaJobCopilot — Jobs in the USA by State & City | AI Resume Builder",
+    title: "AmericaJobCopilot — Jobs in the USA by State & City | AI Resume",
     description:
-      "Search live job openings across the United States, from New York and Texas to California and Florida. Build an AI-enhanced resume, get matched to real openings and track every application.",
+      "Search live job openings in the USA, from New York and Texas to California and Florida. Build an AI-enhanced resume and track every application.",
   },
   ar: {
-    title: "AmericaJobCopilot — وظائف في أمريكا حسب الولاية والمدينة | سيرة ذاتية بالذكاء الاصطناعي",
+    title: "AmericaJobCopilot — وظائف في أمريكا حسب الولاية والمدينة",
     description:
-      "ابحث عن وظائف شاغرة حقيقية في أنحاء الولايات المتحدة من نيويورك وتكساس إلى كاليفورنيا وفلوريدا. أنشئ سيرة ذاتية بالذكاء الاصطناعي واحصل على وظائف مناسبة وتابع كل طلباتك.",
+      "ابحث عن وظائف حقيقية في أمريكا من نيويورك وتكساس إلى كاليفورنيا وفلوريدا. أنشئ سيرة ذاتية بالذكاء الاصطناعي وتابع كل طلباتك.",
   },
 };
 
@@ -50,11 +50,11 @@ export async function generateMetadata({
   const site = await getSite();
   const usa = site.id === "usa" ? USA_META[isAr ? "ar" : "en"] : null;
   const title = usa?.title ?? (isAr
-    ? "GulfJobCopilot — وظائف في دبي والسعودية وقطر والخليج | سيرة ذاتية بالذكاء الاصطناعي"
-    : "GulfJobCopilot — Jobs in Dubai, Saudi Arabia, Qatar & the Gulf | AI Resume Builder");
+    ? "GulfJobCopilot — وظائف في دبي والسعودية وقطر والخليج"
+    : "GulfJobCopilot — Jobs in Dubai, Saudi Arabia, Qatar & the Gulf");
   const description = usa?.description ?? (isAr
-    ? "ابحث عن وظائف شاغرة حقيقية في دبي والإمارات والسعودية وقطر والكويت والبحرين وعُمان ومصر والأردن ولبنان. أنشئ سيرة ذاتية بالذكاء الاصطناعي واحصل على وظائف مناسبة وقدّم بالعربية أو الإنجليزية."
-    : "Search live job openings in Dubai, the UAE, Saudi Arabia, Qatar, Kuwait, Bahrain, Oman, Egypt, Jordan and Lebanon. Build an AI-enhanced resume, get matched to real openings and apply in Arabic or English.");
+    ? "ابحث عن وظائف شاغرة حقيقية في دبي والإمارات والسعودية وقطر والكويت والبحرين وعُمان ومصر والأردن ولبنان. أنشئ سيرة ذاتية بالذكاء الاصطناعي."
+    : "Search live job openings in Dubai, the UAE, Saudi Arabia, Qatar, Kuwait, Bahrain, Oman, Egypt, Jordan and Lebanon. Build an AI-enhanced resume.");
   const path = `/${locale}`;
 
   return {

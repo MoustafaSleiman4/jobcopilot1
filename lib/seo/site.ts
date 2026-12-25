@@ -30,6 +30,26 @@ export function isSeoLocale(value: string): value is SeoLocale {
   return (LOCALES as readonly string[]).includes(value);
 }
 
+// Search results cut longer ones off, and Bing reports them as errors.
+const MAX_TITLE = 70;
+const MAX_DESCRIPTION = 160;
+
+/** Leaves out the site name, then a closing "(December 2026)", when there is no room. */
+function fitTitle(title: string, siteName: string): string {
+  const full = `${title} | ${siteName}`;
+  if (full.length <= MAX_TITLE) return full;
+  return title.length <= MAX_TITLE ? title : title.replace(/ \([^()]*\d{4}\)$/, "");
+}
+
+/** Ends on a whole sentence where that leaves enough text, otherwise on a whole word. */
+export function fitDescription(text: string): string {
+  if (text.length <= MAX_DESCRIPTION) return text;
+  const cut = text.slice(0, MAX_DESCRIPTION);
+  const sentence = Math.max(...[". ", "؟ ", "? ", "! "].map((end) => cut.lastIndexOf(end)));
+  if (sentence >= 80) return cut.slice(0, sentence + 1);
+  return cut.slice(0, cut.lastIndexOf(" ", MAX_DESCRIPTION - 2)).replace(/[\s,،;:–—-]+$/, "") + "…";
+}
+
 /**
  * Complete per-page metadata (canonical, hreflang, Open Graph, Twitter).
  *
@@ -54,14 +74,15 @@ export function buildPageMetadata(opts: {
   publishedTime?: string;
   modifiedTime?: string;
 }): Metadata {
-  const { site, locale, path, title, description, noindex, type = "website" } = opts;
+  const { site, locale, path, title, noindex, type = "website" } = opts;
+  const description = fitDescription(opts.description);
   const url = `/${locale}${path}`;
   // Setting openGraph here also drops the image Next adds from opengraph-image.tsx.
   const images = [{ url: `/${locale}/opengraph-image`, width: 1200, height: 630 }];
   const socialTitle = opts.socialTitle ?? `${title} | ${site.name}`;
 
   return {
-    title,
+    title: { absolute: fitTitle(title, site.name) },
     description,
     alternates: {
       canonical: url,
