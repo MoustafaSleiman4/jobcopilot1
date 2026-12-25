@@ -135,9 +135,10 @@ export async function getPlaceJobs(site: SiteId, slug: string, terms: string[]):
 
 // Next caches at most 2 MB per entry, so the index is kept in chunks.
 const INDEX_CHUNK_ROWS = 4000;
-// Jobs change about once a day, and the crawls clear JOBS_TAG when they finish.
+// Jobs change about once a day, and the crawls clear jobsTag when they finish.
 const INDEX_REVALIDATE_SECONDS = 6 * 3600;
-export const JOBS_TAG = "jobs-index";
+/** One tag per site, cleared by refreshJobPages(). */
+export const jobsTag = (site: SiteId) => `jobs-index-${site}`;
 // A warm server keeps the parsed index, some 13,000 rows, between requests.
 const INDEX_MEMORY_MS = 15 * 60_000;
 const MAX_INDEX_CHUNKS = 8;
@@ -152,9 +153,8 @@ function cleanTitle(raw: string): string {
 async function fetchIndexChunk(site: SiteId, chunk: number): Promise<LiveJob[]> {
   const admin = createAdminClient();
   const now = new Date().toISOString();
-  const rows: LiveJob[] = [];
   const start = chunk * INDEX_CHUNK_ROWS;
-  for (let from = start; from < start + INDEX_CHUNK_ROWS; from += 1000) {
+  const readPage = async (from: number): Promise<LiveJob[]> => {
     const { data, error } = await admin
       .from("retrieved_jobs")
       .select("id,title,company,location,work_type,industry,created_at")
@@ -165,41 +165,45 @@ async function fetchIndexChunk(site: SiteId, chunk: number): Promise<LiveJob[]> 
       // repeat or go missing between pages.
       .order("id")
       .range(from, from + 999);
+    if (error?.code === "PGRST103") return []; // past the last row
     if (error || !data) throw new Error(`jobs feed query failed: ${error?.message ?? "no data"}`);
-    for (const r of data) {
-      rows.push({
-        id: r.id as string,
-        title: cleanTitle(r.title as string),
-        company: (r.company as string | null) ?? null,
-        location: (r.location as string | null) ?? null,
-        workType: (r.work_type as string | null) ?? null,
-        industry: (r.industry as string | null) ?? null,
-        createdAt: r.created_at as string,
-      });
-    }
-    if (data.length < 1000) break;
-  }
-  return rows;
+    return data.map((r) => ({
+      id: r.id as string,
+      title: cleanTitle(r.title as string),
+      company: (r.company as string | null) ?? null,
+      location: (r.location as string | null) ?? null,
+      workType: (r.work_type as string | null) ?? null,
+      industry: (r.industry as string | null) ?? null,
+      createdAt: r.created_at as string,
+    }));
+  };
+  // The database is far from the server, so the pages are read side by side.
+  const offsets = Array.from({ length: INDEX_CHUNK_ROWS / 1000 }, (_, i) => start + i * 1000);
+  return (await Promise.all(offsets.map(readPage))).flat();
 }
 
-// The arguments are part of the cache key.
-const cachedIndexChunk = unstable_cache(fetchIndexChunk, ["seo-fresh-index-v5"], {
-  revalidate: INDEX_REVALIDATE_SECONDS,
-  tags: [JOBS_TAG],
-});
+const cachedIndexChunk = (site: SiteId, chunk: number) =>
+  unstable_cache(() => fetchIndexChunk(site, chunk), ["seo-fresh-index-v6", site, String(chunk)], {
+    revalidate: INDEX_REVALIDATE_SECONDS,
+    tags: [jobsTag(site)],
+  })();
 
 async function cachedFreshIndex(site: SiteId): Promise<LiveJob[]> {
   const rows: LiveJob[] = [];
   const seen = new Set<string>();
-  for (let chunk = 0; chunk < MAX_INDEX_CHUNKS; chunk++) {
-    const part = await cachedIndexChunk(site, chunk);
+  const chunks: LiveJob[][] = [];
+  // Four at a time, going on only while the feed does.
+  while (chunks.length < MAX_INDEX_CHUNKS && (chunks.at(-1)?.length ?? INDEX_CHUNK_ROWS) === INDEX_CHUNK_ROWS) {
+    const first = chunks.length;
+    chunks.push(...(await Promise.all([0, 1, 2, 3].map((i) => cachedIndexChunk(site, first + i)))));
+  }
+  for (const part of chunks) {
     // Chunks can be cached minutes apart, so a job may have moved between two.
     for (const r of part) {
       if (seen.has(r.id)) continue;
       seen.add(r.id);
       rows.push(r);
     }
-    if (part.length < INDEX_CHUNK_ROWS) break;
   }
   return rows;
 }
@@ -298,11 +302,11 @@ function summarize(site: SiteId, rows: LiveJob[]): IndexSummary {
 
 // Throws when the feed can't be read, so a failure is never cached. Reads past
 // the in-memory copy, which could be from before the update that cleared this.
-const cachedSummary = unstable_cache(
-  async (site: SiteId): Promise<IndexSummary> => summarize(site, await cachedFreshIndex(site)),
-  ["seo-index-summary-v1"],
-  { revalidate: INDEX_REVALIDATE_SECONDS, tags: [JOBS_TAG] }
-);
+const cachedSummary = (site: SiteId): Promise<IndexSummary> =>
+  unstable_cache(async () => summarize(site, await cachedFreshIndex(site)), ["seo-index-summary-v2", site], {
+    revalidate: INDEX_REVALIDATE_SECONDS,
+    tags: [jobsTag(site)],
+  })();
 
 async function getSummary(site: SiteId): Promise<IndexSummary | null> {
   if (!feedConfigured()) return null;

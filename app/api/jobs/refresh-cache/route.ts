@@ -1,8 +1,8 @@
-import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
-import { JOBS_TAG } from "@/lib/seo/liveJobs";
+import { refreshJobPages } from "@/lib/seo/refreshJobPages";
+import { SITES } from "@/lib/site/config";
 import { getSite } from "@/lib/site/server";
 import { crawlUsaJobs } from "@/lib/usaJobCrawler";
 import { refreshGlobalJobCacheIfStale } from "@/lib/jobCache";
@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
     // the main address and refreshes the Gulf ones (USA has its own cron).
     const usa = !isCron && (await getSite()).id === "usa";
     const result = usa ? await crawlUsaJobs(admin) : await refreshGlobalJobCacheIfStale(admin);
-    if ("crawled" in result ? result.crawled : result.refreshed) revalidateTag(JOBS_TAG, { expire: 0 });
+    if ("crawled" in result ? result.crawled : result.refreshed) refreshJobPages(usa ? SITES.usa : SITES.gulf);
     return NextResponse.json(result);
   } catch (err) {
     return NextResponse.json(
