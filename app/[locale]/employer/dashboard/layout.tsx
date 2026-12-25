@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AllMessages from "@/components/AllMessages";
 import { redirect } from "next/navigation";
 import EmployerDashboardShell from "@/components/EmployerDashboardShell";
 import { createClient } from "@/lib/supabase/server";
@@ -58,8 +59,10 @@ export default async function EmployerDashboardLayout({
   }
 
   return (
-    <EmployerDashboardShell companyName={companyName || "Demo Company"} demoMode={!configured}>
-      {children}
-    </EmployerDashboardShell>
+    <AllMessages>
+      <EmployerDashboardShell companyName={companyName || "Demo Company"} demoMode={!configured}>
+        {children}
+      </EmployerDashboardShell>
+    </AllMessages>
   );
 }

@@ -101,7 +101,9 @@ const JOOBLE_CALLS_PER_RUN = 6;
 
 const MAX_PER_COMPANY = 150; // keeps one giant from filling the site
 const LIFETIME_DAYS = 7;
-const STALE_AFTER_HOURS = 20;
+// The morning run follows at least 11 hours after an evening update by hand.
+const STALE_AFTER_HOURS = 10;
+const JOOBLE_AFTER_HOURS = 20;
 const FORCED_AFTER_MINUTES = 30;
 
 type Row = {
@@ -300,10 +302,10 @@ export async function crawlUsaJobs(admin: SupabaseClient, { force = false } = {}
   // Claim the run first (same lock as the Gulf refresh), so two visitors or a
   // visitor and the cron can't both crawl.
   const now = new Date();
-  const dayOld = new Date(now.getTime() - STALE_AFTER_HOURS * 3_600_000).toISOString();
-  const staleBefore = force ? new Date(now.getTime() - FORCED_AFTER_MINUTES * 60_000).toISOString() : dayOld;
+  const staleTime = new Date(now.getTime() - STALE_AFTER_HOURS * 3_600_000).toISOString();
+  const staleBefore = force ? new Date(now.getTime() - FORCED_AFTER_MINUTES * 60_000).toISOString() : staleTime;
   const { data: meta } = await admin.from("job_cache_meta").select("last_refreshed_at").eq("site", "usa").maybeSingle();
-  const joobleDue = !meta?.last_refreshed_at || new Date(meta.last_refreshed_at).toISOString() < dayOld;
+  const joobleDue = !meta?.last_refreshed_at || new Date(meta.last_refreshed_at).getTime() < now.getTime() - JOOBLE_AFTER_HOURS * 3_600_000;
   const { data: claimed, error: claimError } = await admin
     .from("job_cache_meta")
     .update({ last_refreshed_at: now.toISOString() })
@@ -311,7 +313,7 @@ export async function crawlUsaJobs(admin: SupabaseClient, { force = false } = {}
     .or(`last_refreshed_at.is.null,last_refreshed_at.lt.${staleBefore}`)
     .select("site");
   if (claimError) return { crawled: false, reason: claimError.message };
-  if (!claimed?.length) return { crawled: false, reason: force ? `already updated in the last ${FORCED_AFTER_MINUTES} minutes` : "already updated today" };
+  if (!claimed?.length) return { crawled: false, reason: force ? `already updated in the last ${FORCED_AFTER_MINUTES} minutes` : "already updated in the last hours" };
 
   const emptyBoards: string[] = [];
   const crawlBoards = async (name: string, boards: Board[], fetcher: (b: Board) => Promise<Row[]>) => {

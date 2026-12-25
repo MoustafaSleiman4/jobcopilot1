@@ -178,9 +178,9 @@ function rowToJob(row: JobRow): Job {
 const CACHE_PAGE_SIZE = 1000;
 const CACHE_PAGE_CAP = 50;
 
-// The list changes once a day, so a warm server reuses a read for a few minutes
+// The list changes once a day, so a warm server reuses a read for a while
 // instead of transferring thousands of rows for every search.
-const READ_REUSE_MS = 5 * 60_000;
+const READ_REUSE_MS = 20 * 60_000;
 const recentReads = new Map<string, { at: number; rows: JobRow[] }>();
 
 // Optional server-side pre-filters for getCachedJobs — `location` is a

@@ -56,5 +56,6 @@ export async function GET(request: NextRequest) {
     })
   );
   const failed = results.some(([, r]) => r.error);
+  if (failed) console.error("[indexnow] submit failed:", JSON.stringify(results));
   return NextResponse.json(Object.fromEntries(results), { status: failed ? 502 : 200 });
 }

@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import type { SiteId } from "@/lib/site/config";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -18,7 +19,27 @@ export type HomeStats = {
   members: number;
 };
 
+// A few minutes old is fine for these counters, and it saves three database
+// counts on every homepage visit. Throws on failure so that is never cached.
+const cachedHomeStats = unstable_cache(
+  async (site: SiteId): Promise<HomeStats> => {
+    const stats = await readHomeStats(site);
+    if (!stats) throw new Error("home stats unavailable");
+    return stats;
+  },
+  ["home-stats-v1"],
+  { revalidate: 900 }
+);
+
 export async function getHomeStats(site: SiteId): Promise<HomeStats | null> {
+  try {
+    return await cachedHomeStats(site);
+  } catch {
+    return null;
+  }
+}
+
+async function readHomeStats(site: SiteId): Promise<HomeStats | null> {
   try {
     const admin = createAdminClient();
     const nowIso = new Date().toISOString();

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import DashboardShell from "@/components/DashboardShell";
+import AllMessages from "@/components/AllMessages";
 import { createClient } from "@/lib/supabase/server";
 
 // Private area: never index (also blocked in robots.ts).
@@ -40,5 +41,9 @@ export default async function DashboardLayout({
     redirect(`/${locale}/login`);
   }
 
-  return <DashboardShell demoMode={!configured}>{children}</DashboardShell>;
+  return (
+    <AllMessages>
+      <DashboardShell demoMode={!configured}>{children}</DashboardShell>
+    </AllMessages>
+  );
 }

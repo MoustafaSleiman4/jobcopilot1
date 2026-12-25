@@ -1,7 +1,9 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
 import { seedGlobalJobCacheOnce } from "@/lib/jobCache";
+import { JOBS_TAG } from "@/lib/seo/liveJobs";
 import { getSite } from "@/lib/site/server";
 import { crawlUsaJobs } from "@/lib/usaJobCrawler";
 
@@ -53,9 +55,12 @@ export async function GET(request: NextRequest) {
     const admin = createAdminClient();
     // On the USA site (or with ?site=usa) the same link updates the USA jobs.
     if (request.nextUrl.searchParams.get("site") === "usa" || (await getSite()).id === "usa") {
-      return NextResponse.json(await crawlUsaJobs(admin, { force }));
+      const crawl = await crawlUsaJobs(admin, { force });
+      if (crawl.crawled) revalidateTag(JOBS_TAG, { expire: 0 });
+      return NextResponse.json(crawl);
     }
     const result = await seedGlobalJobCacheOnce(admin, { force, sources });
+    if (result.seeded) revalidateTag(JOBS_TAG, { expire: 0 });
     return NextResponse.json(result);
   } catch (err) {
     return NextResponse.json(

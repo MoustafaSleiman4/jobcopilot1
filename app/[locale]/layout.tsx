@@ -4,6 +4,7 @@ import { getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import { routing } from "@/i18n/routing";
+import { publicMessages } from "@/lib/i18n-public";
 import { getSite } from "@/lib/site/server";
 import { SiteProvider } from "@/lib/site/client";
 // Self-hosted fonts (no runtime fetch to Google Fonts required).
@@ -175,7 +176,7 @@ export default async function LocaleLayout({
         />
       </head>
       <body className="antialiased">
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={publicMessages(messages)}>
           <SiteProvider id={site.id}>{children}</SiteProvider>
         </NextIntlClientProvider>
         {/* Vercel Web Analytics (cookieless visitor / page-view counts). The

@@ -135,6 +135,11 @@ export async function getPlaceJobs(site: SiteId, slug: string, terms: string[]):
 
 // Next caches at most 2 MB per entry, so the index is kept in chunks.
 const INDEX_CHUNK_ROWS = 4000;
+// Jobs change about once a day, and the crawls clear JOBS_TAG when they finish.
+const INDEX_REVALIDATE_SECONDS = 6 * 3600;
+export const JOBS_TAG = "jobs-index";
+// A warm server keeps the parsed index, some 13,000 rows, between requests.
+const INDEX_MEMORY_MS = 15 * 60_000;
 const MAX_INDEX_CHUNKS = 8;
 
 /** Some scraped titles carry encoding debris ("Â ", stray control chars). */
@@ -178,7 +183,10 @@ async function fetchIndexChunk(site: SiteId, chunk: number): Promise<LiveJob[]> 
 }
 
 // The arguments are part of the cache key.
-const cachedIndexChunk = unstable_cache(fetchIndexChunk, ["seo-fresh-index-v4"], { revalidate: 3600 });
+const cachedIndexChunk = unstable_cache(fetchIndexChunk, ["seo-fresh-index-v5"], {
+  revalidate: INDEX_REVALIDATE_SECONDS,
+  tags: [JOBS_TAG],
+});
 
 async function cachedFreshIndex(site: SiteId): Promise<LiveJob[]> {
   const rows: LiveJob[] = [];
@@ -198,8 +206,15 @@ async function cachedFreshIndex(site: SiteId): Promise<LiveJob[]> {
 
 /** null = no database configured here. Throws if the feed can't be read. */
 async function readFreshIndex(site: SiteId): Promise<LiveJob[] | null> {
-  return feedConfigured() ? cachedFreshIndex(site) : null;
+  if (!feedConfigured()) return null;
+  const kept = indexInMemory.get(site);
+  if (kept && Date.now() - kept.at < INDEX_MEMORY_MS) return kept.rows;
+  const rows = await cachedFreshIndex(site);
+  indexInMemory.set(site, { at: Date.now(), rows });
+  return rows;
 }
+
+const indexInMemory = new Map<SiteId, { at: number; rows: LiveJob[] }>();
 
 /** Same, but a failed read is just "no data", for optional blocks and links. */
 async function getFreshIndex(site: SiteId): Promise<LiveJob[] | null> {
@@ -216,7 +231,7 @@ async function getFreshIndex(site: SiteId): Promise<LiveJob[] | null> {
  * retry) instead of a 404 or a sitemap missing most of its pages.
  */
 export async function assertFeedReadable(site: SiteId): Promise<void> {
-  await readFreshIndex(site);
+  if (feedConfigured()) await cachedSummary(site);
 }
 
 /** Compile the same ILIKE patterns used in SQL (only % wildcards) to a regex. */
@@ -244,23 +259,72 @@ export async function getComboJobs(site: SiteId, placeSlug: string, categorySlug
   return { total: jobs.length, jobs: jobs.slice(0, 20), latestAt: jobs[0]?.createdAt ?? null };
 }
 
+/**
+ * What the links, the sitemap and the homepage need from the index, as one small
+ * cache entry, so those pages don't have to load and scan every job.
+ */
+type IndexSummary = {
+  combos: { place: string; category: string; total: number; latestAt: string }[];
+  regions: { category: string; total: number; latestAt: string }[];
+  latest: { overall: string | null; places: Record<string, string> };
+  market: MarketSnapshot | null;
+};
+
+function summarize(site: SiteId, rows: LiveJob[]): IndexSummary {
+  const summary: IndexSummary = {
+    combos: [],
+    regions: [],
+    latest: { overall: rows[0]?.createdAt ?? null, places: {} },
+    market: marketSnapshot(site, rows),
+  };
+  for (const place of seoFor(SITES[site]).places) {
+    const inPlace = matchPlace(rows, place);
+    if (inPlace[0]) summary.latest.places[place.slug] = inPlace[0].createdAt;
+    for (const category of ALL_CATEGORIES) {
+      const jobs = inPlace.filter((r) => jobMatches(category, r));
+      if (jobs.length >= MIN_COMBO_JOBS) {
+        summary.combos.push({ place: place.slug, category: category.slug, total: jobs.length, latestAt: jobs[0].createdAt });
+      }
+    }
+  }
+  for (const category of ALL_CATEGORIES) {
+    const jobs = rows.filter((r) => jobMatches(category, r));
+    if (jobs.length >= MIN_COMBO_JOBS) {
+      summary.regions.push({ category: category.slug, total: jobs.length, latestAt: jobs[0].createdAt });
+    }
+  }
+  return summary;
+}
+
+// Throws when the feed can't be read, so a failure is never cached. Reads past
+// the in-memory copy, which could be from before the update that cleared this.
+const cachedSummary = unstable_cache(
+  async (site: SiteId): Promise<IndexSummary> => summarize(site, await cachedFreshIndex(site)),
+  ["seo-index-summary-v1"],
+  { revalidate: INDEX_REVALIDATE_SECONDS, tags: [JOBS_TAG] }
+);
+
+async function getSummary(site: SiteId): Promise<IndexSummary | null> {
+  if (!feedConfigured()) return null;
+  try {
+    return await cachedSummary(site);
+  } catch {
+    return null;
+  }
+}
+
+const categoryBySlug = new Map(ALL_CATEGORIES.map((c) => [c.slug, c]));
+
 /** All (place, category) pairs with enough live jobs to deserve their own page. */
 export async function getIndexableCombos(site: SiteId): Promise<
   { place: Place; category: Category; total: number; latestAt: string }[]
 > {
-  const rows = await getFreshIndex(site);
-  if (!rows) return [];
-  const out: { place: Place; category: Category; total: number; latestAt: string }[] = [];
-  for (const place of seoFor(SITES[site]).places) {
-    const inPlace = matchPlace(rows, place);
-    for (const category of ALL_CATEGORIES) {
-      const jobs = inPlace.filter((r) => jobMatches(category, r));
-      if (jobs.length >= MIN_COMBO_JOBS) {
-        out.push({ place, category, total: jobs.length, latestAt: jobs[0].createdAt });
-      }
-    }
-  }
-  return out;
+  const { getPlace } = seoFor(SITES[site]);
+  return ((await getSummary(site))?.combos ?? []).flatMap((c) => {
+    const place = getPlace(c.place);
+    const category = categoryBySlug.get(c.category);
+    return place && category ? [{ place, category, total: c.total, latestAt: c.latestAt }] : [];
+  });
 }
 
 // Region-wide ("Engineer jobs in the Gulf & Middle East") pages: every fresh job
@@ -275,27 +339,16 @@ export async function getRegionJobs(site: SiteId, categorySlug: string): Promise
 }
 
 export async function getIndexableRegionPages(site: SiteId): Promise<{ category: Category; total: number; latestAt: string }[]> {
-  const rows = await getFreshIndex(site);
-  if (!rows) return [];
-  const out: { category: Category; total: number; latestAt: string }[] = [];
-  for (const category of ALL_CATEGORIES) {
-    const jobs = rows.filter((r) => jobMatches(category, r));
-    if (jobs.length >= MIN_COMBO_JOBS) {
-      out.push({ category, total: jobs.length, latestAt: jobs[0].createdAt });
-    }
-  }
-  return out;
+  return ((await getSummary(site))?.regions ?? []).flatMap((r) => {
+    const category = categoryBySlug.get(r.category);
+    return category ? [{ category, total: r.total, latestAt: r.latestAt }] : [];
+  });
 }
 
 /** Newest job per place, plus the newest overall, for sitemap lastmod. */
 export async function getLatestByPlace(site: SiteId): Promise<{ overall: string | null; places: Map<string, string> }> {
-  const rows = (await getFreshIndex(site)) ?? [];
-  const places = new Map<string, string>();
-  for (const place of seoFor(SITES[site]).places) {
-    const newest = matchPlace(rows, place)[0];
-    if (newest) places.set(place.slug, newest.createdAt);
-  }
-  return { overall: rows[0]?.createdAt ?? null, places };
+  const latest = (await getSummary(site))?.latest;
+  return { overall: latest?.overall ?? null, places: new Map(Object.entries(latest?.places ?? {})) };
 }
 
 // ---------------------------------------------------------------------------
@@ -315,8 +368,11 @@ export type MarketSnapshot = {
 };
 
 export async function getMarketSnapshot(site: SiteId): Promise<MarketSnapshot | null> {
-  const rows = await getFreshIndex(site);
-  if (!rows || rows.length < 50) return null;
+  return (await getSummary(site))?.market ?? null;
+}
+
+function marketSnapshot(site: SiteId, rows: LiveJob[]): MarketSnapshot | null {
+  if (rows.length < 50) return null;
 
   const count = (list: { slug: string; n: number }[]) =>
     list.filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
