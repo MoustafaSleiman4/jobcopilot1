@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   if (!cronSecret || request.headers.get("authorization") !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const result = await crawlUsaJobs(createAdminClient());
+  const result = await crawlUsaJobs(createAdminClient(), { daily: true });
   if (result.crawled) refreshJobPages(SITES.usa);
   return NextResponse.json(result, { status: result.crawled || result.reason.startsWith("already") ? 200 : 502 });
 }
