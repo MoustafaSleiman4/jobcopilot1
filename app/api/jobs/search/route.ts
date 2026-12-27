@@ -371,7 +371,11 @@ export async function GET(request: NextRequest) {
   // UI) so there's nothing to recover by inspecting the response. Filtering
   // by location above still used the real value, so "browse by country"
   // still works for everyone; this only blanks what's shown per-job.
-  const responseJobs = isPro ? scoredJobs : scoredJobs.map((j) => ({ ...j, location: "", applyUrl: "" }));
+  //
+  // AmericaJobCopilot shows both to everyone: its public job pages carry the
+  // apply link too, because Google only lists jobs people can apply to freely.
+  const freeApply = site === "usa";
+  const responseJobs = isPro || freeApply ? scoredJobs : scoredJobs.map((j) => ({ ...j, location: "", applyUrl: "" }));
 
   return NextResponse.json({
     // One page of PAGE_SIZE results starting at `offset` — the client keeps
@@ -384,6 +388,7 @@ export async function GET(request: NextRequest) {
     offset,
     pageSize: PAGE_SIZE,
     isPro,
+    freeApply,
     industries: INDUSTRY_KEYWORDS.map(([name]) => name).concat("Other"),
     locations,
     workTypes: ["remote", "hybrid", "onsite"] satisfies WorkType[],

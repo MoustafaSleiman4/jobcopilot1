@@ -4,6 +4,7 @@ import type { SiteId } from "@/lib/site/config";
 import { SITES } from "@/lib/site/config";
 import { seoFor } from "./forSite";
 import type { Place } from "./places";
+import { hasJobPage } from "./jobPath";
 import { ALL_CATEGORIES, MIN_COMBO_JOBS, jobMatches, type Category } from "./categories";
 
 // Live, real numbers for the public "Jobs in <place>" pages — so each page has
@@ -13,8 +14,8 @@ import { ALL_CATEGORIES, MIN_COMBO_JOBS, jobMatches, type Category } from "./cat
 // this uses the server-only admin client; read-only SELECTs, nothing written).
 //
 // Only title / company / location / work type / industry are exposed. The
-// apply URL is never sent to the page: applying is a Pro feature, and linking
-// straight out would also skip the app.
+// apply URL is never sent to these pages: on the Gulf site applying is a Pro
+// feature, and on the USA one it is on the job's own page (jobPage.ts).
 //
 // Results are cached for an hour (unstable_cache), so a burst of crawler hits
 // costs one query per place per hour rather than one per request.
@@ -27,6 +28,8 @@ export type LiveJob = {
   workType: string | null;
   industry: string | null;
   createdAt: string;
+  /** Has a page of its own, at jobPath(). */
+  page?: true;
 };
 
 export type PlaceJobs = {
@@ -57,7 +60,7 @@ async function fetchPlaceJobs(site: SiteId, terms: string[]): Promise<PlaceJobs>
   const filter = terms.map((t) => `location.ilike."${t.replace(/%/g, "*")}"`).join(",");
   const { data, count, error } = await admin
     .from("retrieved_jobs")
-    .select("id,title,company,location,work_type,industry,created_at", { count: "exact" })
+    .select("id,title,company,location,work_type,industry,created_at,source", { count: "exact" })
     .eq("site", site)
     .gt("expires_at", new Date().toISOString())
     .or(filter)
@@ -104,6 +107,7 @@ async function fetchPlaceJobs(site: SiteId, terms: string[]): Promise<PlaceJobs>
       workType: (row.work_type as string | null) ?? null,
       industry: (row.industry as string | null) ?? null,
       createdAt: row.created_at as string,
+      ...(hasJobPage(site, row.source) && { page: true as const }),
     })),
     industries: [...byIndustry.entries()]
       .sort((a, b) => b[1] - a[1])
@@ -113,7 +117,7 @@ async function fetchPlaceJobs(site: SiteId, terms: string[]): Promise<PlaceJobs>
 }
 
 export async function getPlaceJobs(site: SiteId, slug: string, terms: string[]): Promise<PlaceJobs | null> {
-  const cached = unstable_cache(() => fetchPlaceJobs(site, terms), ["seo-place-jobs-v3", site, slug], {
+  const cached = unstable_cache(() => fetchPlaceJobs(site, terms), ["seo-place-jobs-v4", site, slug], {
     revalidate: 3600,
   });
   // No database configured (local dev, CI) or a failed query: the page falls
@@ -144,7 +148,7 @@ const INDEX_MEMORY_MS = 15 * 60_000;
 const MAX_INDEX_CHUNKS = 8;
 
 /** Some scraped titles carry encoding debris ("Â ", stray control chars). */
-function cleanTitle(raw: string): string {
+export function cleanTitle(raw: string): string {
   return raw.replace(/[\u00c2\u00c3][\u00a0\s]?/g, "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
 }
 
@@ -157,7 +161,7 @@ async function fetchIndexChunk(site: SiteId, chunk: number): Promise<LiveJob[]> 
   const readPage = async (from: number): Promise<LiveJob[]> => {
     const { data, error } = await admin
       .from("retrieved_jobs")
-      .select("id,title,company,location,work_type,industry,created_at")
+      .select("id,title,company,location,work_type,industry,created_at,source")
       .eq("site", site)
       .gt("expires_at", now)
       .order("created_at", { ascending: false })
@@ -175,6 +179,7 @@ async function fetchIndexChunk(site: SiteId, chunk: number): Promise<LiveJob[]> 
       workType: (r.work_type as string | null) ?? null,
       industry: (r.industry as string | null) ?? null,
       createdAt: r.created_at as string,
+      ...(hasJobPage(site, r.source) && { page: true as const }),
     }));
   };
   // The database is far from the server, so the pages are read side by side.
@@ -183,7 +188,7 @@ async function fetchIndexChunk(site: SiteId, chunk: number): Promise<LiveJob[]> 
 }
 
 const cachedIndexChunk = (site: SiteId, chunk: number) =>
-  unstable_cache(() => fetchIndexChunk(site, chunk), ["seo-fresh-index-v6", site, String(chunk)], {
+  unstable_cache(() => fetchIndexChunk(site, chunk), ["seo-fresh-index-v7", site, String(chunk)], {
     revalidate: INDEX_REVALIDATE_SECONDS,
     tags: [jobsTag(site)],
   })();
@@ -329,6 +334,19 @@ export async function getIndexableCombos(site: SiteId): Promise<
     const category = categoryBySlug.get(c.category);
     return place && category ? [{ place, category, total: c.total, latestAt: c.latestAt }] : [];
   });
+}
+
+/** Other open jobs like this one: same field first in the same place, then anywhere. */
+export async function getSimilarJobs(site: SiteId, job: { id: string; industry: string | null; location: string }, limit: number): Promise<LiveJob[]> {
+  const rows = ((await getFreshIndex(site)) ?? []).filter((r) => r.page && r.id !== job.id && r.industry === job.industry);
+  const near = rows.filter((r) => r.location === job.location);
+  return [...near, ...rows.filter((r) => r.location !== job.location)].slice(0, limit);
+}
+
+/** Every job with a page of its own, newest first, posted within the given days. */
+export async function getJobsWithPages(site: SiteId, days: number): Promise<LiveJob[]> {
+  const since = new Date(Date.now() - days * 86_400_000).toISOString();
+  return ((await readFreshIndex(site)) ?? []).filter((r) => r.page && new Date(r.createdAt).toISOString() >= since);
 }
 
 // Region-wide ("Engineer jobs in the Gulf & Middle East") pages: every fresh job

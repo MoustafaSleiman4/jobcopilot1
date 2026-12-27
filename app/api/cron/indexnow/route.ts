@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SITES, type Site } from "@/lib/site/config";
 import { getPublicPages, pageUrls } from "@/lib/seo/publicUrls";
+import { getJobsWithPages } from "@/lib/seo/liveJobs";
+import { jobPath } from "@/lib/seo/jobPath";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -11,9 +13,11 @@ export const maxDuration = 60;
 const INDEXNOW_KEY = "a3526d689ac7f95cd43474ca10da1bfa";
 
 async function submit(site: Site, since: number): Promise<{ submitted: number; error?: string }> {
-  const urlList = (await getPublicPages(site))
+  const pages = (await getPublicPages(site))
     .filter((p) => new Date(p.lastModified).getTime() >= since)
     .flatMap((p) => pageUrls(site, p.path));
+  const jobs = (await getJobsWithPages(site.id, WINDOW_DAYS)).map((job) => `${site.url}/en${jobPath(job)}`);
+  const urlList = [...pages, ...jobs];
   if (urlList.length === 0) return { submitted: 0 };
 
   const res = await fetch("https://api.indexnow.org/indexnow", {
@@ -23,7 +27,7 @@ async function submit(site: Site, since: number): Promise<{ submitted: number; e
       host: new URL(site.url).host,
       key: INDEXNOW_KEY,
       keyLocation: `${site.url}/${INDEXNOW_KEY}.txt`,
-      urlList, // the protocol allows 10,000 per call; a site has well under 1,000
+      urlList, // the protocol allows 10,000 per call; a site has around 2,000
     }),
   });
   // 200 = accepted, 202 = accepted while the key is being verified.
@@ -31,7 +35,8 @@ async function submit(site: Site, since: number): Promise<{ submitted: number; e
 }
 
 // Two days, so one missed daily run doesn't lose a change.
-const WINDOW_MS = 2 * 24 * 60 * 60 * 1000;
+const WINDOW_DAYS = 2;
+const WINDOW_MS = WINDOW_DAYS * 24 * 60 * 60 * 1000;
 
 export async function GET(request: NextRequest) {
   // Unlike the other crons this refuses to run without CRON_SECRET: an open

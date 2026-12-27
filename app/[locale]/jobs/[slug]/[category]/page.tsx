@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import JobList from "@/components/seo/JobList";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import { getSite } from "@/lib/site/server";
@@ -145,16 +146,7 @@ export default async function ComboPage({ params }: { params: Promise<Params> })
           <section className="mt-10" aria-labelledby="latest">
             <h2 id="latest" className="text-2xl font-bold text-foreground">{t.latest}</h2>
             <p className="mt-1 text-xs text-foreground/50">{ui.liveNote}</p>
-            <ul className="mt-4 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-              {combo.jobs.map((job) => (
-                <li key={job.id} className="px-5 py-4">
-                  <p dir="auto" className="text-sm font-semibold text-foreground">{job.title}</p>
-                  <p dir="auto" className="mt-0.5 text-xs text-foreground/60">
-                    {[job.company, placeName].filter(Boolean).join(" · ")}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <JobList jobs={combo.jobs} place={placeName} />
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link href="/signup" className="rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
                 {t.cta}

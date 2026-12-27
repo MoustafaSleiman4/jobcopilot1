@@ -49,6 +49,14 @@
   "pricing": {
     "employerBanner": {
       "subtitle": "Post jobs for free and reach candidates across the United States."
+    },
+    "free": {
+      "features": [
+        "1 resume",
+        "1 free AI resume enhancement",
+        "Search every job and apply on the company's site",
+        "Community support"
+      ]
     }
   },
   "auth": {
@@ -115,7 +123,9 @@
         "West Virginia": "West Virginia",
         "Wisconsin": "Wisconsin",
         "Wyoming": "Wyoming"
-      }
+      },
+      "limitedTitle": "Get more from every application",
+      "limitedBody": "You can search and apply for free. Pro adds AI cover letters for every job, bulk apply, the application tracker and Auto Apply."
     },
     "autoApply": {
       "applicantProfile": {
@@ -150,6 +160,9 @@
           "3": {
             "q": "Which locations does AmericaJobCopilot cover?",
             "a": "All 50 states and Washington, D.C., plus remote jobs open to people in the United States. Looking for work in the Gulf or the Middle East? Use GulfJobCopilot with the same account."
+          },
+          "1": {
+            "a": "Yes. The Free plan lets you build one resume, run one free AI resume enhancement, search every job and apply on the company's own site at no cost, with no credit card. Pro unlocks unlimited resumes, one-click apply, Auto Apply, cover letters, reports, and more."
           }
         }
       },
@@ -157,6 +170,13 @@
         "items": {
           "0": {
             "a": "We combine employer postings from our Employer portal with openings from US company career pages and public job boards, refreshed daily, and match them against your resume and search filters."
+          },
+          "1": {
+            "a": "Try broadening your keywords, or clearing location or industry filters. Matching is based on what's actually in your resume, so make sure it lists the skills and job titles you're targeting."
+          },
+          "2": {
+            "q": "Can I apply without Pro?",
+            "a": "Yes. Every job shows its location and a link to the employer's own application page, for free accounts too. Pro adds the tools around it: one-click and bulk apply, AI cover letters, the application tracker and Auto Apply."
           }
         }
       },
@@ -164,6 +184,13 @@
         "items": {
           "0": {
             "a": "Create a free employer account from \"For employers,\" complete your company profile, and post your first job. It'll be visible to job seekers across the country."
+          }
+        }
+      },
+      "6": {
+        "items": {
+          "0": {
+            "a": "Free gives you one resume, one AI enhancement, and free applying on company sites. Pro ($9.99/month or $99.90/year) unlocks unlimited resumes and AI enhancement, one-click apply, Auto Apply, AI cover letters, the application tracker, certification recommendations, reports, and priority support."
           }
         }
       }

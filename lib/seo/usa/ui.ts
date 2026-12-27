@@ -19,6 +19,7 @@ export const USA_UI: Record<SeoLocale, Partial<SeoUi>> = {
     allCountries: "All states & cities",
     homeBrowseTitle: "Browse jobs by state",
     homeBrowseSubtitle: "See what is hiring in each state and how to tailor your application.",
+    freeNote: "Searching, applying on the employer's own site and building your resume are free. One-click apply and cover letters are part of Pro.",
   },
   ar: {
     jobsHubTitle: "وظائف أمريكا حسب الولاية والمدينة",
@@ -36,5 +37,6 @@ export const USA_UI: Record<SeoLocale, Partial<SeoUi>> = {
     allCountries: "كل الولايات والمدن",
     homeBrowseTitle: "تصفّح الوظائف حسب الولاية",
     homeBrowseSubtitle: "تعرّف على من يوظّف في كل ولاية وكيف تخصّص طلبك.",
+    freeNote: "البحث والتقديم على موقع صاحب العمل وإنشاء السيرة الذاتية مجانية. أما التقديم بضغطة واحدة وخطابات التقديم فضمن اشتراك Pro.",
   },
 };

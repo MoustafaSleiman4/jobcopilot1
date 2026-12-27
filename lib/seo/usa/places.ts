@@ -1,4 +1,5 @@
 import type { Place, PlaceCopy } from "../places";
+import { MORE_STATES } from "./moreStates";
 import { usCityTerms, usStateTerms } from "@/lib/usLocations";
 
 // "Jobs in <state / city>" pages for AmericaJobCopilot. Same rules as the Gulf
@@ -6,8 +7,8 @@ import { usCityTerms, usStateTerms } from "@/lib/usLocations";
 // no salary figures or legal rules, since those change. States use kind
 // "country" (the top level of the jobs section) and cities hang off them.
 
-type Pair = [name: string, note: string];
-type Copy = { intro: string; sectors: Pair[]; tip: string; q: string; a: string };
+export type Pair = [name: string, note: string];
+export type Copy = { intro: string; sectors: Pair[]; tip: string; q: string; a: string };
 
 const TIPS = {
   en: [
@@ -39,8 +40,8 @@ function build(name: string, locale: "en" | "ar", c: Copy): PlaceCopy {
         ? { q: `How often are the ${name} listings updated?`, a: "Every day. Openings come from company career pages and job boards, and jobs that are no longer published drop off within about a week." }
         : { q: `كم مرة تُحدَّث وظائف ${name}؟`, a: "يوميًا. تأتي الوظائف من صفحات التوظيف لدى الشركات ومواقع التوظيف، وتختفي الوظائف التي لم تعد منشورة خلال أسبوع تقريبًا." },
       en
-        ? { q: `Is it free to search jobs in ${name}?`, a: "Yes. Browsing and building your resume are free. Applying through AmericaJobCopilot is part of Pro." }
-        : { q: `هل البحث عن وظائف في ${name} مجاني؟`, a: "نعم. التصفح وإنشاء السيرة الذاتية مجانيان، أما التقديم عبر AmericaJobCopilot فهو ضمن اشتراك Pro." },
+        ? { q: `Is it free to search jobs in ${name}?`, a: "Yes. Searching, applying on the employer's own site and building your resume are free. One-click apply, cover letters and Auto Apply are part of Pro." }
+        : { q: `هل البحث عن وظائف في ${name} مجاني؟`, a: "نعم. البحث والتقديم على موقع صاحب العمل وإنشاء السيرة الذاتية مجانية. أما التقديم بضغطة واحدة وخطابات التقديم والتقديم التلقائي فهي ضمن اشتراك Pro." },
     ],
   };
 }
@@ -333,6 +334,7 @@ export const USA_PLACES: Place[] = [
       tip: "يهتم كثير من أصحاب العمل في بورتلاند بالدراجات والنقل العام والعمل الهجين، فاذكر كيف ستصل أو الأيام التي تفضلها.",
       q: "هل مدينة فانكوفر في ولاية واشنطن جزء من سوق بورتلاند؟", a: "نعم. تقع على الضفة المقابلة للنهر ويتنقل كثيرون بينهما، لكن ضريبة الدخل تختلف بين واشنطن وأوريغون.",
     }),
+  ...MORE_STATES.map((s) => state(...s)),
   city("new-york-city", "new-york", "New York", "New York City", "مدينة نيويورك", ["New York", "New York City", "Brooklyn", "Manhattan", "Queens", "Bronx"],
     {
       intro: "New York City hires in almost every field, but finance, media, fashion, healthcare, law and technology stand out. Competition is strong, so a targeted application to a smaller firm often gets further than a hundred quick ones to famous names.",

@@ -14,6 +14,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { detectAtsPlatform } from "@/lib/atsPlatform";
 import { inferIndustry, inferWorkType } from "@/lib/jobSources";
+import { employmentTypeOf, salaryOf, type Salary } from "@/lib/seo/jobPage";
 import { US_STATE_NAMES, normalizeUsLocation } from "@/lib/usLocations";
 
 type Board = [slug: string, company: string];
@@ -115,6 +116,8 @@ type Row = {
   /** Real posting date. Missing for Jooble when it doesn't give one. */
   posted_at: string | null;
   hint: string;
+  /** Full text, only from boards that can't be asked for a single job later. */
+  details?: { html: string; employment_type: string | null; salary: Salary | null };
 };
 
 async function getJson<T>(url: string, init?: RequestInit): Promise<T | null> {
@@ -190,20 +193,31 @@ type AshbyJob = {
   workplaceType?: string;
   jobUrl?: string;
   publishedAt?: string;
+  descriptionHtml?: string;
+  employmentType?: string;
+  compensation?: { summaryComponents?: { compensationType?: string; interval?: string; currencyCode?: string | null; minValue?: number | null; maxValue?: number | null }[] };
 };
 
 async function ashby([slug, company]: Board): Promise<Row[]> {
-  const data = await getJson<{ jobs?: AshbyJob[] }>(`https://api.ashbyhq.com/posting-api/job-board/${slug}`);
+  const data = await getJson<{ jobs?: AshbyJob[] }>(`https://api.ashbyhq.com/posting-api/job-board/${slug}?includeCompensation=true`);
   return (data?.jobs ?? []).flatMap((j) => {
     const a = j.address?.postalAddress;
     const structured = [a?.addressLocality, a?.addressRegion, a?.addressCountry].filter(Boolean).join(", ");
     const raw = [j.location ?? "", ...(j.secondaryLocations ?? []).map((l) => l.location ?? "")].join(" | ");
     const location = normalizeUsLocation(raw) ?? normalizeUsLocation(structured);
     if (j.isListed === false || !location || !j.title || !j.jobUrl || !j.id) return [];
+    const pay = j.compensation?.summaryComponents?.find((c) => c.compensationType === "Salary");
     return [{
       source: "ashby", source_job_id: `usa-as-${slug}-${j.id}`, title: j.title, company, location,
       apply_url: j.jobUrl, posted_at: isoDate(j.publishedAt),
       hint: `${raw} ${j.isRemote ? "remote" : ""} ${j.workplaceType ?? ""}`,
+      details: j.descriptionHtml
+        ? {
+            html: j.descriptionHtml,
+            employment_type: employmentTypeOf(j.employmentType?.replace(/([a-z])([A-Z])/g, "$1 $2")),
+            salary: salaryOf(pay?.minValue, pay?.maxValue, pay?.currencyCode, pay?.interval ?? ""),
+          }
+        : undefined,
     }];
   });
 }
@@ -291,7 +305,34 @@ function industryOf(r: Row): string {
 
 export type CrawlResult =
   | { crawled: false; reason: string }
-  | { crawled: true; found: number; stored: number; bySource: Record<string, number>; emptyBoards: string[]; errors: string[] };
+  | { crawled: true; found: number; stored: number; closed: number; bySource: Record<string, number>; emptyBoards: string[]; errors: string[] };
+
+/**
+ * Takes down jobs their employer has closed, instead of leaving them up for the
+ * rest of their week. Only for boards that answered: a board that failed or came
+ * back empty says nothing about its jobs.
+ */
+async function removeClosed(admin: SupabaseClient, found: Row[], renewedUntil: string): Promise<number> {
+  const open = new Set(found.map((r) => r.source_job_id));
+  const boardOf = (id: string) => id.replace(/-(\d+|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$/, "");
+  const boards = new Set(found.filter((r) => r.source !== "jooble").map((r) => boardOf(r.source_job_id)));
+  const closed: string[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin
+      .from("retrieved_jobs")
+      .select("id,source_job_id")
+      .eq("site", "usa")
+      .neq("source", "jooble")
+      .lt("expires_at", renewedUntil)
+      .order("id")
+      .range(from, from + 999);
+    if (error || !data) return 0;
+    for (const r of data) if (boards.has(boardOf(r.source_job_id)) && !open.has(r.source_job_id)) closed.push(r.id);
+    if (data.length < 1000) break;
+  }
+  for (let i = 0; i < closed.length; i += 100) await admin.from("retrieved_jobs").delete().in("id", closed.slice(i, i + 100));
+  return closed.length;
+}
 
 /**
  * force: a person asked for it (the seed link), so the last crawl only has to be
@@ -374,11 +415,21 @@ export async function crawlUsaJobs(admin: SupabaseClient, { force = false, daily
     }
   }
   await admin.from("retrieved_jobs").delete().eq("site", "usa").lt("expires_at", now.toISOString());
+  const closed = await removeClosed(admin, found, expires_at);
+
+  // Only what isn't there yet: the texts hardly ever change after publishing.
+  const texts = rows.flatMap((r) => (r.details ? [{ apply_url: r.apply_url, ...r.details }] : []));
+  for (let i = 0; i < texts.length; i += 200) {
+    const { error } = await admin
+      .from("job_details").upsert(texts.slice(i, i + 200), { onConflict: "apply_url", ignoreDuplicates: true });
+    if (error) errors.push(`job_details: ${error.message}`);
+  }
 
   return {
     crawled: true,
     found: found.length,
     stored,
+    closed,
     bySource: { greenhouse: gh.length, lever: lv.length, ashby: as.length, jooble: jo.length },
     emptyBoards,
     errors,

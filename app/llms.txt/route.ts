@@ -24,7 +24,7 @@ Free accounts can build a resume and browse jobs. Pro ($9.99/month or $99.90/yea
 
 > AmericaJobCopilot is a bilingual (English/Arabic) job-search platform for people looking for work in the United States. It brings job openings from many sources into one place and adds an AI resume builder, cover letters, an application tracker and a career assistant.
 
-Free accounts can build a resume and browse jobs. Pro ($9.99/month or $99.90/year) adds applying through AmericaJobCopilot, cover letters, reports, certifications and auto-apply.
+Anyone can browse jobs and apply on the employer's own site for free, and free accounts can build a resume. Pro ($9.99/month or $99.90/year) adds one-click apply, cover letters, reports, certifications and auto-apply.
 
 ## Main pages
 - [Home (English)](${SITES.usa.url}/en)
@@ -36,6 +36,7 @@ Free accounts can build a resume and browse jobs. Pro ($9.99/month or $99.90/yea
 
 ## Sitemap
 - [sitemap.xml](${SITES.usa.url}/sitemap.xml)
+- [sitemap-jobs.xml](${SITES.usa.url}/sitemap-jobs.xml): every open job
 `,
 };
 

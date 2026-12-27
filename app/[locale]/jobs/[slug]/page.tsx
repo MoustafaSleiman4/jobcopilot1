@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import JobList from "@/components/seo/JobList";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import { getSite } from "@/lib/site/server";
@@ -149,18 +150,7 @@ export default async function PlacePage({ params }: { params: Promise<Params> })
                 {ui.latestOpenings(placeName)}
               </h2>
               <p className="mt-1 text-xs text-foreground/50">{ui.liveNote}</p>
-              <ul className="mt-4 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-                {live!.jobs.map((job) => (
-                  <li key={job.id} className="px-5 py-4">
-                    <p dir="auto" className="text-sm font-semibold text-foreground">
-                      {job.title}
-                    </p>
-                    <p dir="auto" className="mt-0.5 text-xs text-foreground/60">
-                      {[job.company, job.location].filter(Boolean).join(" · ")}
-                    </p>
-                  </li>
-                ))}
-              </ul>
+              <JobList jobs={live!.jobs} />
               <p className="mt-3 text-sm text-foreground/70">
                 <Link href="/signup" className="font-semibold text-emerald-700 hover:underline">
                   {ui.seeMatches}

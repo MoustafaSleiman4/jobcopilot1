@@ -20,6 +20,6 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         "/api/",
       ],
     },
-    sitemap: `${site.url}/sitemap.xml`,
+    sitemap: [`${site.url}/sitemap.xml`, ...(site.id === "usa" ? [`${site.url}/sitemap-jobs.xml`] : [])],
   };
 }
