@@ -153,7 +153,7 @@ async function greenhouse([slug, company]: Board): Promise<Row[]> {
     if (!location || !j.title || !j.absolute_url) return [];
     return [{
       source: "greenhouse", source_job_id: `usa-gh-${slug}-${j.id}`, title: j.title,
-      company: j.company_name?.trim() || company, location,
+      company: j.company_name?.replace(/^(employment|career|job) opportunities at /i, "").trim() || company, location,
       apply_url: j.absolute_url, posted_at: isoDate(j.first_published ?? j.updated_at), hint: raw,
     }];
   });
