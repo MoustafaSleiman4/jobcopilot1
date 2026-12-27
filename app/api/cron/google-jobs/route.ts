@@ -18,6 +18,7 @@ const NEW_WITHIN_DAYS = 45;
 /** So one employer with a big update doesn't take the whole day's limit. */
 const MAX_PER_COMPANY = 8;
 const AT_ONCE = 5;
+const OWNER_EMAILS = ["moustafa_sleiman@hotmail.com", "moustafa_sleiman1@hotmail.com"];
 
 type Notice = { id: string; url: string };
 
@@ -91,7 +92,7 @@ export async function GET(request: NextRequest) {
 async function isOwner(): Promise<boolean> {
   try {
     const { data } = await (await createClient()).auth.getUser();
-    return !!data.user?.email_confirmed_at && data.user.email === (process.env.ADMIN_NOTIFICATION_EMAIL || "moustafa_sleiman@hotmail.com");
+    return !!data.user?.email_confirmed_at && OWNER_EMAILS.includes(data.user.email ?? "");
   } catch {
     return false;
   }
