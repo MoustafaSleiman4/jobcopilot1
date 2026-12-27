@@ -48,6 +48,11 @@ export type PlaceJobs = {
 const LATEST_LIMIT = 20;
 const SCAN_LIMIT = 1000; // rows scanned to build the industry breakdown
 
+/** Jobs with a page of their own before the rest, so the lists link to them. Keeps the order otherwise. */
+function pagesFirst<T extends { page?: boolean }>(jobs: T[]): T[] {
+  return [...jobs.filter((j) => j.page), ...jobs.filter((j) => !j.page)];
+}
+
 function feedConfigured(): boolean {
   return !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
 }
@@ -99,7 +104,7 @@ async function fetchPlaceJobs(site: SiteId, terms: string[]): Promise<PlaceJobs>
     hybrid,
     scanned: data.length,
     latestAt: (data[0]?.created_at as string | undefined) ?? null,
-    jobs: data.slice(0, LATEST_LIMIT).map((row) => ({
+    jobs: pagesFirst(data.map((row) => ({ ...row, page: hasJobPage(site, row.source) }))).slice(0, LATEST_LIMIT).map((row) => ({
       id: row.id as string,
       title: cleanTitle(row.title as string),
       company: (row.company as string | null) ?? null,
@@ -117,7 +122,7 @@ async function fetchPlaceJobs(site: SiteId, terms: string[]): Promise<PlaceJobs>
 }
 
 export async function getPlaceJobs(site: SiteId, slug: string, terms: string[]): Promise<PlaceJobs | null> {
-  const cached = unstable_cache(() => fetchPlaceJobs(site, terms), ["seo-place-jobs-v4", site, slug], {
+  const cached = unstable_cache(() => fetchPlaceJobs(site, terms), ["seo-place-jobs-v5", site, slug], {
     revalidate: 3600,
   });
   // No database configured (local dev, CI) or a failed query: the page falls
@@ -265,7 +270,7 @@ export async function getComboJobs(site: SiteId, placeSlug: string, categorySlug
   const rows = await getFreshIndex(site);
   if (!rows) return null;
   const jobs = matchPlace(rows, place).filter((r) => jobMatches(category, r));
-  return { total: jobs.length, jobs: jobs.slice(0, 20), latestAt: jobs[0]?.createdAt ?? null };
+  return { total: jobs.length, jobs: pagesFirst(jobs).slice(0, LATEST_LIMIT), latestAt: jobs[0]?.createdAt ?? null };
 }
 
 /**
@@ -357,7 +362,7 @@ export async function getRegionJobs(site: SiteId, categorySlug: string): Promise
   const rows = await getFreshIndex(site);
   if (!rows) return null;
   const jobs = rows.filter((r) => jobMatches(category, r));
-  return { total: jobs.length, jobs: jobs.slice(0, 20), latestAt: jobs[0]?.createdAt ?? null };
+  return { total: jobs.length, jobs: pagesFirst(jobs).slice(0, LATEST_LIMIT), latestAt: jobs[0]?.createdAt ?? null };
 }
 
 export async function getIndexableRegionPages(site: SiteId): Promise<{ category: Category; total: number; latestAt: string }[]> {
