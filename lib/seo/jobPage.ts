@@ -58,7 +58,9 @@ export function salaryOf(min: unknown, max: unknown, currency: unknown, interval
 
 /** null = the employer took the job down. Throws when the board can't be reached. */
 async function getBoardJob<T>(url: string): Promise<T | null> {
-  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8_000) });
+  const ask = (ms: number) => fetch(url, { cache: "no-store", signal: AbortSignal.timeout(ms) });
+  // A board now and then hangs on one request and answers the next at once.
+  const res = await ask(4_000).catch(() => ask(8_000));
   if (res.status === 404 || res.status === 410) return null;
   if (!res.ok) throw new Error(`job board answered ${res.status}`);
   return (await res.json()) as T;
