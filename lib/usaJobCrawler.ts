@@ -418,7 +418,13 @@ export async function crawlUsaJobs(admin: SupabaseClient, { force = false, daily
   const closed = await removeClosed(admin, found, expires_at);
 
   // Only what isn't there yet: the texts hardly ever change after publishing.
-  const texts = rows.flatMap((r) => (r.details ? [{ apply_url: r.apply_url, ...r.details }] : []));
+  const have = new Set<string>();
+  for (let from = 0; ; from += 1000) {
+    const { data } = await admin.from("job_details").select("apply_url").order("apply_url").range(from, from + 999);
+    data?.forEach((d) => have.add(d.apply_url));
+    if (!data || data.length < 1000) break;
+  }
+  const texts = rows.flatMap((r) => (r.details && !have.has(r.apply_url) ? [{ apply_url: r.apply_url, ...r.details }] : []));
   for (let i = 0; i < texts.length; i += 200) {
     const { error } = await admin
       .from("job_details").upsert(texts.slice(i, i + 200), { onConflict: "apply_url", ignoreDuplicates: true });
