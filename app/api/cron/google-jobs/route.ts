@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { DAILY_LIMIT, accessToken, indexingAccount, notify } from "@/lib/googleIndexing";
+import { DAILY_LIMIT, accessToken, indexingAccount, notify, verifyOwnership } from "@/lib/googleIndexing";
 import { getJobsWithPages } from "@/lib/seo/liveJobs";
 import { jobPath } from "@/lib/seo/jobPath";
 import { SITES } from "@/lib/site/config";
@@ -61,6 +61,7 @@ export async function GET(request: NextRequest) {
       .map((job) => ({ id: job.id, url: `${site.url}/en${jobPath(job)}` }));
 
     const token = await accessToken(account);
+    if (sentRows.length === 0) await verifyOwnership(token, site.url); // first run only
     const removed = await send(closed, async (n) => {
       await notify(token, n.url, "URL_DELETED");
       await admin.from("google_job_notices").update({ removed_at: new Date().toISOString() }).eq("job_id", n.id);

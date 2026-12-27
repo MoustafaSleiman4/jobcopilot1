@@ -27,7 +27,7 @@ export async function accessToken(account: ServiceAccount): Promise<string> {
   const encode = (part: object) => Buffer.from(JSON.stringify(part)).toString("base64url");
   const claims = {
     iss: account.client_email,
-    scope: "https://www.googleapis.com/auth/indexing",
+    scope: "https://www.googleapis.com/auth/indexing https://www.googleapis.com/auth/siteverification",
     aud: "https://oauth2.googleapis.com/token",
     iat: now,
     exp: now + 3600,
@@ -55,4 +55,28 @@ export async function notify(token: string, url: string, type: "URL_UPDATED" | "
   if (res.ok) return;
   const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
   throw new Error(`Google answered ${res.status}: ${body.error?.message ?? "no details"}`);
+}
+
+/**
+ * Makes the service account an owner of the site, which the Indexing API requires.
+ * Search Console's "Add user" refuses new service accounts ("email not found", a
+ * bug Google has confirmed), so the account proves ownership itself with a file in
+ * public/. The file's name is not a secret; the error says which one is missing.
+ */
+export async function verifyOwnership(token: string, siteUrl: string): Promise<void> {
+  const site = { type: "SITE", identifier: `${siteUrl}/` };
+  const call = async (path: string, body: object) => {
+    const res = await fetch(`https://www.googleapis.com/siteVerification/v1/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(20_000),
+    });
+    const json = (await res.json().catch(() => ({}))) as { token?: string; error?: { message?: string } };
+    return { ok: res.ok, status: res.status, token: json.token, message: json.error?.message ?? "no details" };
+  };
+  const done = await call("webResource?verificationMethod=FILE", { site });
+  if (done.ok) return;
+  const file = await call("token", { site, verificationMethod: "FILE" });
+  throw new Error(`Google could not verify the site (${done.status}: ${done.message}); it looks for public/${file.token ?? `? (${file.message})`}`);
 }
