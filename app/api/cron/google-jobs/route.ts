@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import { DAILY_LIMIT, accessToken, indexingAccount, notify, verifyOwnership } from "@/lib/googleIndexing";
 import { getJobsWithPages } from "@/lib/seo/liveJobs";
 import { jobPath } from "@/lib/seo/jobPath";
@@ -22,7 +23,8 @@ type Notice = { id: string; url: string };
 
 export async function GET(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret || request.headers.get("authorization") !== `Bearer ${cronSecret}`) {
+  const isCron = !!cronSecret && request.headers.get("authorization") === `Bearer ${cronSecret}`;
+  if (!isCron && !(await isOwner())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
@@ -82,6 +84,16 @@ export async function GET(request: NextRequest) {
     const message = err instanceof Error ? err.message : "failed";
     console.error("[google-jobs]", message);
     return NextResponse.json({ error: message }, { status: 502 });
+  }
+}
+
+/** The site's owner, signed in, may start a run by opening the link. The daily limit still holds. */
+async function isOwner(): Promise<boolean> {
+  try {
+    const { data } = await (await createClient()).auth.getUser();
+    return !!data.user?.email_confirmed_at && data.user.email === (process.env.ADMIN_NOTIFICATION_EMAIL || "moustafa_sleiman@hotmail.com");
+  } catch {
+    return false;
   }
 }
 
