@@ -10,8 +10,8 @@ import JsonLd from "@/components/seo/JsonLd";
 import { getSite } from "@/lib/site/server";
 import { seoFor } from "@/lib/seo/forSite";
 import { getJobPage, type JobPage } from "@/lib/seo/jobPage";
-import { jobPath } from "@/lib/seo/jobPath";
-import { getSimilarJobs } from "@/lib/seo/liveJobs";
+import { employerSlug, jobPath } from "@/lib/seo/jobPath";
+import { getEmployers, getSimilarJobs } from "@/lib/seo/liveJobs";
 import { type SeoLocale, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
 
 // One job in the United States, with the employer's full text and a free link to
@@ -33,6 +33,7 @@ const T = {
     ctaButton: "Build my resume free",
     similar: "Similar jobs",
     more: "More jobs",
+    atCompany: (c: string) => `Jobs at ${c}`,
   },
   ar: {
     apply: "التقديم على موقع الشركة",
@@ -47,6 +48,7 @@ const T = {
     ctaButton: "أنشئ سيرتي مجانًا",
     similar: "وظائف مشابهة",
     more: "المزيد من الوظائف",
+    atCompany: (c: string) => `وظائف ${c}`,
   },
 };
 
@@ -135,7 +137,8 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
   const t = T[locale];
   const { absoluteUrl, places, ui: allUi } = seoFor(site);
   const ui = allUi[locale];
-  const similar = await getSimilarJobs(site.id, job, 8);
+  const [similar, employers] = await Promise.all([getSimilarJobs(site.id, job, 8), getEmployers(site.id)]);
+  const employerPage = employers.find((e) => e.slug === employerSlug(job.company));
   const first = placesOf(job.location)[0];
   const [cityName, stateName] = first.includes(", ") ? first.split(", ") : [null, first];
   const state = places.find((p) => p.kind === "country" && p.name.en.replace(/ State$/, "") === stateName);
@@ -190,7 +193,12 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
             <h1 dir="auto" className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">{job.title}</h1>
             <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-foreground/70">
               <li className="flex items-center gap-1.5 font-semibold text-foreground">
-                <Building2 size={15} aria-hidden="true" /> {job.company}
+                <Building2 size={15} aria-hidden="true" />{" "}
+                {employerPage ? (
+                  <Link href={`/jobs/company/${employerPage.slug}`} className="hover:text-emerald-700 hover:underline">{job.company}</Link>
+                ) : (
+                  job.company
+                )}
               </li>
               <li className="flex items-center gap-1.5">
                 <MapPin size={15} aria-hidden="true" /> {placesOf(job.location).join(" · ")}
@@ -235,6 +243,11 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
           )}
 
           <nav className="mt-8 flex flex-wrap gap-2" aria-label={t.more}>
+            {employerPage && (
+              <Link href={`/jobs/company/${employerPage.slug}`} className="rounded-full border border-border px-4 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50">
+                {t.atCompany(employerPage.name)}
+              </Link>
+            )}
             {[city, state].map((p) => p && (
               <Link key={p.slug} href={`/jobs/${p.slug}`} className="rounded-full border border-border px-4 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50">
                 {p[locale].h1}

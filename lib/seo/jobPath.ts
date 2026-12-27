@@ -9,6 +9,13 @@ function slugify(text: string): string {
   return text.normalize("NFKD").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
+/** Employer name as people search it: "DoorDash USA" is DoorDash, "Gusto, Inc." is Gusto. */
+export function employerName(company: string): string {
+  return company.replace(/,?\s+(?:inc|llc|ltd|corp|corporation|usa)\.?$/i, "").trim();
+}
+
+export const employerSlug = (company: string) => slugify(employerName(company));
+
 /** Locale-less path of a job's own page. Only the 12 characters at the end identify it. */
 export function jobPath(job: { id: string; title: string; company: string | null }): string {
   const words = slugify(`${job.title} ${job.company ?? ""}`).slice(0, 80).replace(/-+$/, "");

@@ -53,7 +53,8 @@ export default async function Footer() {
           <nav aria-label={ui.footerJobs}>
             <p className={headingClass}>{ui.footerJobs}</p>
             <ul className="mt-3 space-y-2">
-              {countries.map((c) => (
+              {/* The biggest ones; the jobs page has them all. */}
+              {countries.slice(0, 15).map((c) => (
                 <li key={c.slug}>
                   <Link href={`/jobs/${c.slug}`} className={linkClass}>
                     {c.name[locale]}
@@ -65,6 +66,13 @@ export default async function Footer() {
                   {ui.allCountries}
                 </Link>
               </li>
+              {site.id === "usa" && (
+                <li>
+                  <Link href="/jobs/companies" className={`${linkClass} font-semibold`}>
+                    {locale === "ar" ? "الوظائف حسب الشركة" : "Jobs by company"}
+                  </Link>
+                </li>
+              )}
             </ul>
           </nav>
 

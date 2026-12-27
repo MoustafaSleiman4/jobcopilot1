@@ -19,6 +19,8 @@ export const USA_UI: Record<SeoLocale, Partial<SeoUi>> = {
     allCountries: "All states & cities",
     homeBrowseTitle: "Browse jobs by state",
     homeBrowseSubtitle: "See what is hiring in each state and how to tailor your application.",
+    latestOpenings: (p) => `Latest openings in ${p}`,
+    liveOpenings: (n) => `${n.toLocaleString("en-US")} live openings right now`,
     freeNote: "Searching, applying on the employer's own site and building your resume are free. One-click apply and cover letters are part of Pro.",
   },
   ar: {

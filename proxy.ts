@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 
 const handleI18nRouting = createMiddleware(routing);
@@ -18,6 +18,16 @@ const handleI18nRouting = createMiddleware(routing);
  * cookies onto the response) in the same pass as the i18n routing.
  */
 export async function proxy(request: NextRequest) {
+  // Search engines still know old addresses without a language, like /jobs/oman.
+  // They send no language of their own, so they get one permanent answer and can
+  // move what they know to the real page. Visitors keep language detection.
+  const { pathname } = request.nextUrl;
+  if (/^\/(jobs|guides|pricing|help|signup)(\/|$)/.test(pathname) && !request.headers.get("accept-language") && !request.cookies.has("NEXT_LOCALE")) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${routing.defaultLocale}${pathname}`;
+    return NextResponse.redirect(url, 308);
+  }
+
   const response = handleI18nRouting(request);
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

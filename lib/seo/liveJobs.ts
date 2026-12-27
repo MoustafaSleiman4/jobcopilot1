@@ -4,7 +4,7 @@ import type { SiteId } from "@/lib/site/config";
 import { SITES } from "@/lib/site/config";
 import { seoFor } from "./forSite";
 import type { Place } from "./places";
-import { hasJobPage } from "./jobPath";
+import { employerName, employerSlug, hasJobPage } from "./jobPath";
 import { ALL_CATEGORIES, MIN_COMBO_JOBS, jobMatches, type Category } from "./categories";
 
 // Live, real numbers for the public "Jobs in <place>" pages — so each page has
@@ -282,7 +282,11 @@ type IndexSummary = {
   regions: { category: string; total: number; latestAt: string }[];
   latest: { overall: string | null; places: Record<string, string> };
   market: MarketSnapshot | null;
+  employers: Employer[];
 };
+
+/** An employer whose jobs have pages of their own, so its page has something to list. */
+export type Employer = { slug: string; name: string; total: number; latestAt: string };
 
 function summarize(site: SiteId, rows: LiveJob[]): IndexSummary {
   const summary: IndexSummary = {
@@ -290,7 +294,17 @@ function summarize(site: SiteId, rows: LiveJob[]): IndexSummary {
     regions: [],
     latest: { overall: rows[0]?.createdAt ?? null, places: {} },
     market: marketSnapshot(site, rows),
+    employers: [],
   };
+  const employers = new Map<string, Employer>();
+  for (const r of rows) {
+    if (!r.page || !r.company) continue;
+    const slug = employerSlug(r.company);
+    const known = employers.get(slug);
+    if (known) known.total++;
+    else employers.set(slug, { slug, name: employerName(r.company), total: 1, latestAt: r.createdAt });
+  }
+  summary.employers = [...employers.values()].filter((e) => e.slug && e.total >= MIN_COMBO_JOBS).sort((a, b) => b.total - a.total);
   for (const place of seoFor(SITES[site]).places) {
     const inPlace = matchPlace(rows, place);
     if (inPlace[0]) summary.latest.places[place.slug] = inPlace[0].createdAt;
@@ -313,7 +327,7 @@ function summarize(site: SiteId, rows: LiveJob[]): IndexSummary {
 // Throws when the feed can't be read, so a failure is never cached. Reads past
 // the in-memory copy, which could be from before the update that cleared this.
 const cachedSummary = (site: SiteId): Promise<IndexSummary> =>
-  unstable_cache(async () => summarize(site, await cachedFreshIndex(site)), ["seo-index-summary-v2", site], {
+  unstable_cache(async () => summarize(site, await cachedFreshIndex(site)), ["seo-index-summary-v3", site], {
     revalidate: INDEX_REVALIDATE_SECONDS,
     tags: [jobsTag(site)],
   })();
@@ -339,6 +353,25 @@ export async function getIndexableCombos(site: SiteId): Promise<
     const category = categoryBySlug.get(c.category);
     return place && category ? [{ place, category, total: c.total, latestAt: c.latestAt }] : [];
   });
+}
+
+/** Employers with a page of their own, biggest first. None on a site without job pages. */
+export async function getEmployers(site: SiteId): Promise<Employer[]> {
+  return (await getSummary(site))?.employers ?? [];
+}
+
+/** One employer's open jobs, newest first, with where and in what they are. */
+export async function getEmployerJobs(site: SiteId, slug: string) {
+  const jobs = ((await getFreshIndex(site)) ?? []).filter((r) => r.page && r.company && employerSlug(r.company) === slug);
+  if (!jobs.length) return null;
+  const places = seoFor(SITES[site]).places
+    .map((place) => ({ place, total: matchPlace(jobs, place).length }))
+    .filter((p) => p.total > 0)
+    .sort((a, b) => b.total - a.total);
+  const fields = ALL_CATEGORIES.map((category) => ({ category, total: jobs.filter((r) => jobMatches(category, r)).length }))
+    .filter((f) => f.total > 0)
+    .sort((a, b) => b.total - a.total);
+  return { name: employerName(jobs[0].company!), jobs, places, fields, latestAt: jobs[0].createdAt };
 }
 
 /** Other open jobs like this one: same field first in the same place, then anywhere. */

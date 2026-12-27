@@ -125,6 +125,11 @@ export default async function JobsHubPage({ params }: { params: Promise<{ locale
           )}
 
           <p className="mt-10 text-sm text-foreground/70">
+            {site.id === "usa" && (
+              <Link href="/jobs/companies" className="me-6 font-semibold text-emerald-700 hover:underline">
+                {locale === "ar" ? "الوظائف حسب الشركة" : "Browse jobs by company"}
+              </Link>
+            )}
             <Link href="/jobs/market" className="font-semibold text-emerald-700 hover:underline">
               {site.id === "usa"
                 ? locale === "ar" ? "لمحة عن التوظيف في أمريكا" : "US hiring snapshot"

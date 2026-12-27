@@ -1,5 +1,6 @@
 import type { Place, PlaceCopy } from "../places";
 import { MORE_STATES } from "./moreStates";
+import { MORE_CITIES } from "./moreCities";
 import { usCityTerms, usStateTerms } from "@/lib/usLocations";
 
 // "Jobs in <state / city>" pages for AmericaJobCopilot. Same rules as the Gulf
@@ -582,4 +583,5 @@ export const USA_PLACES: Place[] = [
       tip: "لوظائف الولاية والجامعة نماذج تقديم خاصة وتستغرق وقتًا أطول، فقدّم لها مبكرًا وواصل البحث في الوقت نفسه.",
       q: "هل كولومبوس مكان جيد لبدء المسيرة المهنية؟", a: "نعم. يستقطب كثير من أصحاب العمل الخريجين هنا، وتكلفة المعيشة أقل من المدن الساحلية الكبرى.",
     }),
+  ...MORE_CITIES.map((c) => city(...c)),
 ];

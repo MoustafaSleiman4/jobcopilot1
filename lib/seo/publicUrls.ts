@@ -6,6 +6,7 @@ import {
   assertFeedReadable,
   getIndexableCombos,
   getIndexableRegionPages,
+  getEmployers,
   getLatestByPlace, getMarketSnapshot,
 } from "./liveJobs";
 
@@ -30,11 +31,12 @@ export type PublicPage = {
 export async function getPublicPages(site: Site): Promise<PublicPage[]> {
   const { places, guides } = seoFor(site);
   await assertFeedReadable(site.id);
-  const [combos, regionPages, latest, market] = await Promise.all([
+  const [combos, regionPages, latest, market, employers] = await Promise.all([
     getIndexableCombos(site.id),
     getIndexableRegionPages(site.id),
     getLatestByPlace(site.id),
     getMarketSnapshot(site.id), // null (and its page a 404) until there are enough jobs
+    getEmployers(site.id),
   ]);
   const written = lastChanged();
   const feed = lastChanged(latest.overall);
@@ -60,6 +62,13 @@ export async function getPublicPages(site: Site): Promise<PublicPage[]> {
       priority: 0.6,
       changeFrequency: "daily" as const,
       lastModified: lastChanged(c.latestAt),
+    })),
+    ...(employers.length ? [{ path: "/jobs/companies", priority: 0.7, changeFrequency: "daily" as const, lastModified: feed }] : []),
+    ...employers.map((e) => ({
+      path: `/jobs/company/${e.slug}`,
+      priority: 0.6,
+      changeFrequency: "daily" as const,
+      lastModified: lastChanged(e.latestAt),
     })),
     { path: "/guides", priority: 0.7, changeFrequency: "monthly", lastModified: written },
     ...guides.map((g) => ({

@@ -4,11 +4,12 @@ import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JobList from "@/components/seo/JobList";
+import { employerSlug } from "@/lib/seo/jobPath";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import { getSite } from "@/lib/site/server";
 import { seoFor } from "@/lib/seo/forSite";
-import { getPlaceJobs, getIndexableCombos } from "@/lib/seo/liveJobs";
+import { getEmployers, getPlaceJobs, getIndexableCombos } from "@/lib/seo/liveJobs";
 import { buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
 
 type Params = { locale: string; slug: string };
@@ -29,11 +30,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     const title =
       locale === "ar"
         ? `${copy.h1} – ${n} وظيفة شاغرة (${when})`
-        : `${copy.h1} – ${n} Open Roles (${when})`;
+        : `${copy.h1} – ${n} ${site.id === "usa" ? "Open Roles" : "Vacancies"} (${when})`;
     const description =
       locale === "ar"
         ? `${n} وظيفة شاغرة في ${place.name.ar} محدّثة ${when}${fields ? ` في مجالات مثل ${fields}` : ""}. تصفّح الوظائف حسب المجال وأعدّ سيرتك الذاتية بالذكاء الاصطناعي.`
-        : `${n} live job openings in ${place.name.en}, updated ${when}${fields ? ` — hiring in ${fields} and more` : ""}. Browse by field, see top employers and build an AI-enhanced resume.`;
+        : `${n} ${site.id === "usa" ? "live job openings" : "job vacancies and opportunities"} in ${place.name.en}, updated ${when}${fields ? ` — hiring in ${fields} and more` : ""}. Browse by field, see top employers and build an AI-enhanced resume.`;
     return buildPageMetadata({ site, locale, path: `/jobs/${place.slug}`, title, description });
   }
   return buildPageMetadata({
@@ -60,6 +61,7 @@ export default async function PlacePage({ params }: { params: Promise<Params> })
   const children = place.kind === "country" ? citiesOf(place.slug) : [];
 
   const live = await getPlaceJobs(site.id, place.slug, place.terms);
+  const employerPages = new Set((await getEmployers(site.id)).map((e) => e.slug));
   const showLive = !!live && live.total >= 3;
   const fieldLinks = (await getIndexableCombos(site.id)).filter((c) => c.place.slug === place.slug);
 
@@ -174,7 +176,13 @@ export default async function PlacePage({ params }: { params: Promise<Params> })
                         dir="auto"
                         className="rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground/70"
                       >
-                        {c.name} · {c.count}
+                        {employerPages.has(employerSlug(c.name)) ? (
+                          <Link href={`/jobs/company/${employerSlug(c.name)}`} className="hover:text-emerald-700 hover:underline">
+                            {c.name} · {c.count}
+                          </Link>
+                        ) : (
+                          `${c.name} · ${c.count}`
+                        )}
                       </li>
                     ))}
                   </ul>

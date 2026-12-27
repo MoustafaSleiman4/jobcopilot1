@@ -16,7 +16,7 @@ type Params = { locale: string; slug: string; category: string };
 
 const T = {
   en: {
-    title: (c: string, p: string, n: number, when: string) => `${c} Jobs in ${p} – ${n} Open Roles (${when})`,
+    title: (c: string, p: string, n: number, when: string, usa: boolean) => `${c} Jobs in ${p} – ${n} ${usa ? "Open Roles" : "Vacancies"} (${when})`,
     h1: (c: string, p: string) => `${c} jobs in ${p}`,
     desc: (c: string, p: string, n: number) =>
       `Browse ${n} current ${c} openings in ${p} on GulfJobCopilot, then build an ATS-ready CV and get matched to roles that fit.`,
@@ -30,7 +30,7 @@ const T = {
     free: "Browsing and building your resume are free. Applying through GulfJobCopilot is part of Pro.",
   },
   ar: {
-    title: (c: string, p: string, n: number, when: string) => `وظائف ${c} في ${p} – ${n} وظيفة شاغرة (${when})`,
+    title: (c: string, p: string, n: number, when: string, _usa: boolean) => `وظائف ${c} في ${p} – ${n} وظيفة شاغرة (${when})`,
     h1: (c: string, p: string) => `وظائف ${c} في ${p}`,
     desc: (c: string, p: string, n: number) =>
       `تصفّح ${n} وظيفة حالية في ${c} في ${p} عبر GulfJobCopilot، ثم أنشئ سيرة ذاتية متوافقة مع أنظمة التتبع واحصل على وظائف تناسبك.`,
@@ -70,7 +70,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     site,
     locale,
     path: `/jobs/${place.slug}/${cat.slug}`,
-    title: t.title(cat.name[locale], place.name[locale], combo.total, monthYear(locale)),
+    title: t.title(cat.name[locale], place.name[locale], combo.total, monthYear(locale), site.id === "usa"),
     description: t.desc(cat.name[locale], place.name[locale], combo.total),
   });
 }
@@ -152,7 +152,7 @@ export default async function ComboPage({ params }: { params: Promise<Params> })
                 {t.cta}
               </Link>
             </div>
-            <p className="mt-3 text-xs text-foreground/60">{t.free}</p>
+            <p className="mt-3 text-xs text-foreground/60">{site.id === "usa" ? ui.freeNote : t.free}</p>
           </section>
 
           <section className="mt-12" aria-labelledby="tips">

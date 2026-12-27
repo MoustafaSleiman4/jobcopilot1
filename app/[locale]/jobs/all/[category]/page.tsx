@@ -17,7 +17,7 @@ type Params = { locale: string; category: string };
 
 const T = {
   en: {
-    title: (c: string, n: number, when: string) => `${c} Jobs in the Gulf – ${n} Open Roles (${when})`,
+    title: (c: string, n: number, when: string) => `${c} Jobs in the Gulf – ${n} Vacancies (${when})`,
     h1: (c: string) => `${c} jobs in the Gulf & Middle East`,
     desc: (c: string, n: number) =>
       `Browse ${n} current ${c} openings across Saudi Arabia, the UAE, Qatar, Kuwait, Bahrain, Oman, Egypt, Jordan and Lebanon, then build an ATS-ready CV on GulfJobCopilot.`,
@@ -155,7 +155,7 @@ export default async function RegionPage({ params }: { params: Promise<Params> }
                 {t.cta}
               </Link>
             </div>
-            <p className="mt-3 text-xs text-foreground/60">{t.free}</p>
+            <p className="mt-3 text-xs text-foreground/60">{site.id === "usa" ? ui.freeNote : t.free}</p>
           </section>
 
           {byPlace.length > 0 && (
