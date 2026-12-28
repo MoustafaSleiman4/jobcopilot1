@@ -234,10 +234,8 @@ export default async function HomePage({
   // listings pulled live from public.retrieved_jobs (see
   // app/api/jobs/showcase and components/JobsShowcase.tsx), meant to
   // visually sell the site's actual scale ("thousands of real jobs")
-  // to a first-time visitor rather than just asserting it in copy.
-  // On the Gulf site this is the very first thing on the page, above the hero's
-  // headline — so it's the first thing a visitor sees, not something
-  // that requires scrolling past the hero to find.
+  // to a first-time visitor rather than just asserting it in copy. Sits below
+  // the hero, so it never pushes the sign-up button off a phone screen.
   const showcase = (
     <section className="relative overflow-hidden bg-background py-6 sm:py-8">
       {/* Subtle animated gradient mesh behind the live job feed strip —
@@ -285,7 +283,7 @@ export default async function HomePage({
   );
 
   // Hero — flat, neutral surface (no gradient/pattern/orbs/confetti/
-  // skyline). The product's own substance (real job counts above,
+  // skyline). The product's own substance (real job counts,
   // the feature list and social stats below) carries the page now,
   // not decorative motion.
   const hero = (
@@ -296,7 +294,7 @@ export default async function HomePage({
           <UsaSkyline className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-28 w-full max-w-6xl text-emerald-600 opacity-10 sm:h-44" />
         </>
       )}
-      <div className={`relative mx-auto max-w-4xl px-6 text-center ${site.id === "usa" ? "pt-7 pb-28 sm:pt-12 sm:pb-48" : "py-14 sm:py-20"}`}>
+      <div className={`relative mx-auto max-w-4xl px-6 text-center ${site.id === "usa" ? "pt-7 pb-28 sm:pt-12 sm:pb-48" : "py-10 sm:py-16"}`}>
         {site.id === "usa" && (
           <UsaFlag className="mx-auto mb-4 h-12 w-auto rounded-md shadow-md ring-1 ring-black/10 sm:h-20" label="Flag of the United States" />
         )}
@@ -363,9 +361,10 @@ export default async function HomePage({
       <Navbar />
 
       <main className="flex-1">
-        {/* On a phone the showcase fills the first screen, so on AmericaJobCopilot
-            the headline and its sign-up button come before it. */}
-        {site.id === "usa" ? <>{hero}{showcase}</> : <>{showcase}{hero}</>}
+        {/* The headline and its sign-up button first: on a phone the showcase
+            alone fills the first screen. */}
+        {hero}
+        {showcase}
 
         {/* How it works */}
         <section className="bg-surface py-20">
