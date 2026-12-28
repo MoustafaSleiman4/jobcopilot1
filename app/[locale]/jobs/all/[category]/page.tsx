@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JobList from "@/components/seo/JobList";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
-import { MIN_SERVE_JOBS, getCategory } from "@/lib/seo/categories";
+import { MIN_SERVE_JOBS, getCategory, mergedInto } from "@/lib/seo/categories";
 import { assertFeedReadable, getIndexableCombos, getIndexableRegionPages, getRegionJobs } from "@/lib/seo/liveJobs";
 import type { Site } from "@/lib/site/config";
 import { getSite } from "@/lib/site/server";
@@ -68,6 +68,8 @@ async function load(params: Promise<Params>) {
   const cat = getCategory(category);
   if (!cat || !isSeoLocale(locale)) return null;
   const site = await getSite();
+  const merged = mergedInto(site.id, cat.slug);
+  if (merged) permanentRedirect(`/${locale}/jobs/all/${merged}`);
   await assertFeedReadable(site.id);
   const region = await getRegionJobs(site.id, category);
   if (!region) return null; // no database configured

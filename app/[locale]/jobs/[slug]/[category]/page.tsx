@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -8,7 +8,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import { getSite } from "@/lib/site/server";
 import { seoFor, withBrand } from "@/lib/seo/forSite";
-import { MIN_SERVE_JOBS, getCategory } from "@/lib/seo/categories";
+import { MIN_SERVE_JOBS, getCategory, mergedInto } from "@/lib/seo/categories";
 import { assertFeedReadable, getComboJobs, getIndexableCombos } from "@/lib/seo/liveJobs";
 import { buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
 
@@ -51,6 +51,8 @@ async function load(params: Promise<Params>) {
   const place = seoFor(site).getPlace(slug);
   const cat = getCategory(category);
   if (!place || !cat || !isSeoLocale(locale)) return null;
+  const merged = mergedInto(site.id, cat.slug);
+  if (merged) permanentRedirect(`/${locale}/jobs/${place.slug}/${merged}`);
   await assertFeedReadable(site.id);
   const combo = await getComboJobs(site.id, slug, category);
   if (!combo) return null; // no database configured

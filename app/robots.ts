@@ -18,6 +18,9 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         "/*/employer/dashboard",
         "/*/employer/onboarding",
         "/api/",
+        // Page data for clicks inside the site, not pages: see i18n/navigation.tsx.
+        "/*?_rsc=",
+        "/*&_rsc=",
       ],
     },
     sitemap: [`${site.url}/sitemap.xml`, ...(site.id === "usa" ? [`${site.url}/sitemap-jobs.xml`] : [])],

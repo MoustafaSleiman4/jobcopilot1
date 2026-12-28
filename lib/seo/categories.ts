@@ -1,3 +1,4 @@
+import type { SiteId } from "@/lib/site/config";
 import type { SeoLocale } from "./site";
 
 // Job fields used for the "<field> jobs in <place>" pages. `industry` is the
@@ -287,6 +288,18 @@ export const ROLES: Category[] = [
 export const ALL_CATEGORIES: Category[] = [...CATEGORIES, ...ROLES].filter(
   (c, i, all) => all.findIndex((x) => x.slug === c.slug) === i
 );
+
+/**
+ * Roles that list almost the same jobs as a field on AmericaJobCopilot (over 80%
+ * shared), where Google left out both pages of the pair. The role's address leads
+ * to the field's page. The Gulf site keeps both: its pages are already ranked.
+ */
+const SAME_AS_USA: Record<string, string> = { hr: "human-resources", "customer-service": "customer-support" };
+
+/** The slug to use instead, when this one has no page of its own on the site. */
+export const mergedInto = (site: SiteId, slug: string): string | undefined => (site === "usa" ? SAME_AS_USA[slug] : undefined);
+
+export const categoriesOf = (site: SiteId): Category[] => ALL_CATEGORIES.filter((c) => !mergedInto(site, c.slug));
 
 const titleRegexes = new Map<string, RegExp>();
 function titleRegex(source: string): RegExp {

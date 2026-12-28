@@ -26,6 +26,8 @@ export type PublicPage = {
    * report every page as changed on every crawl.
    */
   lastModified: string;
+  /** A list of job titles, which are English on AmericaJobCopilot in both languages. */
+  list?: true;
 };
 
 export async function getPublicPages(site: Site): Promise<PublicPage[]> {
@@ -53,12 +55,14 @@ export async function getPublicPages(site: Site): Promise<PublicPage[]> {
     })),
     ...regionPages.map((r) => ({
       path: `/jobs/all/${r.category.slug}`,
+      list: true as const,
       priority: 0.7,
       changeFrequency: "daily" as const,
       lastModified: lastChanged(r.latestAt),
     })),
     ...combos.map((c) => ({
       path: `/jobs/${c.place.slug}/${c.category.slug}`,
+      list: true as const,
       priority: 0.6,
       changeFrequency: "daily" as const,
       lastModified: lastChanged(c.latestAt),
@@ -66,6 +70,7 @@ export async function getPublicPages(site: Site): Promise<PublicPage[]> {
     ...(employers.length ? [{ path: "/jobs/companies", priority: 0.7, changeFrequency: "daily" as const, lastModified: feed }] : []),
     ...employers.map((e) => ({
       path: `/jobs/company/${e.slug}`,
+      list: true as const,
       priority: 0.6,
       changeFrequency: "daily" as const,
       lastModified: lastChanged(e.latestAt),
@@ -84,6 +89,15 @@ export async function getPublicPages(site: Site): Promise<PublicPage[]> {
   ];
 }
 
-export function pageUrls(site: Site, path: string): string[] {
-  return routing.locales.map((l) => `${site.url}/${l}${path}`);
+/**
+ * The languages a page is announced in. On AmericaJobCopilot the Arabic copy of a
+ * job list shows the same English job titles under Arabic headings, and Google spent its visits on
+ * those and then left them out. They stay open to visitors, just not announced.
+ */
+export function pageLocales(site: Site, page: PublicPage) {
+  return site.id === "usa" && page.list ? (["en"] as const) : routing.locales;
+}
+
+export function pageUrls(site: Site, page: PublicPage): string[] {
+  return pageLocales(site, page).map((l) => `${site.url}/${l}${page.path}`);
 }

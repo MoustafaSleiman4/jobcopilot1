@@ -15,23 +15,27 @@ const INDEXNOW_KEY = "a3526d689ac7f95cd43474ca10da1bfa";
 async function submit(site: Site, since: number): Promise<{ submitted: number; error?: string }> {
   const pages = (await getPublicPages(site))
     .filter((p) => new Date(p.lastModified).getTime() >= since)
-    .flatMap((p) => pageUrls(site, p.path));
+    .flatMap((p) => pageUrls(site, p));
   const jobs = (await getJobsWithPages(site.id, WINDOW_DAYS)).map((job) => `${site.url}/en${jobPath(job)}`);
   const urlList = [...pages, ...jobs];
   if (urlList.length === 0) return { submitted: 0 };
 
-  const res = await fetch("https://api.indexnow.org/indexnow", {
-    method: "POST",
-    headers: { "Content-Type": "application/json; charset=utf-8" },
-    body: JSON.stringify({
-      host: new URL(site.url).host,
-      key: INDEXNOW_KEY,
-      keyLocation: `${site.url}/${INDEXNOW_KEY}.txt`,
-      urlList, // the protocol allows 10,000 per call; a site has around 2,000
-    }),
+  const body = JSON.stringify({
+    host: new URL(site.url).host,
+    key: INDEXNOW_KEY,
+    keyLocation: `${site.url}/${INDEXNOW_KEY}.txt`,
+    urlList, // the protocol allows 10,000 per call; a site has around 2,000
   });
-  // 200 = accepted, 202 = accepted while the key is being verified.
-  return res.ok ? { submitted: urlList.length } : { submitted: 0, error: `IndexNow answered ${res.status}` };
+  // Bing also directly: Webmaster Tools never showed what came in through the shared address.
+  const answers = await Promise.all(
+    ["https://api.indexnow.org/indexnow", "https://www.bing.com/indexnow"].map(async (url) => {
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" }, body });
+      // 200 = accepted, 202 = accepted while the key is being verified.
+      return res.ok ? null : `${new URL(url).host} answered ${res.status}`;
+    })
+  );
+  const error = answers.filter(Boolean).join(", ");
+  return error ? { submitted: 0, error } : { submitted: urlList.length };
 }
 
 // Two days, so one missed daily run doesn't lose a change.

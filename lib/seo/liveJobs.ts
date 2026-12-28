@@ -5,7 +5,7 @@ import { SITES } from "@/lib/site/config";
 import { seoFor } from "./forSite";
 import type { Place } from "./places";
 import { employerName, employerSlug, hasJobPage } from "./jobPath";
-import { ALL_CATEGORIES, MIN_COMBO_JOBS, jobMatches, type Category } from "./categories";
+import { ALL_CATEGORIES, MIN_COMBO_JOBS, categoriesOf, jobMatches, type Category } from "./categories";
 
 // Live, real numbers for the public "Jobs in <place>" pages — so each page has
 // genuinely fresh, place-specific content that changes as the jobs feed does,
@@ -308,14 +308,14 @@ function summarize(site: SiteId, rows: LiveJob[]): IndexSummary {
   for (const place of seoFor(SITES[site]).places) {
     const inPlace = matchPlace(rows, place);
     if (inPlace[0]) summary.latest.places[place.slug] = inPlace[0].createdAt;
-    for (const category of ALL_CATEGORIES) {
+    for (const category of categoriesOf(site)) {
       const jobs = inPlace.filter((r) => jobMatches(category, r));
       if (jobs.length >= MIN_COMBO_JOBS) {
         summary.combos.push({ place: place.slug, category: category.slug, total: jobs.length, latestAt: jobs[0].createdAt });
       }
     }
   }
-  for (const category of ALL_CATEGORIES) {
+  for (const category of categoriesOf(site)) {
     const jobs = rows.filter((r) => jobMatches(category, r));
     if (jobs.length >= MIN_COMBO_JOBS) {
       summary.regions.push({ category: category.slug, total: jobs.length, latestAt: jobs[0].createdAt });
@@ -327,7 +327,7 @@ function summarize(site: SiteId, rows: LiveJob[]): IndexSummary {
 // Throws when the feed can't be read, so a failure is never cached. Reads past
 // the in-memory copy, which could be from before the update that cleared this.
 const cachedSummary = (site: SiteId): Promise<IndexSummary> =>
-  unstable_cache(async () => summarize(site, await cachedFreshIndex(site)), ["seo-index-summary-v3", site], {
+  unstable_cache(async () => summarize(site, await cachedFreshIndex(site)), ["seo-index-summary-v4", site], {
     revalidate: INDEX_REVALIDATE_SECONDS,
     tags: [jobsTag(site)],
   })();
@@ -368,7 +368,7 @@ export async function getEmployerJobs(site: SiteId, slug: string) {
     .map((place) => ({ place, total: matchPlace(jobs, place).length }))
     .filter((p) => p.total > 0)
     .sort((a, b) => b.total - a.total);
-  const fields = ALL_CATEGORIES.map((category) => ({ category, total: jobs.filter((r) => jobMatches(category, r)).length }))
+  const fields = categoriesOf(site).map((category) => ({ category, total: jobs.filter((r) => jobMatches(category, r)).length }))
     .filter((f) => f.total > 0)
     .sort((a, b) => b.total - a.total);
   return { name: employerName(jobs[0].company!), jobs, places, fields, latestAt: jobs[0].createdAt };
@@ -438,7 +438,7 @@ function marketSnapshot(site: SiteId, rows: LiveJob[]): MarketSnapshot | null {
     list.filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
 
   const placeCounts = seoFor(SITES[site]).places.map((p) => ({ slug: p.slug, kind: p.kind, n: matchPlace(rows, p).length }));
-  const catCounts = ALL_CATEGORIES.map((c) => ({
+  const catCounts = categoriesOf(site).map((c) => ({
     slug: c.slug,
     isField: !!c.industry,
     isRole: !!c.titleRe,

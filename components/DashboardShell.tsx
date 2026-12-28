@@ -183,6 +183,7 @@ export default function DashboardShell({
               <Link
                 key={key}
                 href={href}
+                prefetch={null}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   active
                     ? "bg-emerald-50 text-emerald-700"
