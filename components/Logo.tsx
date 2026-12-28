@@ -27,7 +27,7 @@ export default function Logo({
         {!compact && (
           <span className={`text-sm sm:text-lg ${light ? "text-white" : ""}`}>
             {start}
-            <span className={light ? "text-gold-200" : "text-gold-600"}>{rest}</span>
+            <span className={light ? "text-emerald-300" : "text-emerald-400"}>{rest}</span>
           </span>
         )}
       </span>

@@ -22,11 +22,11 @@ const USA_PHRASES: [from: string | RegExp, to: string][] = [
   [/\bin Gulf\b/g, "in US"],
   [/\bby Gulf\b/g, "by US"],
   [/\bMany Gulf\b/g, "Many US"],
-  // Email colours: emerald and gold become navy and red.
+  // Email colours: emerald and gold become blue and teal.
   ["#065f46", "#1d3f8f"],
-  ["#059669", "#b22234"],
+  ["#059669", "#2a56b8"],
   ["#d1fae5", "#dbe4fb"],
-  ["#a97a1e", "#b22234"],
+  ["#a97a1e", "#0f766e"],
 ];
 
 export function textForSite(site: Site, text: string): string {

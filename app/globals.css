@@ -613,19 +613,19 @@ html[dir="rtl"] .rtl-flip {
  * AmericaJobCopilot (data-site="usa" on <html>, set in the locale layout)
  * -------------------------------------------------------------------
  * Same token names as above with other values: "emerald" is navy blue and
- * "gold" is flag red here, so no component needs its own USA classes. */
+ * "gold" is teal here (red is left to the flag), so no component needs its own USA classes. */
 :root[data-site="usa"] {
   --background: #f7f9fd;
   --foreground: #131a2c;
   --surface: #ffffff;
   --border: #dbe2f0;
 
-  --gold-50: #fdf1f2;
-  --gold-100: #fbdcdf;
-  --gold-200: #f7b9c0;
-  --gold-400: #c8323f;
-  --gold-500: #c62c3e;
-  --gold-600: #b22234;
+  --gold-50: #eefaf8;
+  --gold-100: #d2f1ec;
+  --gold-200: #9fe0d6;
+  --gold-400: #0f766e;
+  --gold-500: #0d6a63;
+  --gold-600: #0f766e;
 
   --emerald-50: #edf2fd;
   --emerald-100: #d5e0fa;
@@ -643,8 +643,8 @@ html[dir="rtl"] .rtl-flip {
 
   --glow-brand: 29 63 143;
   --glow-brand-soft: 42 86 184;
-  --glow-accent: 178 34 52;
-  --glow-accent-soft: 178 34 52;
+  --glow-accent: 15 118 110;
+  --glow-accent-soft: 15 118 110;
   --glow-shadow: 14 26 60;
 }
 
@@ -654,12 +654,12 @@ html[dir="rtl"] .rtl-flip {
   --surface: #131b2f;
   --border: #26314d;
 
-  --gold-50: #2b141a;
-  --gold-100: #3d1a22;
-  --gold-200: #5c2630;
-  --gold-400: #d9414f;
-  --gold-500: #e04a5a;
-  --gold-600: #ff8a94;
+  --gold-50: #0e2726;
+  --gold-100: #123433;
+  --gold-200: #1c4c49;
+  --gold-400: #12807a;
+  --gold-500: #0f766e;
+  --gold-600: #5fd3c4;
 
   --emerald-50: #13213f;
   --emerald-100: #1b2f5b;
@@ -679,12 +679,12 @@ html[dir="rtl"] .rtl-flip {
     --surface: #131b2f;
     --border: #26314d;
 
-    --gold-50: #2b141a;
-    --gold-100: #3d1a22;
-    --gold-200: #5c2630;
-    --gold-400: #d9414f;
-    --gold-500: #e04a5a;
-    --gold-600: #ff8a94;
+    --gold-50: #0e2726;
+    --gold-100: #123433;
+    --gold-200: #1c4c49;
+    --gold-400: #12807a;
+    --gold-500: #0f766e;
+    --gold-600: #5fd3c4;
 
     --emerald-50: #13213f;
     --emerald-100: #1b2f5b;
@@ -704,7 +704,7 @@ html[dir="rtl"] .rtl-flip {
   background: linear-gradient(90deg, #b22234 0 33.33%, #ffffff 33.33% 66.66%, #3c3b6e 66.66% 100%);
 }
 
-/* Red needs white text where gold carried dark text. */
+/* Teal needs white text where gold carried dark text. */
 [data-site="usa"] :is(.bg-gold-400, .bg-gold-500) {
   color: #ffffff;
 }

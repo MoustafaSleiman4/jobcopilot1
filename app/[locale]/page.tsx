@@ -230,134 +230,142 @@ export default async function HomePage({
     },
   ];
 
+  // Jobs showcase — a fully 3D, continuously turning drum of real job
+  // listings pulled live from public.retrieved_jobs (see
+  // app/api/jobs/showcase and components/JobsShowcase.tsx), meant to
+  // visually sell the site's actual scale ("thousands of real jobs")
+  // to a first-time visitor rather than just asserting it in copy.
+  // On the Gulf site this is the very first thing on the page, above the hero's
+  // headline — so it's the first thing a visitor sees, not something
+  // that requires scrolling past the hero to find.
+  const showcase = (
+    <section className="relative overflow-hidden bg-background py-6 sm:py-8">
+      {/* Subtle animated gradient mesh behind the live job feed strip —
+          three large, blurred, slow-drifting color blobs (pure CSS
+          keyframes, see .jobfeed-mesh-orb in app/globals.css; no new
+          dependency). `-z-10` keeps it strictly behind the heading and
+          the 3D job cards; `overflow-hidden` on the section clips it so
+          it never pushes the page wider on small screens. */}
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div
+          className="orb jobfeed-mesh-orb absolute -left-16 top-0 h-56 w-56 sm:h-72 sm:w-72"
+          style={{ background: "var(--emerald-400)", opacity: 0.16 }}
+        />
+        <div
+          className="orb jobfeed-mesh-orb absolute right-0 top-1/3 h-48 w-48 sm:h-64 sm:w-64"
+          style={{ background: "var(--gold-400)", opacity: 0.14, animationDirection: "reverse" }}
+        />
+        <div
+          className="orb jobfeed-mesh-orb absolute bottom-0 left-1/3 h-40 w-40 sm:h-56 sm:w-56"
+          style={{ background: "var(--emerald-500)", opacity: 0.1 }}
+        />
+      </div>
+      <div className="mx-auto max-w-6xl px-6">
+        <ScrollReveal>
+          <p className="text-center text-xs font-bold uppercase tracking-wide text-gold-600 sm:text-sm">
+            {t("jobsShowcase.eyebrow")}
+          </p>
+          <h2 className="mt-1 text-center text-xl font-bold text-foreground sm:text-2xl">
+            {t("jobsShowcase.title")}
+          </h2>
+          <p className="mx-auto mt-1 max-w-2xl text-center text-xs leading-relaxed text-foreground/60 sm:text-sm">
+            {t("jobsShowcase.subtitle")}
+          </p>
+        </ScrollReveal>
+      </div>
+      {/* Full page width, deliberately outside the max-w-6xl/px-6
+          container above (the heading stays centered/contained; the
+          animation itself doesn't) — the cards should visibly travel
+          edge-to-edge, not be boxed into the same reading column as the
+          text. */}
+      <ScrollReveal delay={150} className="relative mt-3">
+        <JobsShowcase />
+      </ScrollReveal>
+    </section>
+  );
+
+  // Hero — flat, neutral surface (no gradient/pattern/orbs/confetti/
+  // skyline). The product's own substance (real job counts above,
+  // the feature list and social stats below) carries the page now,
+  // not decorative motion.
+  const hero = (
+    <section className="relative overflow-hidden border-y border-border bg-surface">
+      {site.id === "usa" && (
+        <>
+          <div className="usa-ribbon" aria-hidden="true" />
+          <UsaSkyline className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-28 w-full max-w-6xl text-emerald-600 opacity-10 sm:h-44" />
+        </>
+      )}
+      <div className={`relative mx-auto max-w-4xl px-6 text-center ${site.id === "usa" ? "pt-7 pb-28 sm:pt-12 sm:pb-48" : "py-14 sm:py-20"}`}>
+        {site.id === "usa" && (
+          <UsaFlag className="mx-auto mb-4 h-12 w-auto rounded-md shadow-md ring-1 ring-black/10 sm:h-20" label="Flag of the United States" />
+        )}
+        <ScrollReveal direction="none">
+          <Badge tone="gold">{t("badge")}</Badge>
+        </ScrollReveal>
+        <ScrollReveal delay={150}>
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+            {t("title")}
+          </h1>
+        </ScrollReveal>
+        <ScrollReveal delay={300}>
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-foreground/70 sm:text-base">
+            {t("subtitle")}
+          </p>
+        </ScrollReveal>
+        <ScrollReveal delay={450}>
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <AuthAwareCta
+              loggedOutHref="/signup"
+              loggedOutLabel={t("ctaPrimary")}
+              loggedInLabel={t("goToDashboard")}
+              className="w-full rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 sm:w-auto sm:px-8 sm:py-3 sm:text-base"
+            />
+            <HideIfPro>
+              <Link
+                href="/pricing"
+                className="w-full rounded-full border border-border bg-background px-6 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-emerald-400 hover:bg-emerald-50 sm:w-auto sm:px-8 sm:py-3 sm:text-base"
+              >
+                {t("ctaSecondary")}
+              </Link>
+            </HideIfPro>
+          </div>
+        </ScrollReveal>
+        <ScrollReveal delay={600}>
+          <p className="mt-4 text-xs text-foreground/50 sm:text-sm">{t("trustedBy")}</p>
+        </ScrollReveal>
+
+        {/* Stat counters — count up on scroll into view (see
+            components/StatCounters.tsx), backed by real counts from
+            public.retrieved_jobs / applications / profiles computed
+            server-side in lib/homeStats.ts. */}
+        <ScrollReveal delay={680}>
+          <StatCounters stats={heroStats} labels={statLabels} />
+        </ScrollReveal>
+
+        <ScrollReveal delay={750}>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <span className="text-xs font-medium text-foreground/40">{t("regionsLabel")}</span>
+            {regions.map((region) => (
+              <Badge key={region} tone="neutral">
+                {region}
+              </Badge>
+            ))}
+          </div>
+        </ScrollReveal>
+      </div>
+    </section>
+  );
+
   return (
     <div className="flex min-h-screen flex-col">
       <JsonLd data={[jsonLd, ...extraLd]} />
       <Navbar />
 
       <main className="flex-1">
-        {/* Jobs showcase — a fully 3D, continuously turning drum of real job
-            listings pulled live from public.retrieved_jobs (see
-            app/api/jobs/showcase and components/JobsShowcase.tsx), meant to
-            visually sell the site's actual scale ("thousands of real jobs")
-            to a first-time visitor rather than just asserting it in copy.
-            Placed as the very first thing on the page — above the hero's
-            headline — so it's the first thing a visitor sees, not something
-            that requires scrolling past the hero to find. */}
-        <section className="relative overflow-hidden bg-background py-6 sm:py-8">
-          {/* Subtle animated gradient mesh behind the live job feed strip —
-              three large, blurred, slow-drifting color blobs (pure CSS
-              keyframes, see .jobfeed-mesh-orb in app/globals.css; no new
-              dependency). `-z-10` keeps it strictly behind the heading and
-              the 3D job cards; `overflow-hidden` on the section clips it so
-              it never pushes the page wider on small screens. */}
-          <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-            <div
-              className="orb jobfeed-mesh-orb absolute -left-16 top-0 h-56 w-56 sm:h-72 sm:w-72"
-              style={{ background: "var(--emerald-400)", opacity: 0.16 }}
-            />
-            <div
-              className="orb jobfeed-mesh-orb absolute right-0 top-1/3 h-48 w-48 sm:h-64 sm:w-64"
-              style={{ background: "var(--gold-400)", opacity: 0.14, animationDirection: "reverse" }}
-            />
-            <div
-              className="orb jobfeed-mesh-orb absolute bottom-0 left-1/3 h-40 w-40 sm:h-56 sm:w-56"
-              style={{ background: "var(--emerald-500)", opacity: 0.1 }}
-            />
-          </div>
-          <div className="mx-auto max-w-6xl px-6">
-            <ScrollReveal>
-              <p className="text-center text-xs font-bold uppercase tracking-wide text-gold-600 sm:text-sm">
-                {t("jobsShowcase.eyebrow")}
-              </p>
-              <h2 className="mt-1 text-center text-xl font-bold text-foreground sm:text-2xl">
-                {t("jobsShowcase.title")}
-              </h2>
-              <p className="mx-auto mt-1 max-w-2xl text-center text-xs leading-relaxed text-foreground/60 sm:text-sm">
-                {t("jobsShowcase.subtitle")}
-              </p>
-            </ScrollReveal>
-          </div>
-          {/* Full page width, deliberately outside the max-w-6xl/px-6
-              container above (the heading stays centered/contained; the
-              animation itself doesn't) — the cards should visibly travel
-              edge-to-edge, not be boxed into the same reading column as the
-              text. */}
-          <ScrollReveal delay={150} className="relative mt-3">
-            <JobsShowcase />
-          </ScrollReveal>
-        </section>
-
-        {/* Hero — flat, neutral surface (no gradient/pattern/orbs/confetti/
-            skyline). The product's own substance (real job counts above,
-            the feature list and social stats below) carries the page now,
-            not decorative motion. */}
-        <section className="relative overflow-hidden border-y border-border bg-surface">
-          {site.id === "usa" && (
-            <>
-              <div className="usa-ribbon" aria-hidden="true" />
-              <UsaSkyline className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-28 w-full max-w-6xl text-emerald-600 opacity-10 sm:h-44" />
-            </>
-          )}
-          <div className={`relative mx-auto max-w-4xl px-6 py-14 text-center sm:py-20 ${site.id === "usa" ? "pb-28 sm:pb-48" : ""}`}>
-            {site.id === "usa" && (
-              <UsaFlag className="mx-auto mb-5 h-16 w-auto rounded-md shadow-md ring-1 ring-black/10 sm:h-20" label="Flag of the United States" />
-            )}
-            <ScrollReveal direction="none">
-              <Badge tone="gold">{t("badge")}</Badge>
-            </ScrollReveal>
-            <ScrollReveal delay={150}>
-              <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-                {t("title")}
-              </h1>
-            </ScrollReveal>
-            <ScrollReveal delay={300}>
-              <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-foreground/70 sm:text-base">
-                {t("subtitle")}
-              </p>
-            </ScrollReveal>
-            <ScrollReveal delay={450}>
-              <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <AuthAwareCta
-                  loggedOutHref="/signup"
-                  loggedOutLabel={t("ctaPrimary")}
-                  loggedInLabel={t("goToDashboard")}
-                  className="w-full rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 sm:w-auto sm:px-8 sm:py-3 sm:text-base"
-                />
-                <HideIfPro>
-                  <Link
-                    href="/pricing"
-                    className="w-full rounded-full border border-border bg-background px-6 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-emerald-400 hover:bg-emerald-50 sm:w-auto sm:px-8 sm:py-3 sm:text-base"
-                  >
-                    {t("ctaSecondary")}
-                  </Link>
-                </HideIfPro>
-              </div>
-            </ScrollReveal>
-            <ScrollReveal delay={600}>
-              <p className="mt-4 text-xs text-foreground/50 sm:text-sm">{t("trustedBy")}</p>
-            </ScrollReveal>
-
-            {/* Stat counters — count up on scroll into view (see
-                components/StatCounters.tsx), backed by real counts from
-                public.retrieved_jobs / applications / profiles computed
-                server-side in lib/homeStats.ts. */}
-            <ScrollReveal delay={680}>
-              <StatCounters stats={heroStats} labels={statLabels} />
-            </ScrollReveal>
-
-            <ScrollReveal delay={750}>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                <span className="text-xs font-medium text-foreground/40">{t("regionsLabel")}</span>
-                {regions.map((region) => (
-                  <Badge key={region} tone="neutral">
-                    {region}
-                  </Badge>
-                ))}
-              </div>
-            </ScrollReveal>
-          </div>
-        </section>
+        {/* On a phone the showcase fills the first screen, so on AmericaJobCopilot
+            the headline and its sign-up button come before it. */}
+        {site.id === "usa" ? <>{hero}{showcase}</> : <>{showcase}{hero}</>}
 
         {/* How it works */}
         <section className="bg-surface py-20">

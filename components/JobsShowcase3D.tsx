@@ -16,8 +16,8 @@ const PALETTES = {
     title: "#085f43", company: "#b8892f", place: "rgba(8,95,67,0.6)", accent: 0xd9ad3f, column: 0xd9ad3f, light: 0x0f8f66, anywhere: "Gulf Region",
   },
   usa: {
-    card: "#ffffff", border: "rgba(178,34,52,0.6)", brand: "#2a56b8", pill: "rgba(42,86,184,0.12)",
-    title: "#14234f", company: "#b22234", place: "rgba(20,35,79,0.65)", accent: 0xb22234, column: 0x2a56b8, light: 0x2a56b8, anywhere: "United States",
+    card: "#ffffff", border: "rgba(42,86,184,0.45)", brand: "#2a56b8", pill: "rgba(42,86,184,0.12)",
+    title: "#14234f", company: "#1d3f8f", place: "rgba(20,35,79,0.65)", accent: 0x0f766e, column: 0x2a56b8, light: 0x2a56b8, anywhere: "United States",
   },
 };
 type Palette = (typeof PALETTES)[keyof typeof PALETTES];

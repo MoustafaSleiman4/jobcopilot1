@@ -60,7 +60,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           justifyContent: "center",
           padding: "80px",
           background: usa
-            ? "linear-gradient(135deg, #14234f 0%, #1d3f8f 60%, #b22234 100%)"
+            ? "linear-gradient(135deg, #14234f 0%, #1d3f8f 60%, #2a56b8 100%)"
             : "linear-gradient(135deg, #064e3b 0%, #065f46 55%, #047857 100%)",
           color: "white",
           direction: isAr ? "rtl" : "ltr",

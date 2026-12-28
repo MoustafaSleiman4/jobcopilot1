@@ -85,18 +85,18 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-3 py-4 sm:px-6">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 whitespace-nowrap px-3 py-4 sm:px-6">
         <Link href="/">
           <Logo />
         </Link>
-        <div className="hidden items-center gap-2 text-sm font-semibold md:flex">
+        <div className="hidden items-center gap-2 text-sm font-semibold lg:flex">
           {/* Already-subscribed Pro visitors have nothing to upgrade to —
               no need to keep pointing them at pricing. Styled as a visible
               pill (border + hover fill) rather than plain text so it reads
               as clickable, not as static label copy. */}
           <Link
             href="/jobs"
-            className="flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-foreground/80 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+            className="flex items-center gap-1.5 rounded-full border border-border px-2.5 py-2 text-foreground/80 xl:px-4 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
           >
             <Search size={15} />
             {t("browseJobs")}
@@ -104,7 +104,7 @@ export default function Navbar() {
           {showPricing && (
             <Link
               href="/pricing"
-              className="flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-foreground/80 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+              className="flex items-center gap-1.5 rounded-full border border-border px-2.5 py-2 text-foreground/80 xl:px-4 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
             >
               <Tag size={15} />
               {t("pricing")}
@@ -116,13 +116,13 @@ export default function Navbar() {
               still find its way back in. */}
           <Link
             href="/employer/signup"
-            className="flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-foreground/80 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+            className="flex items-center gap-1.5 rounded-full border border-border px-2.5 py-2 text-foreground/80 xl:px-4 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
           >
             <Briefcase size={15} />
             {t("forEmployers")}
           </Link>
         </div>
-        <div className="flex items-center gap-1.5 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-3">
           {/* Mobile-only entry point — below md the links above are hidden
               entirely, so without this button Pricing/For Employers were
               unreachable on mobile. */}
@@ -131,7 +131,7 @@ export default function Navbar() {
             onClick={() => setMobileNavOpen((v) => !v)}
             aria-label={mobileNavOpen ? t("closeMenu") : t("openMenu")}
             aria-expanded={mobileNavOpen}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground/70 transition-colors hover:border-emerald-300 hover:text-emerald-700 md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground/70 transition-colors hover:border-emerald-300 hover:text-emerald-700 lg:hidden"
           >
             {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -208,13 +208,13 @@ export default function Navbar() {
             <div className="hidden items-center gap-3 sm:flex">
               <Link
                 href="/login"
-                className="rounded-full border-2 border-emerald-600 px-5 py-2.5 text-base font-bold text-emerald-700 transition-colors hover:bg-emerald-50"
+                className="hidden rounded-full border-2 border-emerald-600 px-4 py-2 md:block xl:px-5 xl:py-2.5 text-sm font-bold xl:text-base text-emerald-700 transition-colors hover:bg-emerald-50"
               >
                 {t("login")}
               </Link>
               <Link
                 href="/signup"
-                className="rounded-full bg-emerald-600 px-6 py-2.5 text-base font-bold text-white shadow-md transition-colors hover:bg-emerald-700"
+                className="rounded-full bg-emerald-600 px-5 py-2.5 text-sm xl:px-6 font-bold xl:text-base text-white shadow-md transition-colors hover:bg-emerald-700"
               >
                 {t("signup")}
               </Link>
@@ -227,7 +227,7 @@ export default function Navbar() {
           md, plus the auth actions, so nothing in the header is unreachable
           on a phone-width screen. */}
       {mobileNavOpen && (
-        <div className="border-t border-border/80 bg-background px-6 py-3 md:hidden">
+        <div className="border-t border-border/80 bg-background px-6 py-3 lg:hidden">
           <div className="flex flex-col gap-1.5 text-sm font-semibold text-foreground/80">
             <Link
               href="/jobs"
