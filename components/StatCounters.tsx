@@ -17,14 +17,9 @@ type Stat = {
   key: StatKey;
   // The real, current count from lib/homeStats.ts (a live Supabase
   // `count: "exact"` query) — always a real number pulled server-side in
-  // app/[locale]/page.tsx, never invented client-side. 0 means "couldn't be
-  // loaded" (see getHomeStats()'s null fallback), in which case
-  // `approxText` (a short, clearly-approximate string like "10,000+") is
-  // shown instead of a counter — deliberately plain static text, not an
-  // animated count, so it never *looks* like a live, precise number it
-  // isn't.
+  // app/[locale]/page.tsx, never invented client-side. The page
+  // leaves out a stat it couldn't load.
   value: number;
-  approxText: string;
 };
 
 /**
@@ -95,7 +90,6 @@ export default function StatCounters({
     <div className="mt-6 flex flex-wrap items-center justify-center gap-6 sm:gap-10">
       {stats.map((stat) => {
         const Icon = ICONS[stat.key];
-        const hasRealCount = stat.value > 0;
         return (
           <div key={stat.key} className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
@@ -103,13 +97,7 @@ export default function StatCounters({
             </span>
             <div className="text-left">
               <p className="text-lg font-extrabold leading-tight text-foreground sm:text-xl">
-                {hasRealCount ? (
-                  <>
-                    <AnimatedCount target={stat.value} />+
-                  </>
-                ) : (
-                  stat.approxText
-                )}
+                <AnimatedCount target={stat.value} />+
               </p>
               <p className="text-[11px] font-medium text-foreground/50 sm:text-xs">{labels[stat.key]}</p>
             </div>

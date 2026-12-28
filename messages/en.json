@@ -67,11 +67,8 @@
     ],
     "stats": {
       "jobsTracked": "Jobs tracked",
-      "jobsTrackedApprox": "10,000+",
       "applicationsSent": "Applications sent",
-      "applicationsSentApprox": "5,000+",
-      "members": "Job seekers joined",
-      "membersApprox": "2,000+"
+      "members": "Job seekers joined"
     },
     "jobsShowcase": {
       "eyebrow": "Live job feed",

@@ -136,8 +136,8 @@ export default async function HomePage({
   // Real counts (public.retrieved_jobs / applications / profiles) for the
   // hero's "count up on scroll" stats below — null whenever that query
   // isn't possible in this environment (see lib/homeStats.ts), in which
-  // case StatCounters falls back to the labeled approximate copy instead of
-  // an animated number. Only plain, serializable values (strings/numbers)
+  // case the stats are left out rather than made up. Only plain,
+  // serializable values (strings/numbers)
   // go into `heroStats` — it crosses the Server->Client boundary into
   // StatCounters, which resolves each stat's icon itself by `key`.
   const homeStats = await getHomeStats(site.id);
@@ -145,22 +145,19 @@ export default async function HomePage({
     {
       key: "jobsTracked",
       value: homeStats?.jobsTracked ?? 0,
-      approxText: t("stats.jobsTrackedApprox"),
     },
     {
       key: "applicationsSent",
       value: homeStats?.applicationsSent ?? 0,
-      approxText: t("stats.applicationsSentApprox"),
     },
     {
       key: "members",
       value: homeStats?.members ?? 0,
-      approxText: t("stats.membersApprox"),
     },
   ];
-  // A new site has no members or applications yet. Leave those out rather than
-  // showing zero or the approximate fallback text.
-  const heroStats = site.id === "usa" ? allStats.filter((s) => s.value >= 50) : allStats;
+  // Only real counts are shown: one that couldn't be read, or is still tiny on
+  // the new site, is left out.
+  const heroStats = allStats.filter((s) => s.value >= (site.id === "usa" ? 50 : 1));
   const statLabels = {
     jobsTracked: t("stats.jobsTracked"),
     applicationsSent: t("stats.applicationsSent"),
