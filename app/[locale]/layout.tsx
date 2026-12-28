@@ -181,9 +181,20 @@ export default async function LocaleLayout({
         </NextIntlClientProvider>
         {/* Vercel Web Analytics (cookieless visitor / page-view counts). The
             script is served by Vercel itself once Web Analytics is enabled
-            for the project; before that it is a harmless 404. */}
+            for the project; before that it is a harmless 404.
+            Both sites report to one project, which doesn't record the host, so
+            AmericaJobCopilot's pages are counted under /america. Robots that run
+            scripts (Google's does) are left out, and so is everything after "?",
+            which can hold a password-reset code. */}
         <Script id="vercel-analytics-init" strategy="afterInteractive">
-          {`window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };`}
+          {`window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+window.va('beforeSend', function (e) {
+  if (navigator.webdriver || /bot|crawl|spider|headless|lighthouse|inspect|preview/i.test(navigator.userAgent)) return null;
+  var u = new URL(e.url);
+  u.search = ''; u.hash = '';
+  ${site.id === "usa" ? "if (u.pathname.indexOf('/america') !== 0) u.pathname = '/america' + u.pathname;" : ""}
+  return Object.assign({}, e, { url: u.toString() });
+});`}
         </Script>
         <Script src="/_vercel/insights/script.js" strategy="afterInteractive" defer />
       </body>
