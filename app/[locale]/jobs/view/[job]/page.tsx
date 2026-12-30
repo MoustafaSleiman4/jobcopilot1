@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Building2, CalendarDays, ExternalLink, MapPin, Wallet } from "lucide-react";
+import { Building2, CalendarDays, ExternalLink, FileText, MapPin, Wallet } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -22,7 +22,7 @@ type Params = { locale: string; job: string };
 const T = {
   en: {
     apply: "Apply on company site",
-    applyNote: "Free. Opens the employer's own application page.",
+    applyNote: "Both are free. Applying opens the employer's own page.",
     posted: (d: string) => `Posted ${d}`,
     about: "About this job",
     remote: "Remote",
@@ -31,13 +31,15 @@ const T = {
     ctaTitle: "Give this application a better chance",
     ctaBody: "Create a free account to build your resume with AI and match it to this job before you apply.",
     ctaButton: "Build my resume free",
+    applyShort: "Apply",
+    resumeShort: "Free resume",
     similar: "Similar jobs",
     more: "More jobs",
     atCompany: (c: string) => `Jobs at ${c}`,
   },
   ar: {
     apply: "التقديم على موقع الشركة",
-    applyNote: "مجانًا. يفتح صفحة التقديم لدى صاحب العمل.",
+    applyNote: "كلاهما مجاني. التقديم يفتح صفحة صاحب العمل.",
     posted: (d: string) => `نُشرت في ${d}`,
     about: "عن هذه الوظيفة",
     remote: "عن بُعد",
@@ -46,6 +48,8 @@ const T = {
     ctaTitle: "عزّز فرصتك في هذه الوظيفة",
     ctaBody: "أنشئ حسابًا مجانيًا لإعداد سيرتك الذاتية بالذكاء الاصطناعي ومواءمتها مع هذه الوظيفة قبل التقديم.",
     ctaButton: "أنشئ سيرتي مجانًا",
+    applyShort: "قدّم الآن",
+    resumeShort: "سيرة مجانية",
     similar: "وظائف مشابهة",
     more: "المزيد من الوظائف",
     atCompany: (c: string) => `وظائف ${c}`,
@@ -152,8 +156,11 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
   ];
   const pay = payText(job, locale);
   const posted = new Date(job.postedAt).toLocaleDateString(locale === "ar" ? "ar-u-nu-latn" : "en-US", { dateStyle: "medium", timeZone: "UTC" });
+  // After signing up they land where the resume is built.
+  const signUp = "/signup?next=/dashboard/resume";
   const applyButton = (
     <div>
+      <div className="flex flex-wrap gap-3">
       <a
         href={job.applyUrl}
         target="_blank"
@@ -163,6 +170,11 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
         {t.apply}
         <ExternalLink size={15} aria-hidden="true" />
       </a>
+      <Link href={signUp} rel="nofollow" className="inline-flex items-center gap-2 rounded-full border border-emerald-600 px-6 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
+        <FileText size={15} aria-hidden="true" />
+        {t.ctaButton}
+      </Link>
+      </div>
       <p className="mt-2 text-xs text-foreground/50">{t.applyNote}</p>
     </div>
   );
@@ -230,7 +242,7 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
           <section className="mt-12 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6">
             <h2 className="text-xl font-bold text-foreground">{t.ctaTitle}</h2>
             <p className="mt-2 text-sm leading-relaxed text-foreground/80">{t.ctaBody}</p>
-            <Link href="/signup" className="mt-4 inline-block rounded-full border border-emerald-600 px-6 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
+            <Link href={signUp} rel="nofollow" className="mt-4 inline-block rounded-full border border-emerald-600 px-6 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
               {t.ctaButton}
             </Link>
           </section>
@@ -260,6 +272,15 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
         </div>
       </main>
       <Footer />
+      {/* On a phone the text is long and the button scrolls away, so it stays within reach. */}
+      <div className="sticky bottom-0 z-30 flex gap-3 border-t border-border bg-surface px-4 py-3 sm:hidden">
+        <a href={job.applyUrl} target="_blank" rel="noopener nofollow" className="flex-1 rounded-full bg-emerald-600 py-3 text-center text-sm font-semibold text-white">
+          {t.applyShort}
+        </a>
+        <Link href={signUp} rel="nofollow" className="flex-1 rounded-full border border-emerald-600 py-3 text-center text-sm font-semibold text-emerald-700">
+          {t.resumeShort}
+        </Link>
+      </div>
     </div>
   );
 }

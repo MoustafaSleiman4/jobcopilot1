@@ -8,7 +8,7 @@ import Logo from "@/components/Logo";
 import AuthShell from "@/components/AuthShell";
 import { createClient } from "@/lib/supabase/client";
 import { useAuthUser } from "@/lib/useAuthUser";
-import { MailCheck, Loader2 } from "lucide-react";
+import { Eye, EyeOff, MailCheck, Loader2 } from "lucide-react";
 import { useSite } from "@/lib/site/client";
 
 export default function SignupForm() {
@@ -43,11 +43,17 @@ export default function SignupForm() {
   const planParam = searchParams.get("plan");
   const pendingPlan = planParam === "monthly" || planParam === "yearly" ? planParam : null;
 
+  // Where to go afterwards, for someone who came to build a resume for a job.
+  // Only places inside the dashboard, so a link can't send people elsewhere.
+  const nextParam = searchParams.get("next") ?? "";
+  const next = /^\/dashboard(\/[a-z-]+)*$/.test(nextParam) ? nextParam : "/dashboard";
+  const [showPassword, setShowPassword] = useState(false);
+
   useEffect(() => {
     if (!checkingSession && user) {
-      router.replace("/dashboard");
+      router.replace(next);
     }
-  }, [checkingSession, user, router]);
+  }, [checkingSession, user, router, next]);
 
   // Shared by both paths that can end with a real session: signing up
   // straight into an already-confirmed session (confirmation disabled), and
@@ -73,7 +79,7 @@ export default function SignupForm() {
         // blocking account creation, which already succeeded.
       }
     }
-    router.push("/dashboard");
+    router.push(next);
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -237,41 +243,60 @@ export default function SignupForm() {
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-4">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-foreground/80">
+            <label htmlFor="signup-name" className="mb-1.5 block text-sm font-medium text-foreground/80">
               {t("name")}
             </label>
             <input
+              id="signup-name"
               type="text"
+              autoComplete="name"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-base focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-foreground/80">
+            <label htmlFor="signup-email" className="mb-1.5 block text-sm font-medium text-foreground/80">
               {t("email")}
             </label>
             <input
+              id="signup-email"
               type="email"
+              autoComplete="email"
+              inputMode="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-base focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-foreground/80">
+            <label htmlFor="signup-password" className="mb-1.5 block text-sm font-medium text-foreground/80">
               {t("password")}
             </label>
+            <div className="relative">
             <input
-              type="password"
+              id="signup-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
               required
               minLength={8}
+              aria-describedby="signup-password-hint"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="w-full rounded-lg border border-border bg-background py-2.5 pe-12 ps-4 text-base focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={t(showPassword ? "hidePassword" : "showPassword")}
+                className="absolute inset-y-0 end-0 flex w-12 items-center justify-center text-foreground/50 hover:text-foreground"
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+            <p id="signup-password-hint" className="mt-1.5 text-xs text-foreground/60">{t("passwordHint")}</p>
           </div>
 
           {error && (
@@ -281,10 +306,11 @@ export default function SignupForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-full bg-emerald-600 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:opacity-60"
+            className="w-full rounded-full bg-emerald-600 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:opacity-60"
           >
-            {loading && pendingPlan ? t("redirectingToCheckout") : t("submit")}
+            {loading && pendingPlan ? t("redirectingToCheckout") : loading ? t("creating") : t("submit")}
           </button>
+          {!pendingPlan && <p className="text-center text-xs text-foreground/60">{t("noCard")}</p>}
         </form>
 
         <p className="mt-6 text-center text-sm text-foreground/60">

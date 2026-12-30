@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import JobSearchBox from "@/components/seo/JobSearchBox";
+import { searchPath } from "@/lib/seo/searchJobs";
 import JobList from "@/components/seo/JobList";
 import { employerSlug } from "@/lib/seo/jobPath";
 import JsonLd from "@/components/seo/JsonLd";
@@ -62,6 +64,7 @@ export default async function PlacePage({ params }: { params: Promise<Params> })
 
   const live = await getPlaceJobs(site.id, place.slug, place.terms);
   const employerPages = new Set((await getEmployers(site.id)).map((e) => e.slug));
+  const searchPlace = place.name.en.replace(/ State$| & .*$/, "");
   const showLive = !!live && live.total >= 3;
   const fieldLinks = (await getIndexableCombos(site.id)).filter((c) => c.place.slug === place.slug);
 
@@ -125,6 +128,7 @@ export default async function PlacePage({ params }: { params: Promise<Params> })
             {showLive && (
               <p className="mt-2 text-xs text-foreground/50">{ui.updatedOn(monthYear(locale))}</p>
             )}
+            {site.id === "usa" && <JobSearchBox locale={locale} location={searchPlace} className="mt-5" />}
             <div className="mt-5 space-y-4 text-base leading-relaxed text-foreground/80">
               {copy.intro.map((para, i) => (
                 <p key={i}>{para}</p>
@@ -153,6 +157,11 @@ export default async function PlacePage({ params }: { params: Promise<Params> })
               </h2>
               <p className="mt-1 text-xs text-foreground/50">{ui.liveNote}</p>
               <JobList jobs={live!.jobs} />
+              {site.id === "usa" && live!.total > live!.jobs.length && (
+                <Link href={searchPath({ location: searchPlace })} rel="nofollow" className="mt-4 inline-block rounded-full border border-emerald-600 px-6 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
+                  {locale === "ar" ? `عرض كل الوظائف (${live!.total.toLocaleString("en-US")})` : `See all ${live!.total.toLocaleString("en-US")} jobs`}
+                </Link>
+              )}
               <p className="mt-3 text-sm text-foreground/70">
                 <Link href="/signup" className="font-semibold text-emerald-700 hover:underline">
                   {ui.seeMatches}

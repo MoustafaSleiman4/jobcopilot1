@@ -19,6 +19,7 @@ import { seoFor } from "@/lib/seo/forSite";
 import { getIndexableRegionPages } from "@/lib/seo/liveJobs";
 import { isSeoLocale } from "@/lib/seo/site";
 import { getSite } from "@/lib/site/server";
+import JobSearchBox from "@/components/seo/JobSearchBox";
 import UsaFlag from "@/components/site/UsaFlag";
 import UsaSkyline from "@/components/site/UsaSkyline";
 import {
@@ -293,7 +294,7 @@ export default async function HomePage({
       )}
       <div className={`relative mx-auto max-w-4xl px-6 text-center ${site.id === "usa" ? "pt-7 pb-28 sm:pt-12 sm:pb-48" : "py-10 sm:py-16"}`}>
         {site.id === "usa" && (
-          <UsaFlag className="mx-auto mb-4 h-12 w-auto rounded-md shadow-md ring-1 ring-black/10 sm:h-20" label="Flag of the United States" />
+          <UsaFlag className="mx-auto mb-4 hidden h-12 w-auto rounded-md sm:block shadow-md ring-1 ring-black/10 sm:h-20" label="Flag of the United States" />
         )}
         <ScrollReveal direction="none">
           <Badge tone="gold">{t("badge")}</Badge>
@@ -308,6 +309,9 @@ export default async function HomePage({
             {t("subtitle")}
           </p>
         </ScrollReveal>
+        {site.id === "usa" && (
+          <JobSearchBox locale={locale === "ar" ? "ar" : "en"} className="mx-auto mt-6 max-w-3xl" />
+        )}
         <ScrollReveal delay={450}>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <AuthAwareCta

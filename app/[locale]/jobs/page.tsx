@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/seo/JsonLd";
+import JobSearchBox from "@/components/seo/JobSearchBox";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { getSite } from "@/lib/site/server";
 import { seoFor } from "@/lib/seo/forSite";
@@ -74,6 +75,7 @@ export default async function JobsHubPage({ params }: { params: Promise<{ locale
           <Breadcrumbs items={[{ name: ui.home, href: "/" }, { name: ui.jobs }]} />
           <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">{ui.jobsHubH1}</h1>
           <p className="mt-3 max-w-3xl text-base leading-relaxed text-foreground/70">{ui.jobsHubIntro}</p>
+          {site.id === "usa" && <JobSearchBox locale={locale} className="mt-5" />}
 
           <h2 className="mt-10 text-2xl font-bold text-foreground">{ui.byCountry}</h2>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

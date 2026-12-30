@@ -239,6 +239,11 @@ async function getFreshIndex(site: SiteId): Promise<LiveJob[] | null> {
   }
 }
 
+/** Every fresh job, newest first, for the public search. Throws if the feed can't be read. */
+export async function getSearchableJobs(site: SiteId): Promise<LiveJob[]> {
+  return (await readFreshIndex(site)) ?? [];
+}
+
 /**
  * Fails when the jobs feed is configured but unreadable. The sitemap and the
  * category pages call this first, so an outage is a temporary 500 (crawlers

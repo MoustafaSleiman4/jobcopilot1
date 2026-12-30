@@ -18,6 +18,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         "/*/employer/dashboard",
         "/*/employer/onboarding",
         "/api/",
+        // Search results: endless combinations of pages that are listed elsewhere.
+        "/*/jobs/search",
         // Page data for clicks inside the site, not pages: see i18n/navigation.tsx.
         "/*?_rsc=",
         "/*&_rsc=",

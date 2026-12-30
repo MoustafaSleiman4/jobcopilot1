@@ -309,7 +309,12 @@
       "resendSending": "Resending...",
       "resendSent": "Sent — check your inbox again.",
       "resendError": "Couldn't resend — please try again shortly.",
-      "backToLogin": "Back to log in"
+      "backToLogin": "Back to log in",
+      "passwordHint": "At least 8 characters.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "creating": "Creating your account…",
+      "noCard": "No credit card needed."
     },
     "forgotPassword": {
       "title": "Reset your password",

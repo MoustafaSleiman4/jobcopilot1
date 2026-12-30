@@ -3,6 +3,7 @@ import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import JobSearchBox from "@/components/seo/JobSearchBox";
 import JobList from "@/components/seo/JobList";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
@@ -136,6 +137,7 @@ export default async function ComboPage({ params }: { params: Promise<Params> })
             <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
             {t.open(combo.total)}
           </p>
+          {site.id === "usa" && <JobSearchBox locale={locale} location={place.name.en.replace(/ State$| & .*$/, "")} className="mt-5" />}
           <p className="mt-5 text-base leading-relaxed text-foreground/80">{cat.blurb[locale]}</p>
           {parent && (
             <p className="mt-2 text-sm text-foreground/60">
