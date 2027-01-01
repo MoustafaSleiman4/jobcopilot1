@@ -8,6 +8,20 @@ const nextConfig: NextConfig = {
   // from any address is left off. Set this up again before using it.
   images: { unoptimized: true },
   poweredByHeader: false,
+  // The USA site's first address. Every old link opens the same page at the new
+  // one, which is also how Google moves what it knows. Left alone: /api, so calls
+  // from pages still open don't break, and Google's file that proves who owns the
+  // old address, which its "Change of Address" needs.
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!api/|_next/|_vercel/|google[0-9a-f]+\\.html).*)",
+        has: [{ type: "host", value: "(www\\.)?americajobcopilot\\.work" }],
+        destination: "https://statewisejobs.com/:path",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
