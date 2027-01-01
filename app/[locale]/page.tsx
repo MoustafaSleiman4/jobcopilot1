@@ -21,6 +21,7 @@ import { isSeoLocale } from "@/lib/seo/site";
 import { getSite } from "@/lib/site/server";
 import JobList from "@/components/seo/JobList";
 import JobSearchBox from "@/components/seo/JobSearchBox";
+import UsaFeatures, { UsaHeroHighlights } from "@/components/site/UsaFeatures";
 import UsaFlag from "@/components/site/UsaFlag";
 import UsaSkyline from "@/components/site/UsaSkyline";
 import {
@@ -313,6 +314,7 @@ export default async function HomePage({
             {t("subtitle")}
           </p>
         </ScrollReveal>
+        {site.id === "usa" && <UsaHeroHighlights locale={locale === "ar" ? "ar" : "en"} />}
         {site.id === "usa" && (
           <JobSearchBox locale={locale === "ar" ? "ar" : "en"} className="mx-auto mt-6 max-w-3xl" />
         )}
@@ -369,6 +371,7 @@ export default async function HomePage({
         {/* The headline and its sign-up button first: on a phone the showcase
             alone fills the first screen. */}
         {hero}
+        {site.id === "usa" && <UsaFeatures locale={seoLocale} jobs={homeStats?.jobsTracked || null} />}
         {showcase}
 
         {newestJobs.length > 0 && (
@@ -387,8 +390,8 @@ export default async function HomePage({
           </section>
         )}
 
-        {/* How it works */}
-        <section className="bg-surface py-20">
+        {/* How it works, and the features: UsaFeatures covers both on the USA site. */}
+        {site.id === "gulf" && <section className="bg-surface py-20">
           <div className="mx-auto max-w-6xl px-6">
             <ScrollReveal>
               <h2 className="text-center text-3xl font-bold text-foreground sm:text-4xl">
@@ -417,10 +420,10 @@ export default async function HomePage({
               })}
             </div>
           </div>
-        </section>
+        </section>}
 
         {/* Features */}
-        <section className="border-t border-border bg-surface py-20">
+        {site.id === "gulf" && <section className="border-t border-border bg-surface py-20">
           <div className="mx-auto max-w-6xl px-6">
             <ScrollReveal>
               <h2 className="text-center text-3xl font-bold text-foreground sm:text-4xl">
@@ -468,7 +471,7 @@ export default async function HomePage({
               </p>
             </HideIfPro>
           </div>
-        </section>
+        </section>}
 
         {/* Social / community — the same "show real scale, don't just claim
             it" idea as the jobs showcase above, applied to the built-in

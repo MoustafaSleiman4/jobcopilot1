@@ -2,15 +2,19 @@
 
 import { useEffect, useState, FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
 import Logo from "@/components/Logo";
 import AuthShell from "@/components/AuthShell";
 import { createClient } from "@/lib/supabase/client";
 import { useAuthUser } from "@/lib/useAuthUser";
+import { nextPath } from "@/lib/nextPath";
 
 export default function LoginForm() {
   const t = useTranslations("auth.login");
   const router = useRouter();
+  const wanted = nextPath(useSearchParams().get("next"));
+  const next = wanted ?? "/dashboard";
   const { user, loading: checkingSession } = useAuthUser();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,9 +26,9 @@ export default function LoginForm() {
   // asking them to log in again.
   useEffect(() => {
     if (!checkingSession && user) {
-      router.replace("/dashboard");
+      router.replace(next);
     }
-  }, [checkingSession, user, router]);
+  }, [checkingSession, user, router, next]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -34,7 +38,7 @@ export default function LoginForm() {
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      router.push("/dashboard");
+      router.push(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -104,7 +108,7 @@ export default function LoginForm() {
 
         <p className="mt-6 text-center text-sm text-foreground/60">
           {t("noAccount")}{" "}
-          <Link href="/signup" className="font-semibold text-emerald-600 hover:underline">
+          <Link href={wanted ? `/signup?next=${wanted}` : "/signup"} className="font-semibold text-emerald-600 hover:underline">
             {t("signupLink")}
           </Link>
         </p>

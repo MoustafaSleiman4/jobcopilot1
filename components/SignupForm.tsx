@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { Eye, EyeOff, MailCheck, Loader2 } from "lucide-react";
 import { useSite } from "@/lib/site/client";
+import { nextPath } from "@/lib/nextPath";
 
 export default function SignupForm() {
   const site = useSite();
@@ -43,10 +44,11 @@ export default function SignupForm() {
   const planParam = searchParams.get("plan");
   const pendingPlan = planParam === "monthly" || planParam === "yearly" ? planParam : null;
 
-  // Where to go afterwards, for someone who came to build a resume for a job.
-  // Only places inside the dashboard, so a link can't send people elsewhere.
-  const nextParam = searchParams.get("next") ?? "";
-  const next = /^\/dashboard(\/[a-z-]+)*$/.test(nextParam) ? nextParam : "/dashboard";
+  // Where to go afterwards: back to the job someone wants to apply for, or to
+  // the part of the dashboard they came for.
+  const wanted = nextPath(searchParams.get("next"));
+  const next = wanted ?? "/dashboard";
+  const loginHref = wanted ? `/login?next=${wanted}` : "/login";
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
@@ -217,7 +219,7 @@ export default function SignupForm() {
           )}
 
           <p className="mt-6 text-sm text-foreground/60">
-            <Link href="/login" className="font-semibold text-emerald-600 hover:underline">
+            <Link href={loginHref} className="font-semibold text-emerald-600 hover:underline">
               {t("backToLogin")}
             </Link>
           </p>
@@ -315,7 +317,7 @@ export default function SignupForm() {
 
         <p className="mt-6 text-center text-sm text-foreground/60">
           {t("hasAccount")}{" "}
-          <Link href="/login" className="font-semibold text-emerald-600 hover:underline">
+          <Link href={loginHref} className="font-semibold text-emerald-600 hover:underline">
             {t("loginLink")}
           </Link>
         </p>

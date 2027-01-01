@@ -135,6 +135,7 @@ export async function GET(request: NextRequest) {
   // what decides that masking, checked server-side so a free user can't get
   // the real location/applyUrl just by inspecting/editing client state.
   let isPro = false;
+  let signedIn = false;
   // Populated for any signed-in user with a usable resume on file — used
   // below to attach a per-job matchScore, the same scoreJob() heuristic
   // Auto Apply already uses. Not gated to Pro; a free user's resume still
@@ -146,6 +147,7 @@ export async function GET(request: NextRequest) {
     const user = userData?.user;
 
     if (user) {
+      signedIn = true;
       // RLS-scoped to the signed-in user's own resumes (this uses the
       // request-bound server client, not the admin client) — same
       // primary-first, most-recently-updated ordering as the Job Search
@@ -372,10 +374,11 @@ export async function GET(request: NextRequest) {
   // by location above still used the real value, so "browse by country"
   // still works for everyone; this only blanks what's shown per-job.
   //
-  // StatewiseJobs shows both to everyone: its public job pages carry the
-  // apply link too, because Google only lists jobs people can apply to freely.
-  const freeApply = site === "usa";
-  const responseJobs = isPro || freeApply ? scoredJobs : scoredJobs.map((j) => ({ ...j, location: "", applyUrl: "" }));
+  // StatewiseJobs shows places to everyone, and the apply link to every signed-in
+  // member, free or Pro. Guests are asked to create a free account first, the
+  // same as on its public job pages.
+  const freeApply = site === "usa" && signedIn;
+  const responseJobs = isPro || freeApply ? scoredJobs : scoredJobs.map((j) => ({ ...j, location: site === "usa" ? j.location : "", applyUrl: "" }));
 
   return NextResponse.json({
     // One page of PAGE_SIZE results starting at `offset` — the client keeps

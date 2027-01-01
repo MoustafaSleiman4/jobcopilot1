@@ -8,14 +8,17 @@ import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import JobList from "@/components/seo/JobList";
 import JsonLd from "@/components/seo/JsonLd";
 import { getSite } from "@/lib/site/server";
+import { isSignedIn } from "@/lib/supabase/signedIn";
 import { seoFor } from "@/lib/seo/forSite";
 import { getJobPage, type JobPage } from "@/lib/seo/jobPage";
 import { employerSlug, jobPath } from "@/lib/seo/jobPath";
 import { getEmployers, getSimilarJobs } from "@/lib/seo/liveJobs";
 import { type SeoLocale, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
 
-// One job in the United States, with the employer's full text and a free link to
-// apply. The JobPosting data is what makes it eligible for Google's jobs box.
+// One job in the United States, with the employer's full text. Everyone can read it,
+// which Google's job results require; the link to apply is for signed-in members and
+// is never sent to a guest's browser. The JobPosting data is what makes the page
+// eligible for Google's jobs box.
 
 type Params = { locale: string; job: string };
 
@@ -23,6 +26,10 @@ const T = {
   en: {
     apply: "Apply on company site",
     applyNote: "Both are free. Applying opens the employer's own page.",
+    join: "Sign up free to apply",
+    joinNote: "It's free, and you'll come straight back to this job.",
+    haveAccount: "Already have an account?",
+    logIn: "Log in",
     posted: (d: string) => `Posted ${d}`,
     about: "About this job",
     remote: "Remote",
@@ -40,6 +47,10 @@ const T = {
   ar: {
     apply: "التقديم على موقع الشركة",
     applyNote: "كلاهما مجاني. التقديم يفتح صفحة صاحب العمل.",
+    join: "سجّل مجانًا للتقديم",
+    joinNote: "التسجيل مجاني، وستعود مباشرة إلى هذه الوظيفة.",
+    haveAccount: "لديك حساب؟",
+    logIn: "تسجيل الدخول",
     posted: (d: string) => `نُشرت في ${d}`,
     about: "عن هذه الوظيفة",
     remote: "عن بُعد",
@@ -158,7 +169,19 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
   const posted = new Date(job.postedAt).toLocaleDateString(locale === "ar" ? "ar-u-nu-latn" : "en-US", { dateStyle: "medium", timeZone: "UTC" });
   // After signing up they land where the resume is built.
   const signUp = "/signup?next=/dashboard/resume";
-  const applyButton = (
+  const member = await isSignedIn();
+  const join = `/signup?next=${path}`;
+  const applyButton = !member ? (
+    <div>
+      <Link href={join} rel="nofollow" className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-7 py-3 text-sm font-semibold text-white hover:bg-emerald-700">
+        {t.join}
+      </Link>
+      <p className="mt-2 text-xs text-foreground/60">
+        {t.joinNote} {t.haveAccount}{" "}
+        <Link href={`/login?next=${path}`} rel="nofollow" className="font-semibold text-emerald-700 hover:underline">{t.logIn}</Link>
+      </p>
+    </div>
+  ) : (
     <div>
       <div className="flex flex-wrap gap-3">
       <a
@@ -274,12 +297,20 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
       <Footer />
       {/* On a phone the text is long and the button scrolls away, so it stays within reach. */}
       <div className="sticky bottom-0 z-30 flex gap-3 border-t border-border bg-surface px-4 py-3 sm:hidden">
-        <a href={job.applyUrl} target="_blank" rel="noopener nofollow" className="flex-1 rounded-full bg-emerald-600 py-3 text-center text-sm font-semibold text-white">
-          {t.applyShort}
-        </a>
-        <Link href={signUp} rel="nofollow" className="flex-1 rounded-full border border-emerald-600 py-3 text-center text-sm font-semibold text-emerald-700">
-          {t.resumeShort}
-        </Link>
+        {member ? (
+          <>
+            <a href={job.applyUrl} target="_blank" rel="noopener nofollow" className="flex-1 rounded-full bg-emerald-600 py-3 text-center text-sm font-semibold text-white">
+              {t.applyShort}
+            </a>
+            <Link href={signUp} rel="nofollow" className="flex-1 rounded-full border border-emerald-600 py-3 text-center text-sm font-semibold text-emerald-700">
+              {t.resumeShort}
+            </Link>
+          </>
+        ) : (
+          <Link href={join} rel="nofollow" className="flex-1 rounded-full bg-emerald-600 py-3 text-center text-sm font-semibold text-white">
+            {t.join}
+          </Link>
+        )}
       </div>
     </div>
   );
