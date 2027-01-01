@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
+import { siteFromHost } from "./lib/site/config";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -25,6 +26,15 @@ export async function proxy(request: NextRequest) {
   if (/^\/(jobs|guides|pricing|help|signup)(\/|$)/.test(pathname) && !request.headers.get("accept-language") && !request.cookies.has("NEXT_LOCALE")) {
     const url = request.nextUrl.clone();
     url.pathname = `/${routing.defaultLocale}${pathname}`;
+    return NextResponse.redirect(url, 308);
+  }
+
+  // The same for StatewiseJobs' bare address, the one most links to it use. The
+  // usual answer there is a temporary redirect, which passes less on.
+  if (pathname === "/" && !request.headers.get("accept-language") && !request.cookies.has("NEXT_LOCALE") &&
+    siteFromHost(request.headers.get("x-forwarded-host") ?? request.headers.get("host")).id === "usa") {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${routing.defaultLocale}`;
     return NextResponse.redirect(url, 308);
   }
 

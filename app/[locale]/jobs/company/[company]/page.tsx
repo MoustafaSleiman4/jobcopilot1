@@ -15,8 +15,10 @@ import { buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/se
 // "SpaceX jobs": every open role of one employer, with where and in what.
 
 type Params = { locale: string; company: string };
+type Search = { page?: string | string[] };
 
-const MAX_LISTED = 60;
+// The list goes on over numbered pages, so every job has a link Google can follow.
+const PER_PAGE = 60;
 
 const T = {
   en: {
@@ -29,7 +31,9 @@ const T = {
     where: (c: string) => `Where ${c} is hiring`,
     fields: (c: string) => `Roles at ${c} by field`,
     latest: "Latest openings",
-    showing: (n: number, total: number) => `Showing the newest ${n} of ${total}.`,
+    showing: (from: number, to: number, total: number) => `Jobs ${from} to ${to} of ${total}, newest first.`,
+    page: (n: number) => `Page ${n}`,
+    pages: "More pages of jobs",
     note: (c: string, site: string) => `${site} is independent and not affiliated with ${c}. Applications are made on the company's own site.`,
     cta: "Match my resume to these jobs",
     all: "All companies",
@@ -45,7 +49,9 @@ const T = {
     where: (c: string) => `أين توظّف ${c}`,
     fields: (c: string) => `وظائف ${c} حسب المجال`,
     latest: "أحدث الوظائف",
-    showing: (n: number, total: number) => `أحدث ${n} من أصل ${total}.`,
+    showing: (from: number, to: number, total: number) => `الوظائف من ${from} إلى ${to} من أصل ${total}، الأحدث أولًا.`,
+    page: (n: number) => `صفحة ${n}`,
+    pages: "المزيد من صفحات الوظائف",
     note: (c: string, site: string) => `${site} موقع مستقل ولا تربطه علاقة بشركة ${c}. ويتم التقديم على موقع الشركة نفسها.`,
     cta: "طابق سيرتي مع هذه الوظائف",
     all: "كل الشركات",
@@ -53,7 +59,9 @@ const T = {
   },
 };
 
-async function load(params: Promise<Params>) {
+const pagePath = (slug: string, page: number) => `/jobs/company/${slug}${page > 1 ? `?page=${page}` : ""}`;
+
+async function load(params: Promise<Params>, searchParams: Promise<Search>) {
   const { locale, company } = await params;
   if (!isSeoLocale(locale)) return null;
   const site = await getSite();
@@ -63,34 +71,39 @@ async function load(params: Promise<Params>) {
   if (!employer) return null;
   // Same rule as the other lists: a page that is nearly empty for now sends visitors on.
   if (employer.jobs.length < MIN_SERVE_JOBS) redirect(`/${locale}/jobs/companies`);
+  const pages = Math.ceil(employer.jobs.length / PER_PAGE);
+  const asked = (await searchParams).page;
+  const page = asked === undefined ? 1 : Number(asked);
+  if (!Number.isInteger(page) || page < 1 || page > pages) return null;
   const t = T[locale];
   const topPlaces = employer.places.filter((p) => p.place.kind === "country").slice(0, 2).map((p) => p.place.name[locale]).join(t.and);
-  return { site, locale, t, employer, topPlaces, slug: company, total: employer.jobs.length };
+  return { site, locale, t, employer, topPlaces, slug: company, total: employer.jobs.length, page, pages };
 }
 
-export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const data = await load(params);
+export async function generateMetadata({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Search> }): Promise<Metadata> {
+  const data = await load(params, searchParams);
   if (!data) return {};
-  const { site, locale, t, employer, topPlaces, slug, total } = data;
+  const { site, locale, t, employer, topPlaces, slug, total, page } = data;
   return buildPageMetadata({
     site,
     locale,
-    path: `/jobs/company/${slug}`,
-    title: t.title(employer.name, total, monthYear(locale)),
+    path: pagePath(slug, page),
+    title: page > 1 ? `${t.h1(employer.name)} – ${t.page(page)}` : t.title(employer.name, total, monthYear(locale)),
     description: t.desc(employer.name, total, topPlaces),
   });
 }
 
-export default async function CompanyPage({ params }: { params: Promise<Params> }) {
-  const data = await load(params);
+export default async function CompanyPage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Search> }) {
+  const data = await load(params, searchParams);
   if (!data) notFound();
-  const { site, locale, t, employer, topPlaces, slug, total } = data;
+  const { site, locale, t, employer, topPlaces, slug, total, page, pages } = data;
   const { absoluteUrl, ui: allUi } = seoFor(site);
   const ui = allUi[locale];
   const { name, places, fields, latestAt } = employer;
-  const listed = employer.jobs.slice(0, MAX_LISTED);
+  const from = (page - 1) * PER_PAGE;
+  const listed = employer.jobs.slice(from, from + PER_PAGE);
   const topFields = fields.filter((f) => f.category.industry).slice(0, 2).map((f) => f.category.name[locale]).join(t.and);
-  const path = `/${locale}/jobs/company/${slug}`;
+  const path = `/${locale}${pagePath(slug, page)}`;
   const crumbs: Crumb[] = [
     { name: ui.home, href: "/" },
     { name: ui.jobs, href: "/jobs" },
@@ -128,14 +141,14 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
       <main className="flex-1 py-10 sm:py-14">
         <div className="mx-auto max-w-4xl px-6">
           <Breadcrumbs items={crumbs} />
-          <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">{t.h1(name)}</h1>
+          <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">{t.h1(name)}{page > 1 && ` – ${t.page(page)}`}</h1>
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
             <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
             {t.open(total)}
           </p>
-          <p className="mt-5 text-base leading-relaxed text-foreground/80">{t.intro(name, total, topPlaces, topFields)}</p>
+          {page === 1 && <p className="mt-5 text-base leading-relaxed text-foreground/80">{t.intro(name, total, topPlaces, topFields)}</p>}
 
-          {places.length > 0 && (
+          {page === 1 && places.length > 0 && (
             <section className="mt-10" aria-labelledby="where">
               <h2 id="where" className="text-xl font-bold text-foreground">{t.where(name)}</h2>
               <ul className="mt-3 flex flex-wrap gap-2">
@@ -152,8 +165,19 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
 
           <section className="mt-10" aria-labelledby="latest">
             <h2 id="latest" className="text-2xl font-bold text-foreground">{t.latest}</h2>
-            {total > listed.length && <p className="mt-1 text-xs text-foreground/50">{t.showing(listed.length, total)}</p>}
+            {pages > 1 && <p className="mt-1 text-xs text-foreground/50">{t.showing(from + 1, from + listed.length, total)}</p>}
             <JobList jobs={listed} />
+            {pages > 1 && (
+              <nav className="mt-5 flex flex-wrap gap-2" aria-label={t.pages}>
+                {Array.from({ length: pages }, (_, i) => i + 1).map((n) =>
+                  n === page ? (
+                    <span key={n} aria-current="page" className="flex h-11 min-w-11 items-center justify-center rounded-full bg-emerald-600 px-3 text-sm font-semibold text-white">{n}</span>
+                  ) : (
+                    <Link key={n} href={pagePath(slug, n)} aria-label={t.page(n)} className="flex h-11 min-w-11 items-center justify-center rounded-full border border-border bg-surface px-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">{n}</Link>
+                  )
+                )}
+              </nav>
+            )}
             <div className="mt-5">
               <Link href="/signup" className="inline-block rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
                 {t.cta}
@@ -161,7 +185,7 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
             </div>
           </section>
 
-          {fields.length > 0 && (
+          {page === 1 && fields.length > 0 && (
             <section className="mt-10" aria-labelledby="fields">
               <h2 id="fields" className="text-xl font-bold text-foreground">{t.fields(name)}</h2>
               <ul className="mt-3 flex flex-wrap gap-2">

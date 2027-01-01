@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
   // old address, which its "Change of Address" needs.
   async redirects() {
     return [
+      // Search engines send no language, and get the old homepage's new address in one step.
+      {
+        source: "/",
+        has: [{ type: "host", value: "(www\\.)?americajobcopilot\\.work" }],
+        missing: [{ type: "header", key: "accept-language" }],
+        destination: "https://statewisejobs.com/en",
+        permanent: true,
+      },
       {
         source: "/:path((?!api/|_next/|_vercel/|google[0-9a-f]+\\.html).*)",
         has: [{ type: "host", value: "(www\\.)?americajobcopilot\\.work" }],
