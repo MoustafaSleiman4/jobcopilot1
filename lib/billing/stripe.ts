@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { type SiteId, isSiteId } from "@/lib/site/config";
+import { SITES, type SiteId, isSiteId } from "@/lib/site/config";
 import type { BillingProvider, NormalizedBillingEvent, PlanId } from "./provider";
 
 function siteOf(metadata: Record<string, string | undefined>): SiteId | undefined {
@@ -121,6 +121,8 @@ export const stripeProvider: BillingProvider = {
       "subscription_data[metadata][site]": site.id,
       success_url: redirectUrl ?? `${site.url}/dashboard?upgraded=1`,
       cancel_url: `${site.url}/pricing`,
+      // Shown next to the Subscribe button on Stripe's page.
+      "custom_text[submit][message]": `One Pro subscription covers both ${SITES.gulf.name} and ${SITES.usa.name}. Sign in to either site with the same email and password.`,
     });
 
     const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
