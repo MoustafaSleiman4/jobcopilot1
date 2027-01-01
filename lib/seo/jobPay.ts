@@ -57,7 +57,7 @@ export async function getPayByJob(site: SiteId): Promise<PayByJob> {
   }
 }
 
-const short = (n: number) => (n >= 10_000 ? `$${Math.round(n / 1000)}K` : `$${n.toLocaleString("en-US")}`);
+const short = (n: number) => (n >= 10_000 ? `$${Math.round(n / 1000)}K` : `$${n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`);
 
 /** "$120K – $150K a year" */
 export function payLabel([min, max, unit]: Pay, locale: "en" | "ar"): string {
