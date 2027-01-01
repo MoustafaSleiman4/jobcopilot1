@@ -288,10 +288,14 @@ type IndexSummary = {
   latest: { overall: string | null; places: Record<string, string> };
   market: MarketSnapshot | null;
   employers: Employer[];
+  /** Newest jobs with a page of their own, one per employer, for the homepage. */
+  newest: LiveJob[];
 };
 
 /** An employer whose jobs have pages of their own, so its page has something to list. */
 export type Employer = { slug: string; name: string; total: number; latestAt: string };
+
+const HOME_JOBS = 10;
 
 function summarize(site: SiteId, rows: LiveJob[]): IndexSummary {
   const summary: IndexSummary = {
@@ -300,6 +304,7 @@ function summarize(site: SiteId, rows: LiveJob[]): IndexSummary {
     latest: { overall: rows[0]?.createdAt ?? null, places: {} },
     market: marketSnapshot(site, rows),
     employers: [],
+    newest: [],
   };
   const employers = new Map<string, Employer>();
   for (const r of rows) {
@@ -307,7 +312,10 @@ function summarize(site: SiteId, rows: LiveJob[]): IndexSummary {
     const slug = employerSlug(r.company);
     const known = employers.get(slug);
     if (known) known.total++;
-    else employers.set(slug, { slug, name: employerName(r.company), total: 1, latestAt: r.createdAt });
+    else {
+      employers.set(slug, { slug, name: employerName(r.company), total: 1, latestAt: r.createdAt });
+      if (summary.newest.length < HOME_JOBS) summary.newest.push(r);
+    }
   }
   summary.employers = [...employers.values()].filter((e) => e.slug && e.total >= MIN_COMBO_JOBS).sort((a, b) => b.total - a.total);
   for (const place of seoFor(SITES[site]).places) {
@@ -332,7 +340,7 @@ function summarize(site: SiteId, rows: LiveJob[]): IndexSummary {
 // Throws when the feed can't be read, so a failure is never cached. Reads past
 // the in-memory copy, which could be from before the update that cleared this.
 const cachedSummary = (site: SiteId): Promise<IndexSummary> =>
-  unstable_cache(async () => summarize(site, await cachedFreshIndex(site)), ["seo-index-summary-v4", site], {
+  unstable_cache(async () => summarize(site, await cachedFreshIndex(site)), ["seo-index-summary-v6", site], {
     revalidate: INDEX_REVALIDATE_SECONDS,
     tags: [jobsTag(site)],
   })();
@@ -363,6 +371,11 @@ export async function getIndexableCombos(site: SiteId): Promise<
 /** Employers with a page of their own, biggest first. None on a site without job pages. */
 export async function getEmployers(site: SiteId): Promise<Employer[]> {
   return (await getSummary(site))?.employers ?? [];
+}
+
+/** The newest jobs, one per employer. None on a site without job pages. */
+export async function getNewestJobs(site: SiteId): Promise<LiveJob[]> {
+  return (await getSummary(site))?.newest ?? [];
 }
 
 /** One employer's open jobs, newest first, with where and in what they are. */

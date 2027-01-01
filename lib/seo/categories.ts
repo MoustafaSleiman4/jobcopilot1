@@ -13,6 +13,8 @@ export type Category = {
   titleRe?: string;
   /** Matches retrieved_jobs.work_type exactly (e.g. "remote"). */
   workType?: string;
+  /** Only on AmericaJobCopilot, and only for jobs with a page of their own. */
+  usaOnly?: true;
   name: Record<SeoLocale, string>;
   blurb: Record<SeoLocale, string>;
   tips: Record<SeoLocale, string[]>;
@@ -283,9 +285,87 @@ export const ROLES: Category[] = [
     tips: { en: ["Show experience working independently across time zones.", "List the collaboration tools you use.", COMMON_EN], ar: ["أظهر خبرتك في العمل باستقلالية عبر مناطق زمنية.", "اذكر أدوات التعاون التي تستخدمها.", COMMON_AR] } },
 ];
 
+// Searches Americans make that the shared roles miss. Only on AmericaJobCopilot,
+// and counting only jobs with a page of their own, so every row leads somewhere.
+const US_TIP_EN = "Tailor your resume to the posting and keep it to one or two pages.";
+const usRole = (...args: Parameters<typeof role>): Category => ({ ...role(...args), usaOnly: true });
+
+export const USA_ROLES: Category[] = [
+  usRole("software-engineer", "\\bsoftware (development )?(engineer|developer)|\\bswe\\b", "Software Engineer", "مهندس برمجيات",
+    "Software engineer openings range from new-graduate to principal level, across back-end, front-end, mobile, infrastructure and AI teams.",
+    "تتراوح وظائف مهندسي البرمجيات من حديثي التخرج إلى المستويات العليا، في فرق الخلفيات والواجهات والجوال والبنية التحتية والذكاء الاصطناعي.",
+    ["Put your main languages and systems in the first third of the page.", "Describe scale: users, requests, data size or team size.", US_TIP_EN],
+    ["ضع لغاتك وأنظمتك الرئيسية في الثلث الأول من الصفحة.", "صف الحجم: المستخدمون أو الطلبات أو البيانات أو الفريق.", COMMON_AR]),
+  usRole("account-executive", "\\baccount executive", "Account Executive", "مسؤول حسابات مبيعات",
+    "Account executives own the sale from first meeting to signature. Postings are usually split by customer size, such as small business, mid-market and enterprise.",
+    "يتولى مسؤول الحسابات البيع من أول اجتماع حتى التوقيع، وتُقسَّم الإعلانات عادةً حسب حجم العميل: صغير أو متوسط أو مؤسسي.",
+    ["State your quota and how much of it you reached.", "Name your usual deal size, sales cycle and customer type.", US_TIP_EN],
+    ["اذكر المستهدف ونسبة ما حققته منه.", "اذكر حجم الصفقات المعتاد ومدة دورة البيع ونوع العملاء.", COMMON_AR]),
+  usRole("technician", "\\btechnicians?\\b", "Technician", "فني",
+    "Technician openings include automotive, electrical, manufacturing, test, field service and laboratory work, often with set shifts.",
+    "تشمل وظائف الفنيين السيارات والكهرباء والتصنيع والاختبار والخدمة الميدانية والمختبرات، وغالبًا بمناوبات محددة.",
+    ["List certifications, equipment and the tools you can use without supervision.", "Say which shifts you can work and whether you can travel to sites.", US_TIP_EN],
+    ["اذكر الشهادات والمعدات والأدوات التي تستخدمها من دون إشراف.", "اذكر المناوبات التي تناسبك وإن كنت تستطيع التنقل بين المواقع.", COMMON_AR]),
+  usRole("product-manager", "\\bproduct manager", "Product Manager", "مدير منتج",
+    "Product managers decide what gets built and why. Openings cover consumer apps, business software, data platforms, payments and hardware.",
+    "يحدد مديرو المنتجات ما يُبنى ولماذا، وتشمل الوظائف التطبيقات الاستهلاكية وبرمجيات الأعمال ومنصات البيانات والمدفوعات والأجهزة.",
+    ["Lead with a product you shipped and the number it moved.", "Show how you chose between options, not only what you launched.", US_TIP_EN],
+    ["ابدأ بمنتج أطلقته والرقم الذي حسّنه.", "أظهر كيف اخترت بين البدائل لا ما أطلقته فقط.", COMMON_AR]),
+  usRole("internship", "\\b(interns?|internships?|co-op)\\b", "Internship", "تدريب",
+    "Internship openings for students and recent graduates, including summer programs, semester placements and co-ops in engineering, business, research and design.",
+    "فرص تدريب للطلاب وحديثي التخرج، تشمل البرامج الصيفية والفصلية والتعاونية في الهندسة والأعمال والبحث والتصميم.",
+    ["Add your expected graduation date and the semester you are available.", "Link a class or personal project that matches the team's work.", US_TIP_EN],
+    ["أضف موعد تخرجك المتوقع والفصل الذي تتوفر فيه.", "أضف رابط مشروع دراسي أو شخصي يناسب عمل الفريق.", COMMON_AR]),
+  usRole("machine-learning", "machine learning|\\b(ml|ai) (engineer|research|scientist)", "AI & Machine Learning", "الذكاء الاصطناعي وتعلم الآلة",
+    "AI and machine learning openings include machine learning engineers, applied AI engineers and research scientists working on models, data and products.",
+    "تشمل وظائف الذكاء الاصطناعي وتعلم الآلة مهندسي تعلم الآلة والذكاء الاصطناعي التطبيقي وعلماء الأبحاث العاملين على النماذج والبيانات والمنتجات.",
+    ["Separate research from production work, and say what reached real users.", "Name the frameworks, model types and data sizes you worked with.", US_TIP_EN],
+    ["افصل بين العمل البحثي والإنتاجي، واذكر ما وصل إلى مستخدمين فعليين.", "اذكر الأطر وأنواع النماذج وأحجام البيانات التي عملت عليها.", COMMON_AR]),
+  usRole("nurse", "\\b(nurses?|rn|lpn)\\b", "Nurse", "تمريض",
+    "Nursing openings include registered nurses, licensed practical nurses and nurse practitioners in clinics, hospitals, home care and telehealth.",
+    "تشمل وظائف التمريض الممرضين المسجّلين والعمليين المرخّصين والممرضين الممارسين في العيادات والمستشفيات والرعاية المنزلية والرعاية عن بُعد.",
+    ["Put your license, state and expiration date at the top, and say if it is a multistate license.", "Name your units, patient ratios and certifications such as BLS or ACLS.", US_TIP_EN],
+    ["ضع ترخيصك والولاية وتاريخ الانتهاء في الأعلى، واذكر إن كان ساريًا في عدة ولايات.", "اذكر الأقسام ونسبة المرضى والشهادات مثل BLS أو ACLS.", COMMON_AR]),
+  usRole("administrative-assistant", "\\b(executive|administrative|admin|personal) assistant|\\boffice (manager|coordinator|assistant)|\\breceptionist", "Administrative Assistant", "مساعد إداري",
+    "Administrative openings include administrative and executive assistants, office managers, office coordinators and receptionists.",
+    "تشمل الوظائف الإدارية المساعدين الإداريين والتنفيذيين ومديري المكاتب ومنسقيها وموظفي الاستقبال.",
+    ["Say how many people you supported and at what level.", "List calendar, travel, expense and document tools by name.", US_TIP_EN],
+    ["اذكر عدد من دعمتهم ومستواهم الوظيفي.", "اذكر أدوات المواعيد والسفر والمصروفات والمستندات بالاسم.", COMMON_AR]),
+  usRole("cybersecurity", "cyber ?security|\\b(security|detection|threat) (engineer|analyst|architect|researcher)", "Cybersecurity", "الأمن السيبراني",
+    "Cybersecurity openings include security engineers, analysts, architects and researchers working on products, cloud systems and incident response.",
+    "تشمل وظائف الأمن السيبراني المهندسين والمحللين والمعماريين والباحثين العاملين على المنتجات والأنظمة السحابية والاستجابة للحوادث.",
+    ["List certifications, and any clearance you already hold.", "Describe an incident or weakness you handled without naming the client.", US_TIP_EN],
+    ["اذكر الشهادات وأي تصريح أمني تحمله.", "صف حادثة أو ثغرة عالجتها من دون ذكر اسم العميل.", COMMON_AR]),
+  usRole("sales-representative", "\\bsales (development |service )?(rep|representative)s?\\b|\\b(sdr|bdr)\\b", "Sales Representative", "مندوب مبيعات",
+    "Sales representative openings include inside, outside and sales development roles, many of them open to people early in their career.",
+    "تشمل وظائف مندوبي المبيعات المبيعات الداخلية والميدانية وتطوير المبيعات، وكثير منها متاح لمن هم في بداية مسيرتهم.",
+    ["Give daily activity and results: calls, meetings booked, deals closed.", "Ask how pay splits between base and commission before you accept.", US_TIP_EN],
+    ["اذكر نشاطك اليومي ونتائجك: المكالمات والاجتماعات والصفقات.", "اسأل عن تقسيم الأجر بين الثابت والعمولة قبل القبول.", COMMON_AR]),
+  usRole("entry-level", "\\bentry[- ]level|\\bnew grad|\\bearly career|\\bjunior\\b", "Entry-Level", "للمبتدئين",
+    "Openings whose title says entry level, junior, early career or new grad, in technology, sales, research, healthcare and skilled trades.",
+    "وظائف يذكر مسماها أنها للمبتدئين أو حديثي التخرج أو بداية المسيرة، في التقنية والمبيعات والبحث والرعاية الصحية والمهن الفنية.",
+    ["Apply if you meet most of the list; projects and part-time work can count as experience.", "Check whether the program has a fixed start date or graduation year.", US_TIP_EN],
+    ["قدّم إن كنت تستوفي معظم القائمة، فالمشاريع والعمل الجزئي قد يُحسبان خبرة.", "تحقق من وجود موعد بدء ثابت أو سنة تخرج محددة للبرنامج.", COMMON_AR]),
+  usRole("data-scientist", "\\bdata scien", "Data Scientist", "عالم بيانات",
+    "Data scientist openings cover product analytics, experimentation, forecasting, risk and applied machine learning.",
+    "تشمل وظائف علماء البيانات تحليلات المنتجات والتجارب والتوقع والمخاطر وتعلم الآلة التطبيقي.",
+    ["Name a decision that changed because of your analysis.", "List SQL, Python or R along with the statistical methods you really use.", US_TIP_EN],
+    ["اذكر قرارًا تغيّر بسبب تحليلك.", "اذكر SQL وPython أو R مع الأساليب الإحصائية التي تستخدمها فعلًا.", COMMON_AR]),
+  usRole("solutions-engineer", "\\bsolutions? (engineer|architect)", "Solutions Engineer", "مهندس حلول",
+    "Solutions engineers and architects help customers choose, test and set up technical products, usually working beside the sales team.",
+    "يساعد مهندسو الحلول ومعماريوها العملاء على اختيار المنتجات التقنية واختبارها وإعدادها، وغالبًا إلى جانب فريق المبيعات.",
+    ["Show both sides: a technical setup you built and a customer you won over.", "Mention demos, proofs of concept and the systems you connected.", US_TIP_EN],
+    ["أظهر الجانبين: إعدادًا تقنيًا بنيته وعميلًا أقنعته.", "اذكر العروض التوضيحية وإثباتات المفهوم والأنظمة التي ربطتها.", COMMON_AR]),
+  usRole("financial-analyst", "\\bfinancial analyst|fp&a", "Financial Analyst", "محلل مالي",
+    "Financial analyst openings include budgeting, forecasting, reporting and financial planning roles at companies of every size.",
+    "تشمل وظائف المحللين الماليين إعداد الميزانيات والتوقعات والتقارير والتخطيط المالي في شركات من كل الأحجام.",
+    ["State the size of the budget or business you supported.", "Name your modeling, reporting and accounting tools.", US_TIP_EN],
+    ["اذكر حجم الميزانية أو النشاط الذي دعمته.", "اذكر أدوات النمذجة والتقارير والمحاسبة التي تستخدمها.", COMMON_AR]),
+];
+
 // First entry wins on a repeated slug ("sales" is both a field and a role),
 // matching getCategory(). Without this the sitemap listed those URLs twice.
-export const ALL_CATEGORIES: Category[] = [...CATEGORIES, ...ROLES].filter(
+export const ALL_CATEGORIES: Category[] = [...CATEGORIES, ...ROLES, ...USA_ROLES].filter(
   (c, i, all) => all.findIndex((x) => x.slug === c.slug) === i
 );
 
@@ -299,7 +379,7 @@ const SAME_AS_USA: Record<string, string> = { hr: "human-resources", "customer-s
 /** The slug to use instead, when this one has no page of its own on the site. */
 export const mergedInto = (site: SiteId, slug: string): string | undefined => (site === "usa" ? SAME_AS_USA[slug] : undefined);
 
-export const categoriesOf = (site: SiteId): Category[] => ALL_CATEGORIES.filter((c) => !mergedInto(site, c.slug));
+export const categoriesOf = (site: SiteId): Category[] => ALL_CATEGORIES.filter((c) => !mergedInto(site, c.slug) && (site === "usa" || !c.usaOnly));
 
 const titleRegexes = new Map<string, RegExp>();
 function titleRegex(source: string): RegExp {
@@ -311,14 +391,15 @@ function titleRegex(source: string): RegExp {
 /** Does a live job belong to this field / role / work-type page? */
 export function jobMatches(
   c: Category,
-  job: { title: string; industry: string | null; workType: string | null }
+  job: { title: string; industry: string | null; workType: string | null; page?: boolean }
 ): boolean {
+  if (c.usaOnly && !job.page) return false;
   if (c.industry) return job.industry === c.industry;
   if (c.titleRe) return titleRegex(c.titleRe).test(job.title);
   if (c.workType) return job.workType === c.workType;
   return false;
 }
 
-export function getCategory(slug: string): Category | undefined {
-  return ALL_CATEGORIES.find((c) => c.slug === slug);
+export function getCategory(slug: string, site: SiteId): Category | undefined {
+  return ALL_CATEGORIES.find((c) => c.slug === slug && (site === "usa" || !c.usaOnly));
 }

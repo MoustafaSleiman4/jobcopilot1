@@ -80,7 +80,7 @@ export async function getPublicPages(site: Site): Promise<PublicPage[]> {
       path: `/guides/${g.slug}`,
       priority: 0.6,
       changeFrequency: "monthly" as const,
-      lastModified: written,
+      lastModified: lastChanged(g.published),
     })),
     { path: "/pricing", priority: 0.8, changeFrequency: "monthly", lastModified: written },
     { path: "/signup", priority: 0.7, changeFrequency: "monthly", lastModified: written },

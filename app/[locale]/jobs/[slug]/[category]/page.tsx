@@ -8,7 +8,7 @@ import JobList from "@/components/seo/JobList";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import { getSite } from "@/lib/site/server";
-import { seoFor, withBrand } from "@/lib/seo/forSite";
+import { seoFor, tipsFor, withBrand } from "@/lib/seo/forSite";
 import { MIN_SERVE_JOBS, getCategory, mergedInto } from "@/lib/seo/categories";
 import { assertFeedReadable, getComboJobs, getIndexableCombos } from "@/lib/seo/liveJobs";
 import { buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
@@ -50,7 +50,7 @@ async function load(params: Promise<Params>) {
   const { locale, slug, category } = await params;
   const site = await getSite();
   const place = seoFor(site).getPlace(slug);
-  const cat = getCategory(category);
+  const cat = getCategory(category, site.id);
   if (!place || !cat || !isSeoLocale(locale)) return null;
   const merged = mergedInto(site.id, cat.slug);
   if (merged) permanentRedirect(`/${locale}/jobs/${place.slug}/${merged}`);
@@ -162,7 +162,7 @@ export default async function ComboPage({ params }: { params: Promise<Params> })
           <section className="mt-12" aria-labelledby="tips">
             <h2 id="tips" className="text-2xl font-bold text-foreground">{t.tips(catName)}</h2>
             <ul className="mt-4 list-disc space-y-3 ps-5 text-base leading-relaxed text-foreground/80">
-              {cat.tips[locale].map((tip) => (
+              {tipsFor(site, cat, locale).map((tip) => (
                 <li key={tip}>{tip}</li>
               ))}
             </ul>

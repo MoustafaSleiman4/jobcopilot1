@@ -11,7 +11,7 @@ import { MIN_SERVE_JOBS, getCategory, mergedInto } from "@/lib/seo/categories";
 import { assertFeedReadable, getIndexableCombos, getIndexableRegionPages, getRegionJobs } from "@/lib/seo/liveJobs";
 import type { Site } from "@/lib/site/config";
 import { getSite } from "@/lib/site/server";
-import { seoFor, withBrand } from "@/lib/seo/forSite";
+import { seoFor, tipsFor, withBrand } from "@/lib/seo/forSite";
 import { type SeoLocale, buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
 
 type Params = { locale: string; category: string };
@@ -66,9 +66,9 @@ function copyFor(site: Site, locale: SeoLocale) {
 
 async function load(params: Promise<Params>) {
   const { locale, category } = await params;
-  const cat = getCategory(category);
-  if (!cat || !isSeoLocale(locale)) return null;
   const site = await getSite();
+  const cat = getCategory(category, site.id);
+  if (!cat || !isSeoLocale(locale)) return null;
   const merged = mergedInto(site.id, cat.slug);
   if (merged) permanentRedirect(`/${locale}/jobs/all/${merged}`);
   await assertFeedReadable(site.id);
@@ -98,12 +98,13 @@ export default async function RegionPage({ params }: { params: Promise<Params> }
   if (!data) notFound();
   const { site, locale, cat, region } = data;
   const t = copyFor(site, locale);
-  const { absoluteUrl, ui: allUi } = seoFor(site);
+  const { absoluteUrl, guides, ui: allUi } = seoFor(site);
   const ui = allUi[locale];
   const catName = cat.name[locale];
 
   const [combos, regionPages] = await Promise.all([getIndexableCombos(site.id), getIndexableRegionPages(site.id)]);
   const byPlace = combos.filter((c) => c.category.slug === cat.slug);
+  const relatedGuides = guides.filter((g) => g.jobs?.includes(cat.slug));
   const others = regionPages.filter((r) => r.category.slug !== cat.slug);
 
   const crumbs: Crumb[] = [
@@ -180,11 +181,26 @@ export default async function RegionPage({ params }: { params: Promise<Params> }
           <section className="mt-12" aria-labelledby="tips">
             <h2 id="tips" className="text-2xl font-bold text-foreground">{t.tips(catName)}</h2>
             <ul className="mt-4 list-disc space-y-3 ps-5 text-base leading-relaxed text-foreground/80">
-              {cat.tips[locale].map((tip) => (
+              {tipsFor(site, cat, locale).map((tip) => (
                 <li key={tip}>{tip}</li>
               ))}
             </ul>
           </section>
+
+          {relatedGuides.length > 0 && (
+            <nav className="mt-12" aria-labelledby="role-guides">
+              <h2 id="role-guides" className="text-xl font-bold text-foreground">{ui.guides}</h2>
+              <ul className="mt-3 space-y-2">
+                {relatedGuides.map((g) => (
+                  <li key={g.slug}>
+                    <Link href={`/guides/${g.slug}`} className="text-sm font-medium text-emerald-700 hover:underline">
+                      {g[locale].title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
 
           {others.length > 0 && (
             <nav className="mt-12" aria-labelledby="others">

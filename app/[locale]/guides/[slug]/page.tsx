@@ -7,7 +7,8 @@ import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { getSite } from "@/lib/site/server";
 import { seoFor } from "@/lib/seo/forSite";
-import { CONTENT_UPDATED, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
+import { getIndexableRegionPages } from "@/lib/seo/liveJobs";
+import { buildPageMetadata, isSeoLocale, lastChanged } from "@/lib/seo/site";
 
 type Params = { locale: string; slug: string };
 
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     description: copy.description,
     type: "article",
     publishedTime: guide.published,
-    modifiedTime: CONTENT_UPDATED,
+    modifiedTime: lastChanged(guide.published),
   });
 }
 
@@ -45,7 +46,12 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
   const copy = guide[locale];
   const ui = allUi[locale];
   const path = `/${locale}/guides/${guide.slug}`;
-  const others = guides.filter((g) => g.slug !== guide.slug).slice(0, 3);
+  const updated = lastChanged(guide.published);
+  // The next ones in the list, so that every guide is linked from some others.
+  const at = guides.indexOf(guide);
+  const others = [...guides.slice(at + 1), ...guides.slice(0, at)].slice(0, 4);
+  // Only job pages that have enough openings today.
+  const jobPages = guide.jobs ? (await getIndexableRegionPages(site.id)).filter((r) => guide.jobs!.includes(r.category.slug)) : [];
 
   const jsonLd = [
     {
@@ -64,7 +70,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
       description: copy.description,
       inLanguage: locale,
       datePublished: guide.published,
-      dateModified: CONTENT_UPDATED,
+      dateModified: updated,
       mainEntityOfPage: absoluteUrl(path),
       author: { "@type": "Organization", name: site.name, url: absoluteUrl("/") },
       publisher: {
@@ -87,7 +93,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
             {copy.title}
           </h1>
           <p className="mt-2 text-xs text-foreground/50">
-            {ui.updated}: <time dateTime={CONTENT_UPDATED}>{formatDate(CONTENT_UPDATED, locale)}</time>
+            {ui.updated}: <time dateTime={updated}>{formatDate(updated, locale)}</time>
           </p>
           <p className="mt-5 text-lg leading-relaxed text-foreground/80">{copy.intro}</p>
 
@@ -127,6 +133,21 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
               </Link>
             </div>
           </aside>
+
+          {jobPages.length > 0 && (
+            <nav className="mt-12" aria-labelledby="guide-jobs">
+              <h2 id="guide-jobs" className="text-xl font-bold text-foreground">{ui.openRoles}</h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {jobPages.map((r) => (
+                  <li key={r.category.slug}>
+                    <Link href={`/jobs/all/${r.category.slug}`} className="inline-block rounded-full border border-border px-4 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50">
+                      {locale === "ar" ? `وظائف ${r.category.name.ar}` : `${r.category.name.en} jobs`} ({r.total})
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
 
           <nav className="mt-12" aria-labelledby="more-guides">
             <h2 id="more-guides" className="text-xl font-bold text-foreground">

@@ -30,23 +30,21 @@ type Stat = {
  * its own component rather than reusing ScrollReveal directly because this
  * needs to drive a running number, not just a fade/slide transition.
  *
- * SSR-safe by construction: every counter starts its render at 0 on both
- * server and first client paint, and only ever animates upward inside a
- * post-mount effect — never a value computed during render — so there's no
- * hydration mismatch risk.
+ * SSR-safe by construction: every counter renders its real number on both the
+ * server and the first client paint, so crawlers and visitors without
+ * JavaScript never read "0+". The count-up from 0 only runs inside a
+ * post-mount effect, once the counter is on screen.
  */
 function AnimatedCount({ target, durationMs = 1400 }: { target: number; durationMs?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const [display, setDisplay] = useState(0);
+  const [display, setDisplay] = useState(target);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setDisplay(target);
-      return;
+      return; // the real number is already shown
     }
 
     let frame = 0;

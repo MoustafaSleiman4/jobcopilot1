@@ -15,6 +15,8 @@ export type GuideCopy = {
 export type Guide = {
   slug: string;
   published: string; // ISO date the guide first went live
+  /** Slugs of the /jobs/all pages this guide links to, and which link back. */
+  jobs?: string[];
   en: GuideCopy;
   ar: GuideCopy;
 };

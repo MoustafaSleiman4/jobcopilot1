@@ -42,6 +42,9 @@
       "steps": {
         "match": {
           "desc": "We scan US company career pages and job boards every day and match them to your profile."
+        },
+        "resume": {
+          "desc": "Start from scratch or upload an existing resume. We structure it into clean sections and suggest improvements automatically."
         }
       }
     }

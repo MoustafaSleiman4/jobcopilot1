@@ -16,9 +16,10 @@ import StatCounters, { type Stat } from "@/components/StatCounters";
 import { getHomeStats } from "@/lib/homeStats";
 import JsonLd from "@/components/seo/JsonLd";
 import { seoFor } from "@/lib/seo/forSite";
-import { getIndexableRegionPages } from "@/lib/seo/liveJobs";
+import { getIndexableRegionPages, getNewestJobs } from "@/lib/seo/liveJobs";
 import { isSeoLocale } from "@/lib/seo/site";
 import { getSite } from "@/lib/site/server";
+import JobList from "@/components/seo/JobList";
 import JobSearchBox from "@/components/seo/JobSearchBox";
 import UsaFlag from "@/components/site/UsaFlag";
 import UsaSkyline from "@/components/site/UsaSkyline";
@@ -201,6 +202,9 @@ export default async function HomePage({
   const faq = allFaq[seoLocale];
   // Most-populated categories first; empty (section hidden) without live data.
   const popularSearches = (await getIndexableRegionPages(site.id)).sort((a, b) => b.total - a.total).slice(0, 14);
+  // Plain links to real job pages: the animated feed above them is drawn in the
+  // browser, so crawlers see nothing in it. Empty on the Gulf site.
+  const newestJobs = await getNewestJobs(site.id);
   const extraLd = [
     {
       "@context": "https://schema.org",
@@ -366,6 +370,22 @@ export default async function HomePage({
             alone fills the first screen. */}
         {hero}
         {showcase}
+
+        {newestJobs.length > 0 && (
+          <section className="bg-background pb-16" aria-labelledby="newest-jobs">
+            <div className="mx-auto max-w-4xl px-6">
+              <h2 id="newest-jobs" className="text-2xl font-bold text-foreground">
+                {seoLocale === "ar" ? "أحدث الوظائف في الولايات المتحدة" : "Newest jobs in the United States"}
+              </h2>
+              <JobList jobs={newestJobs} />
+              <p className="mt-5 text-sm">
+                <Link href="/jobs" className="font-semibold text-emerald-700 hover:underline">
+                  {seoUi.allCountries} →
+                </Link>
+              </p>
+            </div>
+          </section>
+        )}
 
         {/* How it works */}
         <section className="bg-surface py-20">

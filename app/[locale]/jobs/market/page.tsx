@@ -156,7 +156,7 @@ export default async function MarketPage({ params }: { params: Promise<Params> }
       .filter((r): r is { place: NonNullable<ReturnType<typeof getPlace>>; count: number } => !!r.place);
   const catRows = (rows: { slug: string; count: number }[]) =>
     rows
-      .map((r) => ({ cat: getCategory(r.slug), count: r.count }))
+      .map((r) => ({ cat: getCategory(r.slug, site.id), count: r.count }))
       .filter((r): r is { cat: NonNullable<ReturnType<typeof getCategory>>; count: number } => !!r.cat);
 
   return (

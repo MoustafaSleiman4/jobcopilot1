@@ -3,20 +3,32 @@ import { PLACES, type Place } from "./places";
 import { GUIDES, type Guide } from "./guides";
 import { HOME_FAQ, type FaqItem } from "./homeFaq";
 import { SEO_UI, type SeoUi } from "./ui";
+import type { Category } from "./categories";
 import type { SeoLocale } from "./site";
 import { USA_PLACES } from "./usa/places";
 import { USA_GUIDES } from "./usa/guides";
+import { MORE_USA_GUIDES } from "./usa/moreGuides";
 import { USA_HOME_FAQ } from "./usa/homeFaq";
 import { USA_UI } from "./usa/ui";
 
 // Everything the public SEO pages need for one site, so a page asks for
 // `seoFor(await getSite())` once and never mixes the two sites' content.
 
+/** Americans search for a "resume"; the shared copy says "CV". */
+const usWording = (text: string) => text.replace(/\bCV(s?)\b/g, "resume$1");
+
+/** A field's application tips, without the Gulf-only ones on the USA site. */
+export function tipsFor(site: Site, category: Category, locale: SeoLocale): string[] {
+  const tips = category.tips[locale];
+  if (site.id === "gulf") return tips;
+  return tips.filter((tip) => !/Arabic|عربي/.test(tip)).map(usWording);
+}
+
 /** Swaps the brand name in every string an object holds or its functions return. */
 export function withBrand<T extends object>(copy: T, site: Site): T {
   if (site.id === "gulf") return copy;
   const swap = (v: unknown): unknown => {
-    if (typeof v === "string") return v.replaceAll(SITES.gulf.name, site.name);
+    if (typeof v === "string") return usWording(v.replaceAll(SITES.gulf.name, site.name));
     if (Array.isArray(v)) return v.map(swap);
     if (typeof v === "function") return (...args: unknown[]) => swap(v(...args));
     return v;
@@ -41,7 +53,7 @@ export type SiteSeo = {
 function create(site: Site): SiteSeo {
   const usa = site.id === "usa";
   const places = usa ? USA_PLACES : PLACES;
-  const guides = usa ? USA_GUIDES : GUIDES;
+  const guides = usa ? [...USA_GUIDES, ...MORE_USA_GUIDES] : GUIDES;
   const cities = places.filter((p) => p.kind === "city");
   return {
     site,
