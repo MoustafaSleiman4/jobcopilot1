@@ -26,7 +26,7 @@ export type PublicPage = {
    * report every page as changed on every crawl.
    */
   lastModified: string;
-  /** A list of job titles, which are English on AmericaJobCopilot in both languages. */
+  /** A list of job titles, which are English on JobFifty in both languages. */
   list?: true;
 };
 
@@ -91,7 +91,7 @@ export async function getPublicPages(site: Site): Promise<PublicPage[]> {
 }
 
 /**
- * The languages a page is announced in. On AmericaJobCopilot the Arabic copy of a
+ * The languages a page is announced in. On JobFifty the Arabic copy of a
  * job list shows the same English job titles under Arabic headings, and Google spent its visits on
  * those and then left them out. They stay open to visitors, just not announced.
  */

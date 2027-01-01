@@ -3,19 +3,21 @@ import type { SeoLocale } from "../site";
 
 export const USA_HOME_FAQ: Record<SeoLocale, FaqItem[]> = {
   en: [
-    { q: "What is AmericaJobCopilot?", a: "AmericaJobCopilot is a job-search platform for the United States, from the team behind GulfJobCopilot. It brings openings from company career pages and job boards into one place and adds an AI resume builder, cover letters, an application tracker and a career assistant." },
-    { q: "Is AmericaJobCopilot free?", a: "You can create an account, build a resume with one AI enhancement, browse jobs and apply on the employer's own site for free. Pro ($9.99 per month or $99.90 per year) unlocks one-click apply, cover letters, reports, certifications and auto-apply." },
+    { q: "What is JobFifty?", a: "JobFifty is a job-search platform for the United States, from the team behind GulfJobCopilot. It brings openings from company career pages and job boards into one place and adds an AI resume builder, cover letters, an application tracker and a career assistant." },
+    { q: "Is this the same site as AmericaJobCopilot?", a: "Yes. AmericaJobCopilot became JobFifty in January 2027. It is the same team, and your email and password work as before." },
+    { q: "Is JobFifty free?", a: "You can create an account, build a resume with one AI enhancement, browse jobs and apply on the employer's own site for free. Pro ($9.99 per month or $99.90 per year) unlocks one-click apply, cover letters, reports, certifications and auto-apply." },
     { q: "I already have a GulfJobCopilot account. Do I need another one?", a: "No. The same email and password work on both sites, and one Pro subscription covers both." },
     { q: "Which parts of the US does it cover?", a: "All 50 states and Washington, D.C., with dedicated pages for the largest states and cities, plus remote jobs open to people in the United States." },
-    { q: "Does AmericaJobCopilot sponsor visas?", a: "No. We are a job-search tool, not an employer or an immigration service. Whether a job offers sponsorship is decided by the employer, so check the posting and use uscis.gov for official rules." },
+    { q: "Does JobFifty sponsor visas?", a: "No. We are a job-search tool, not an employer or an immigration service. Whether a job offers sponsorship is decided by the employer, so check the posting and use uscis.gov for official rules." },
     { q: "Can I cancel Pro whenever I want?", a: "Yes. You can request cancellation from the subscription page in your dashboard." },
   ],
   ar: [
-    { q: "ما هو AmericaJobCopilot؟", a: "AmericaJobCopilot منصة بحث عن وظائف في الولايات المتحدة من الفريق الذي أنشأ GulfJobCopilot. تجمع الوظائف من صفحات التوظيف لدى الشركات ومواقع التوظيف في مكان واحد، وتضيف منشئ سيرة ذاتية بالذكاء الاصطناعي ورسائل تقديم ومتتبع طلبات ومساعدًا مهنيًا." },
-    { q: "هل AmericaJobCopilot مجاني؟", a: "يمكنك إنشاء حساب وبناء سيرة ذاتية مع تحسين واحد بالذكاء الاصطناعي وتصفّح الوظائف والتقديم على موقع صاحب العمل مجانًا. ويتيح اشتراك Pro (9.99 دولار شهريًا أو 99.90 دولارًا سنويًا) التقديم بضغطة واحدة ورسائل التقديم والتقارير والشهادات والتقديم التلقائي." },
+    { q: "ما هو JobFifty؟", a: "JobFifty منصة بحث عن وظائف في الولايات المتحدة من الفريق الذي أنشأ GulfJobCopilot. تجمع الوظائف من صفحات التوظيف لدى الشركات ومواقع التوظيف في مكان واحد، وتضيف منشئ سيرة ذاتية بالذكاء الاصطناعي ورسائل تقديم ومتتبع طلبات ومساعدًا مهنيًا." },
+    { q: "هل هذا هو موقع AmericaJobCopilot نفسه؟", a: "نعم. أصبح AmericaJobCopilot يحمل اسم JobFifty في يناير 2027. الفريق هو نفسه، ويعمل بريدك الإلكتروني وكلمة مرورك كما في السابق." },
+    { q: "هل JobFifty مجاني؟", a: "يمكنك إنشاء حساب وبناء سيرة ذاتية مع تحسين واحد بالذكاء الاصطناعي وتصفّح الوظائف والتقديم على موقع صاحب العمل مجانًا. ويتيح اشتراك Pro (9.99 دولار شهريًا أو 99.90 دولارًا سنويًا) التقديم بضغطة واحدة ورسائل التقديم والتقارير والشهادات والتقديم التلقائي." },
     { q: "لدي حساب في GulfJobCopilot، هل أحتاج إلى حساب آخر؟", a: "لا. يعمل البريد الإلكتروني وكلمة المرور نفسهما في الموقعين، ويغطي اشتراك Pro واحد كليهما." },
     { q: "ما المناطق الأمريكية التي يغطيها؟", a: "الولايات الخمسون جميعها والعاصمة واشنطن، مع صفحات مخصصة لأكبر الولايات والمدن، إضافة إلى الوظائف عن بُعد المتاحة للمقيمين في الولايات المتحدة." },
-    { q: "هل يوفّر AmericaJobCopilot كفالة تأشيرات؟", a: "لا. نحن أداة للبحث عن وظائف ولسنا صاحب عمل أو خدمة هجرة. صاحب العمل هو من يقرر توفير الكفالة، لذا راجع الإعلان واستخدم uscis.gov للقواعد الرسمية." },
+    { q: "هل يوفّر JobFifty كفالة تأشيرات؟", a: "لا. نحن أداة للبحث عن وظائف ولسنا صاحب عمل أو خدمة هجرة. صاحب العمل هو من يقرر توفير الكفالة، لذا راجع الإعلان واستخدم uscis.gov للقواعد الرسمية." },
     { q: "هل يمكنني إلغاء Pro في أي وقت؟", a: "نعم. يمكنك طلب الإلغاء من صفحة الاشتراك في لوحة التحكم." },
   ],
 };

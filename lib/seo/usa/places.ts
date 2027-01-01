@@ -3,7 +3,7 @@ import { MORE_STATES } from "./moreStates";
 import { MORE_CITIES } from "./moreCities";
 import { usCityTerms, usStateTerms } from "@/lib/usLocations";
 
-// "Jobs in <state / city>" pages for AmericaJobCopilot. Same rules as the Gulf
+// "Jobs in <state / city>" pages for JobFifty. Same rules as the Gulf
 // ones in ../places.ts: every entry says something true of that place only, and
 // no salary figures or legal rules, since those change. States use kind
 // "country" (the top level of the jobs section) and cities hang off them.

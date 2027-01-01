@@ -51,8 +51,11 @@ export async function GET(request: NextRequest) {
     let left = DAILY_LIMIT - (sentToday.count ?? 0) - (removedToday.count ?? 0);
 
     const live = await liveJobIds(admin);
-    const closed = sentRows.filter((r) => !r.removed && !live.has(r.id)).slice(0, Math.min(MAX_REMOVED, Math.max(0, left)));
-    const known = new Set(sentRows.map((r) => r.id));
+    // Google is told about pages of the current address only. Jobs announced at an
+    // earlier one redirect here and are announced again.
+    const here = sentRows.filter((r) => r.url.startsWith(`${site.url}/`));
+    const closed = here.filter((r) => !r.removed && !live.has(r.id)).slice(0, Math.min(MAX_REMOVED, Math.max(0, left)));
+    const known = new Set(here.map((r) => r.id));
     const perCompany = new Map<string, number>();
     const fresh = (await getJobsWithPages(site.id, NEW_WITHIN_DAYS))
       .filter((job) => {
@@ -64,7 +67,7 @@ export async function GET(request: NextRequest) {
       .map((job) => ({ id: job.id, url: `${site.url}/en${jobPath(job)}` }));
 
     const token = await accessToken(account);
-    if (sentRows.length === 0) await verifyOwnership(token, site.url); // first run only
+    if (here.length === 0) await verifyOwnership(token, site.url); // first run at this address only
     const removed = await send(closed, async (n) => {
       await notify(token, n.url, "URL_DELETED");
       await admin.from("google_job_notices").update({ removed_at: new Date().toISOString() }).eq("job_id", n.id);
@@ -74,7 +77,7 @@ export async function GET(request: NextRequest) {
       ? { done: 0 }
       : await send(fresh.slice(0, Math.max(0, left)), async (n) => {
           await notify(token, n.url, "URL_UPDATED");
-          await admin.from("google_job_notices").upsert({ job_id: n.id, url: n.url });
+          await admin.from("google_job_notices").upsert({ job_id: n.id, url: n.url, sent_at: new Date().toISOString(), removed_at: null });
         });
 
     const error = removed.error ?? ("error" in added ? added.error : undefined);

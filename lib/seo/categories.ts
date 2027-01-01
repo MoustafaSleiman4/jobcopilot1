@@ -13,7 +13,7 @@ export type Category = {
   titleRe?: string;
   /** Matches retrieved_jobs.work_type exactly (e.g. "remote"). */
   workType?: string;
-  /** Only on AmericaJobCopilot, and only for jobs with a page of their own. */
+  /** Only on JobFifty, and only for jobs with a page of their own. */
   usaOnly?: true;
   name: Record<SeoLocale, string>;
   blurb: Record<SeoLocale, string>;
@@ -285,7 +285,7 @@ export const ROLES: Category[] = [
     tips: { en: ["Show experience working independently across time zones.", "List the collaboration tools you use.", COMMON_EN], ar: ["أظهر خبرتك في العمل باستقلالية عبر مناطق زمنية.", "اذكر أدوات التعاون التي تستخدمها.", COMMON_AR] } },
 ];
 
-// Searches Americans make that the shared roles miss. Only on AmericaJobCopilot,
+// Searches Americans make that the shared roles miss. Only on JobFifty,
 // and counting only jobs with a page of their own, so every row leads somewhere.
 const US_TIP_EN = "Tailor your resume to the posting and keep it to one or two pages.";
 const usRole = (...args: Parameters<typeof role>): Category => ({ ...role(...args), usaOnly: true });
@@ -370,7 +370,7 @@ export const ALL_CATEGORIES: Category[] = [...CATEGORIES, ...ROLES, ...USA_ROLES
 );
 
 /**
- * Roles that list almost the same jobs as a field on AmericaJobCopilot (over 80%
+ * Roles that list almost the same jobs as a field on JobFifty (over 80%
  * shared), where Google left out both pages of the pair. The role's address leads
  * to the field's page. The Gulf site keeps both: its pages are already ranked.
  */

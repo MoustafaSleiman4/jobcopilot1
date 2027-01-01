@@ -610,7 +610,7 @@ html[dir="rtl"] .rtl-flip {
 }
 
 /* ---------------------------------------------------------------------
- * AmericaJobCopilot (data-site="usa" on <html>, set in the locale layout)
+ * JobFifty (data-site="usa" on <html>, set in the locale layout)
  * -------------------------------------------------------------------
  * Same token names as above with other values: "emerald" is navy blue and
  * "gold" is teal here (red is left to the flag), so no component needs its own USA classes. */

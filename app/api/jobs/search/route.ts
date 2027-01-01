@@ -372,7 +372,7 @@ export async function GET(request: NextRequest) {
   // by location above still used the real value, so "browse by country"
   // still works for everyone; this only blanks what's shown per-job.
   //
-  // AmericaJobCopilot shows both to everyone: its public job pages carry the
+  // JobFifty shows both to everyone: its public job pages carry the
   // apply link too, because Google only lists jobs people can apply to freely.
   const freeApply = site === "usa";
   const responseJobs = isPro || freeApply ? scoredJobs : scoredJobs.map((j) => ({ ...j, location: "", applyUrl: "" }));
