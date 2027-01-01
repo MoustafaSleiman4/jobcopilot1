@@ -41,8 +41,8 @@ function build(name: string, locale: "en" | "ar", c: Copy): PlaceCopy {
         ? { q: `How often are the ${name} listings updated?`, a: "Every day. Openings come from company career pages and job boards, and jobs that are no longer published drop off within about a week." }
         : { q: `كم مرة تُحدَّث وظائف ${name}؟`, a: "يوميًا. تأتي الوظائف من صفحات التوظيف لدى الشركات ومواقع التوظيف، وتختفي الوظائف التي لم تعد منشورة خلال أسبوع تقريبًا." },
       en
-        ? { q: `Is it free to search jobs in ${name}?`, a: "Yes. Anyone can search and read the jobs, and a free account lets you apply on the employer's own site and build your resume. One-click apply, cover letters and Auto Apply are part of Pro." }
-        : { q: `هل البحث عن وظائف في ${name} مجاني؟`, a: "نعم. يمكن للجميع البحث وقراءة الوظائف، ويتيح لك الحساب المجاني التقديم على موقع صاحب العمل وإنشاء سيرتك الذاتية. أما التقديم بضغطة واحدة وخطابات التقديم والتقديم التلقائي فهي ضمن اشتراك Pro." },
+        ? { q: `Is it free to search jobs in ${name}?`, a: "Yes. Anyone can search and read the jobs. A free account also lets you build one resume. Applying, AI cover letters and Auto Apply are part of Pro." }
+        : { q: `هل البحث عن وظائف في ${name} مجاني؟`, a: "نعم. يمكن للجميع البحث وقراءة الوظائف. ويتيح لك الحساب المجاني أيضًا إنشاء سيرة ذاتية واحدة. أما التقديم على الوظائف ورسائل التقديم والتقديم التلقائي فضمن اشتراك Pro." },
     ],
   };
 }

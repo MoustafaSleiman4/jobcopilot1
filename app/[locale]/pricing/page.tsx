@@ -31,8 +31,9 @@ export async function generateMetadata({
   });
 }
 
-export default async function PricingPage() {
+export default async function PricingPage({ searchParams }: { searchParams: Promise<{ limit?: string }> }) {
   const site = await getSite();
+  const proToApply = site.id === "usa" && (await searchParams).limit === "apply";
   const t = await getTranslations("pricing");
   const locale = await getLocale();
 
@@ -63,6 +64,20 @@ export default async function PricingPage() {
       />
       <Navbar />
       <main className="flex-1 py-20">
+        {proToApply && (
+          <div role="status" className="mx-auto mb-10 max-w-2xl px-6">
+            <div className="rounded-2xl border-2 border-gold-400 bg-gold-50 p-5 text-center">
+              <p className="text-lg font-bold text-foreground">
+                {locale === "ar" ? "التقديم على الوظائف ضمن اشتراك Pro" : "Applying to jobs is part of Pro"}
+              </p>
+              <p className="mt-1 text-sm text-foreground/75">
+                {locale === "ar"
+                  ? "اشترك لفتح رابط التقديم لكل وظيفة دون حد يومي، ودع التقديم التلقائي يكتب رسائل التقديم ويجهّز طلباتك."
+                  : "Go Pro to open the application link for every job, with no daily limit, and let Auto Apply write your cover letters and prepare your applications."}
+              </p>
+            </div>
+          </div>
+        )}
         <div className="mx-auto max-w-3xl px-6 text-center">
           <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-emerald-700">
             {t("eyebrow")}

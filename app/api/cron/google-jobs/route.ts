@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { FREE_CAN_APPLY } from "@/lib/freePlan";
 import { DAILY_LIMIT, accessToken, indexingAccount, notify, verifyOwnership } from "@/lib/googleIndexing";
 import { getJobsWithPages } from "@/lib/seo/liveJobs";
 import { jobPath } from "@/lib/seo/jobPath";
@@ -57,7 +58,8 @@ export async function GET(request: NextRequest) {
     const closed = here.filter((r) => !r.removed && !live.has(r.id)).slice(0, Math.min(MAX_REMOVED, Math.max(0, left)));
     const known = new Set(here.map((r) => r.id));
     const perCompany = new Map<string, number>();
-    const fresh = (await getJobsWithPages(site.id, NEW_WITHIN_DAYS))
+    // New jobs are announced only while their pages carry JobPosting data (lib/freePlan.ts).
+    const fresh = (FREE_CAN_APPLY ? await getJobsWithPages(site.id, NEW_WITHIN_DAYS) : [])
       .filter((job) => {
         if (known.has(job.id) || !live.has(job.id)) return false;
         const n = perCompany.get(job.company ?? "") ?? 0;

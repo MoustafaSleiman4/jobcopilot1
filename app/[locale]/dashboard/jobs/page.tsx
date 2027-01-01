@@ -1244,18 +1244,6 @@ export default function JobSearchPage() {
                       {t("sendApplication")}
                       <ExternalLink size={14} />
                     </button>
-                  ) : site.id === "usa" && job.applyUrl ? (
-                    // StatewiseJobs: the link itself is free (see app/api/
-                    // jobs/search/route.ts), the copilot around it is Pro.
-                    <a
-                      href={job.applyUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
-                    >
-                      {t("applyOnCompanySite")}
-                      <ExternalLink size={14} />
-                    </a>
                   ) : (
                     // Location and the real apply link are stripped
                     // server-side for non-Pro results (see app/api/jobs/

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Building2, CalendarDays, ExternalLink, FileText, MapPin, Wallet } from "lucide-react";
+import { Building2, CalendarDays, ExternalLink, FileText, MapPin, Wallet, Zap } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -8,7 +8,8 @@ import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import JobList from "@/components/seo/JobList";
 import JsonLd from "@/components/seo/JsonLd";
 import { getSite } from "@/lib/site/server";
-import { isSignedIn } from "@/lib/supabase/signedIn";
+import { getMember } from "@/lib/supabase/member";
+import { applyHref, FREE_CAN_APPLY, PRO_TO_APPLY } from "@/lib/freePlan";
 import { seoFor } from "@/lib/seo/forSite";
 import { getJobPage, type JobPage } from "@/lib/seo/jobPage";
 import { employerSlug, jobPath } from "@/lib/seo/jobPath";
@@ -16,18 +17,23 @@ import { getEmployers, getSimilarJobs } from "@/lib/seo/liveJobs";
 import { type SeoLocale, buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
 
 // One job in the United States, with the employer's full text. Everyone can read it,
-// which Google's job results require; the link to apply is for signed-in members and
-// is never sent to a guest's browser. The JobPosting data is what makes the page
-// eligible for Google's jobs box.
+// but applying is for Pro members: others never receive the employer's link. Google
+// bans job postings that cost applicants money, so the JobPosting data that would
+// put the page in its jobs box is only there while free members can apply.
 
 type Params = { locale: string; job: string };
 
 const T = {
   en: {
     apply: "Apply on company site",
-    applyNote: "Both are free. Applying opens the employer's own page.",
-    join: "Sign up free to apply",
-    joinNote: "It's free, and you'll come straight back to this job.",
+    applyNote: "Applying opens the employer's own page.",
+    freeNote: "Applying is part of Pro, from $9.99 a month. Cancel anytime.",
+    applyPro: "Apply with Pro",
+    goPro: "Get Auto Apply with Pro",
+    proTitle: "Let your AI Copilot do this for you",
+    proBody: "With Pro, Auto Apply finds jobs like this every day, writes the cover letter and drafts the answers. You check and send.",
+    join: "Sign up to apply",
+    joinNote: "Searching and your first resume are free. Applying is part of Pro, from $9.99 a month.",
     haveAccount: "Already have an account?",
     logIn: "Log in",
     posted: (d: string) => `Posted ${d}`,
@@ -46,9 +52,14 @@ const T = {
   },
   ar: {
     apply: "التقديم على موقع الشركة",
-    applyNote: "كلاهما مجاني. التقديم يفتح صفحة صاحب العمل.",
-    join: "سجّل مجانًا للتقديم",
-    joinNote: "التسجيل مجاني، وستعود مباشرة إلى هذه الوظيفة.",
+    applyNote: "التقديم يفتح صفحة صاحب العمل.",
+    freeNote: "التقديم ضمن اشتراك Pro، من 9.99 دولار شهريًا. ويمكنك الإلغاء في أي وقت.",
+    applyPro: "قدّم مع Pro",
+    goPro: "التقديم التلقائي مع Pro",
+    proTitle: "دع مساعدك الذكي يقوم بذلك عنك",
+    proBody: "مع Pro يجد التقديم التلقائي وظائف كهذه كل يوم ويكتب رسالة التقديم ويصوغ الإجابات. وما عليك سوى المراجعة والإرسال.",
+    join: "سجّل للتقديم",
+    joinNote: "البحث وأول سيرة ذاتية مجانيان. أما التقديم فضمن اشتراك Pro، من 9.99 دولار شهريًا.",
     haveAccount: "لديك حساب؟",
     logIn: "تسجيل الدخول",
     posted: (d: string) => `نُشرت في ${d}`,
@@ -169,7 +180,9 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
   const posted = new Date(job.postedAt).toLocaleDateString(locale === "ar" ? "ar-u-nu-latn" : "en-US", { dateStyle: "medium", timeZone: "UTC" });
   // After signing up they land where the resume is built.
   const signUp = "/signup?next=/dashboard/resume";
-  const member = await isSignedIn();
+  const member = await getMember();
+  const free = member?.plan === "free" && !FREE_CAN_APPLY;
+  const apply = applyHref(job.sourceJobId, locale);
   const join = `/signup?next=${path}`;
   const applyButton = !member ? (
     <div>
@@ -181,22 +194,30 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
         <Link href={`/login?next=${path}`} rel="nofollow" className="font-semibold text-emerald-700 hover:underline">{t.logIn}</Link>
       </p>
     </div>
+  ) : free ? (
+    <div>
+      <Link href={PRO_TO_APPLY} rel="nofollow" className="inline-flex items-center gap-2 rounded-full bg-gold-400 px-7 py-3 text-sm font-bold hover:opacity-90">
+        <Zap size={15} aria-hidden="true" />
+        {t.applyPro}
+      </Link>
+      <p className="mt-2 text-xs text-foreground/60">{t.freeNote}</p>
+    </div>
   ) : (
     <div>
       <div className="flex flex-wrap gap-3">
-      <a
-        href={job.applyUrl}
-        target="_blank"
-        rel="noopener nofollow"
-        className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-7 py-3 text-sm font-semibold text-white hover:bg-emerald-700"
-      >
-        {t.apply}
-        <ExternalLink size={15} aria-hidden="true" />
-      </a>
-      <Link href={signUp} rel="nofollow" className="inline-flex items-center gap-2 rounded-full border border-emerald-600 px-6 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
-        <FileText size={15} aria-hidden="true" />
-        {t.ctaButton}
-      </Link>
+        <a
+          href={apply}
+          target="_blank"
+          rel="noopener nofollow"
+          className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-7 py-3 text-sm font-semibold text-white hover:bg-emerald-700"
+        >
+          {t.apply}
+          <ExternalLink size={15} aria-hidden="true" />
+        </a>
+        <Link href={signUp} rel="nofollow" className="inline-flex items-center gap-2 rounded-full border border-emerald-600 px-6 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
+          <FileText size={15} aria-hidden="true" />
+          {t.ctaButton}
+        </Link>
       </div>
       <p className="mt-2 text-xs text-foreground/50">{t.applyNote}</p>
     </div>
@@ -206,7 +227,7 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
     <div className="flex min-h-screen flex-col">
       <JsonLd
         data={[
-          jobPosting(job, absoluteUrl(`/en${path}`)),
+          ...(FREE_CAN_APPLY ? [jobPosting(job, absoluteUrl(`/en${path}`))] : []),
           {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
@@ -263,11 +284,15 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
           </section>
 
           <section className="mt-12 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6">
-            <h2 className="text-xl font-bold text-foreground">{t.ctaTitle}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-foreground/80">{t.ctaBody}</p>
-            <Link href={signUp} rel="nofollow" className="mt-4 inline-block rounded-full border border-emerald-600 px-6 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
-              {t.ctaButton}
-            </Link>
+            <h2 className="text-xl font-bold text-foreground">{free ? t.proTitle : t.ctaTitle}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-foreground/80">{free ? t.proBody : t.ctaBody}</p>
+            {free ? (
+              <Link href="/pricing" className="mt-4 inline-block rounded-full bg-gold-400 px-6 py-2.5 text-sm font-semibold hover:opacity-90">{t.goPro}</Link>
+            ) : (
+              <Link href={signUp} rel="nofollow" className="mt-4 inline-block rounded-full border border-emerald-600 px-6 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
+                {t.ctaButton}
+              </Link>
+            )}
           </section>
 
           {similar.length > 0 && (
@@ -297,9 +322,11 @@ export default async function JobViewPage({ params }: { params: Promise<Params> 
       <Footer />
       {/* On a phone the text is long and the button scrolls away, so it stays within reach. */}
       <div className="sticky bottom-0 z-30 flex gap-3 border-t border-border bg-surface px-4 py-3 sm:hidden">
-        {member ? (
+        {free ? (
+          <Link href={PRO_TO_APPLY} rel="nofollow" className="flex-1 rounded-full bg-gold-400 py-3 text-center text-sm font-bold">{t.applyPro}</Link>
+        ) : member ? (
           <>
-            <a href={job.applyUrl} target="_blank" rel="noopener nofollow" className="flex-1 rounded-full bg-emerald-600 py-3 text-center text-sm font-semibold text-white">
+            <a href={apply} target="_blank" rel="noopener nofollow" className="flex-1 rounded-full bg-emerald-600 py-3 text-center text-sm font-semibold text-white">
               {t.applyShort}
             </a>
             <Link href={signUp} rel="nofollow" className="flex-1 rounded-full border border-emerald-600 py-3 text-center text-sm font-semibold text-emerald-700">

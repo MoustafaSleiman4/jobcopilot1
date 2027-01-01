@@ -16,14 +16,14 @@ const T = {
   en: {
     title: (n: number, when: string) => `${n} US Companies Hiring Now (${when})`,
     h1: "Companies hiring in the USA",
-    desc: (n: number, top: string) => `See open jobs at ${n} companies hiring in the United States, including ${top}. Updated daily, free to apply on each company's site.`,
+    desc: (n: number, top: string) => `See open jobs at ${n} companies hiring in the United States, including ${top}. Updated daily.`,
     intro: "Every company here has several open roles on its own job board. Pick one to see where it is hiring, in which fields, and its newest jobs.",
     name: "Companies",
   },
   ar: {
     title: (n: number, when: string) => `${n} شركة توظّف الآن في أمريكا (${when})`,
     h1: "شركات توظّف في أمريكا",
-    desc: (n: number, top: string) => `اطّلع على الوظائف الشاغرة لدى ${n} شركة توظّف في الولايات المتحدة، منها ${top}. تُحدَّث يوميًا والتقديم مجاني على موقع كل شركة.`,
+    desc: (n: number, top: string) => `اطّلع على الوظائف الشاغرة لدى ${n} شركة توظّف في الولايات المتحدة، منها ${top}. تُحدَّث يوميًا.`,
     intro: "لكل شركة هنا عدة وظائف شاغرة على صفحة وظائفها. اختر شركة لترى أين توظّف وفي أي مجالات وأحدث وظائفها.",
     name: "الشركات",
   },

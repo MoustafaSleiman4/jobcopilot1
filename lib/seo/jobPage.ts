@@ -19,7 +19,8 @@ export type JobPage = {
   workType: string | null;
   industry: string | null;
   postedAt: string;
-  applyUrl: string;
+  /** The job's id in our feed, for the apply button: see app/api/jobs/apply. */
+  sourceJobId: string;
   html: string;
   /** schema.org employmentType, when the employer states it. */
   employmentType: string | null;
@@ -144,7 +145,7 @@ export const getJobPage = cache(async (site: SiteId, slug: string): Promise<JobP
   if (!more || more.html.length < 300) return null;
   return {
     id: row.id, title: cleanTitle(row.title), company: row.company, location: row.location,
-    workType: row.work_type, industry: row.industry, postedAt: row.created_at, applyUrl: row.apply_url,
+    workType: row.work_type, industry: row.industry, postedAt: row.created_at, sourceJobId: row.source_job_id,
     ...more,
   };
 });

@@ -37,7 +37,7 @@ const T = {
     skip: "Skip",
     waiting: "Auto Apply · Ready to send",
     gridTitle: "Everything you need to land the job",
-    gridIntro: "Search for free. Create a free account to apply on the employer's own site and build your resume.",
+    gridIntro: "Search every job and build one resume for free. Go Pro to apply, with your AI Copilot doing the work.",
     free: "Free",
     freeStart: "Free to start",
     search: { h: "Search jobs in all 50 states", p: (n: string | null) => `${n ? `${n} live openings` : "Live openings"} by state, city, company and role, with pay shown when the employer states it.`, cta: "Browse jobs" },
@@ -53,6 +53,9 @@ const T = {
       bilingual: { h: "English and Arabic", p: "Use the whole site in either language and switch at any time." },
     },
     compare: "Compare Free and Pro",
+    bandTitle: "Apply to more jobs in less time with Pro",
+    bandBody: "Unlimited applications, AI Copilot with Auto Apply, AI cover letters, unlimited resumes and reports. From $9.99 a month, cancel anytime.",
+    bandCta: "Go Pro",
   },
   ar: {
     eyebrow: "المساعد الذكي",
@@ -77,7 +80,7 @@ const T = {
     skip: "تخطَّ",
     waiting: "التقديم التلقائي · جاهز للإرسال",
     gridTitle: "كل ما تحتاجه للفوز بالوظيفة",
-    gridIntro: "ابحث مجانًا، وأنشئ حسابًا مجانيًا للتقديم على موقع صاحب العمل وبناء سيرتك الذاتية.",
+    gridIntro: "ابحث في كل الوظائف وأنشئ سيرة ذاتية واحدة مجانًا. واشترك في Pro للتقديم مع مساعدك الذكي.",
     free: "مجاني",
     freeStart: "البداية مجانية",
     search: { h: "ابحث عن وظائف في الولايات الخمسين", p: (n: string | null) => `${n ? `${n} وظيفة متاحة` : "وظائف متاحة"} حسب الولاية والمدينة والشركة والمسمى، مع الأجر عندما يذكره صاحب العمل.`, cta: "تصفّح الوظائف" },
@@ -93,6 +96,9 @@ const T = {
       bilingual: { h: "بالعربية والإنجليزية", p: "استخدم الموقع كاملًا بأي من اللغتين وبدّل بينهما متى شئت." },
     },
     compare: "قارن بين المجاني وPro",
+    bandTitle: "قدّم على وظائف أكثر في وقت أقل مع Pro",
+    bandBody: "طلبات غير محدودة، والمساعد الذكي مع التقديم التلقائي، ورسائل تقديم بالذكاء الاصطناعي، وسير ذاتية غير محدودة، وتقارير. من 9.99 دولار شهريًا، ويمكنك الإلغاء في أي وقت.",
+    bandCta: "اشترك في Pro",
   },
 };
 
@@ -233,7 +239,14 @@ export default function UsaFeatures({ locale, jobs }: { locale: SeoLocale; jobs:
           </ul>
 
           <HideIfPro>
-            <p className="mt-8 text-center text-sm">
+            <div className="mt-8 flex flex-col items-center gap-5 rounded-3xl border-2 border-gold-400 bg-gold-50 px-6 py-8 text-center sm:flex-row sm:justify-between sm:px-9 sm:text-start">
+              <div>
+                <p className="text-xl font-bold text-foreground sm:text-2xl">{t.bandTitle}</p>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-foreground/75">{t.bandBody}</p>
+              </div>
+              <Link href="/pricing" className="flex-none rounded-full bg-gold-400 px-9 py-3.5 text-base font-bold hover:opacity-90">{t.bandCta}</Link>
+            </div>
+            <p className="mt-6 text-center text-sm">
               <Link href="/pricing" className="font-semibold text-emerald-700 hover:underline">{t.compare} {locale === "ar" ? "←" : "→"}</Link>
             </p>
           </HideIfPro>

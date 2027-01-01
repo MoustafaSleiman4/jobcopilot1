@@ -22,7 +22,7 @@ const T = {
   en: {
     title: (c: string, n: number, when: string) => `${c} Jobs – ${n} Open Roles (${when})`,
     h1: (c: string) => `Jobs at ${c}`,
-    desc: (c: string, n: number, where: string) => `${n} open jobs at ${c}${where ? ` in ${where}` : ""}. Read each description, then apply on the company's own site with a free account.`,
+    desc: (c: string, n: number, where: string) => `${n} open jobs at ${c}${where ? ` in ${where}` : ""}. Read the full descriptions for free, updated daily.`,
     open: (n: number) => `${n} open roles right now`,
     intro: (c: string, n: number, where: string, fields: string) =>
       `${c} has ${n} open roles in our feed${where ? `, most of them in ${where}` : ""}.${fields ? ` Many are in ${fields}.` : ""} The list comes from the company's own job board and is checked every day.`,
@@ -38,7 +38,7 @@ const T = {
   ar: {
     title: (c: string, n: number, when: string) => `وظائف ${c} – ${n} وظيفة شاغرة (${when})`,
     h1: (c: string) => `وظائف ${c}`,
-    desc: (c: string, n: number, where: string) => `${n} وظيفة شاغرة لدى ${c}${where ? ` في ${where}` : ""}. اقرأ وصف كل وظيفة وقدّم مجانًا على موقع الشركة.`,
+    desc: (c: string, n: number, where: string) => `${n} وظيفة شاغرة لدى ${c}${where ? ` في ${where}` : ""}. اقرأ الوصف الكامل مجانًا، مع تحديث يومي.`,
     open: (n: number) => `${n} وظيفة متاحة الآن`,
     intro: (c: string, n: number, where: string, fields: string) =>
       `لدى ${c} الآن ${n} وظيفة شاغرة في قاعدتنا${where ? `، معظمها في ${where}` : ""}.${fields ? ` وأكثرها في ${fields}.` : ""} تأتي القائمة من صفحة وظائف الشركة نفسها وتُراجَع يوميًا.`,

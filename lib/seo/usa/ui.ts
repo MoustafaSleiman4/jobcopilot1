@@ -21,7 +21,7 @@ export const USA_UI: Record<SeoLocale, Partial<SeoUi>> = {
     homeBrowseSubtitle: "See what is hiring in each state and how to tailor your application.",
     latestOpenings: (p) => `Latest openings in ${p}`,
     liveOpenings: (n) => `${n.toLocaleString("en-US")} live openings right now`,
-    freeNote: "Searching is free for everyone. A free account lets you apply on the employer's own site and build your resume. One-click apply and cover letters are part of Pro.",
+    freeNote: "Searching is free, and a free account includes one resume. Applying, AI cover letters and Auto Apply are part of Pro.",
   },
   ar: {
     jobsHubTitle: "وظائف أمريكا حسب الولاية والمدينة",
@@ -39,6 +39,6 @@ export const USA_UI: Record<SeoLocale, Partial<SeoUi>> = {
     allCountries: "كل الولايات والمدن",
     homeBrowseTitle: "تصفّح الوظائف حسب الولاية",
     homeBrowseSubtitle: "تعرّف على من يوظّف في كل ولاية وكيف تخصّص طلبك.",
-    freeNote: "البحث مجاني للجميع. ويتيح لك الحساب المجاني التقديم على موقع صاحب العمل وإنشاء سيرتك الذاتية. أما التقديم بضغطة واحدة وخطابات التقديم فضمن اشتراك Pro.",
+    freeNote: "البحث مجاني، ويشمل الحساب المجاني سيرة ذاتية واحدة. أما التقديم على الوظائف ورسائل التقديم بالذكاء الاصطناعي والتقديم التلقائي فضمن اشتراك Pro.",
   },
 };
