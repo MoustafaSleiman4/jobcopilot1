@@ -1,6 +1,6 @@
 import type { Guide } from "../guides";
 
-// More guides for JobFifty, same rules as ./guides.ts: evergreen advice,
+// More guides for StatewiseJobs, same rules as ./guides.ts: evergreen advice,
 // no salary figures, and legal topics point to the official source. `jobs` names
 // the job pages a guide links to, and which link back to it.
 
@@ -25,7 +25,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "Check the current rules before you plan", p: ["H-1B selection changed in 2026 to favor jobs at higher wage levels, and extra government payments for some petitions have been argued over in court. Dates and fees you read on social media are often out of date. Use the H-1B pages on uscis.gov for the current position."] },
         { h: "Spot visa scams", bullets: ["Anyone who sells a job offer or a guaranteed visa is a scammer.", "Real employers don't ask you to send money to a recruiter to \"open your file\".", "US government email addresses and websites end in .gov.", "Never hand over your original passport to an agent."] },
       ],
-      takeaway: "Target employers with a record of sponsoring, add universities and research organizations, and ask early. JobFifty is a job-search tool and doesn't sponsor visas; it links you to each employer's own posting, where you can check the terms.",
+      takeaway: "Target employers with a record of sponsoring, add universities and research organizations, and ask early. StatewiseJobs is a job-search tool and doesn't sponsor visas; it links you to each employer's own posting, where you can check the terms.",
     },
     ar: {
       title: "وظائف في أمريكا مع كفالة تأشيرة: كيف تجدها",
@@ -41,7 +41,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "راجع القواعد الحالية قبل أن تخطط", p: ["تغيّرت طريقة الاختيار في H-1B عام 2026 لتفضّل الوظائف ذات مستويات الأجور الأعلى، كما أن مدفوعات حكومية إضافية على بعض الطلبات كانت موضع نزاع في المحاكم. وكثيرًا ما تكون المواعيد والرسوم المنشورة في وسائل التواصل قديمة، فارجع إلى صفحات H-1B في uscis.gov لمعرفة الوضع الحالي."] },
         { h: "اكتشف احتيال التأشيرات", bullets: ["كل من يبيع عرض عمل أو تأشيرة مضمونة محتال.", "لا يطلب صاحب العمل الحقيقي إرسال مال إلى وسيط «لفتح الملف».", "تنتهي عناوين البريد والمواقع الحكومية الأمريكية بـ .gov.", "لا تسلّم جواز سفرك الأصلي إلى وسيط أبدًا."] },
       ],
-      takeaway: "استهدف أصحاب عمل لهم سجل في الكفالة، وأضف الجامعات ومنظمات البحث، واسأل مبكرًا. JobFifty أداة بحث عن وظائف ولا يكفل التأشيرات، لكنه يوصلك إلى إعلان صاحب العمل نفسه لتراجع الشروط.",
+      takeaway: "استهدف أصحاب عمل لهم سجل في الكفالة، وأضف الجامعات ومنظمات البحث، واسأل مبكرًا. StatewiseJobs أداة بحث عن وظائف ولا يكفل التأشيرات، لكنه يوصلك إلى إعلان صاحب العمل نفسه لتراجع الشروط.",
     },
   },
   {
@@ -61,7 +61,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "Search with the right words", p: ["Try \"junior\", \"associate\", \"trainee\", \"new grad\", \"early career\" and \"assistant\" as well as \"entry level\". Large companies open graduate programs many months before the start date, so look for next year's intake now."] },
         { h: "Be careful with easy offers", p: ["Beginners are the main target of fake jobs. Be wary of commission-only roles that ask you to pay for a starter kit, and of any offer that arrives without a real interview."] },
       ],
-      takeaway: "Apply when you meet most of the list, show one piece of proof, and keep a steady weekly rhythm. JobFifty lists entry-level openings with a link to each employer's own page.",
+      takeaway: "Apply when you meet most of the list, show one piece of proof, and keep a steady weekly rhythm. StatewiseJobs lists entry-level openings with a link to each employer's own page.",
     },
     ar: {
       title: "وظائف للمبتدئين في أمريكا: كيف تُوظَّف بلا خبرة",
@@ -76,7 +76,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "ابحث بالكلمات الصحيحة", p: ["جرّب «junior» و«associate» و«trainee» و«new grad» و«early career» و«assistant» إلى جانب «entry level». وتفتح الشركات الكبيرة برامج الخريجين قبل موعد البدء بأشهر كثيرة، فابحث عن دفعة العام المقبل من الآن."] },
         { h: "احذر العروض السهلة", p: ["المبتدئون هم الهدف الأول للوظائف الوهمية. احذر الوظائف بالعمولة فقط التي تطلب شراء حقيبة بداية، وكل عرض يصل من دون مقابلة حقيقية."] },
       ],
-      takeaway: "قدّم عندما تستوفي معظم القائمة، وأظهر دليلًا واحدًا، وحافظ على وتيرة أسبوعية ثابتة. ويعرض JobFifty وظائف للمبتدئين مع رابط إلى صفحة صاحب العمل.",
+      takeaway: "قدّم عندما تستوفي معظم القائمة، وأظهر دليلًا واحدًا، وحافظ على وتيرة أسبوعية ثابتة. ويعرض StatewiseJobs وظائف للمبتدئين مع رابط إلى صفحة صاحب العمل.",
     },
   },
   {
@@ -97,7 +97,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "Warehouse associate", p: ["Summary: \"Warehouse associate with two years in order picking, forklift certified, reliable on night shifts.\""], bullets: ["Picked 120 lines an hour with 99.7% accuracy.", "Loaded and checked 15 outbound trucks a shift.", "Worked 18 months without a safety incident."] },
         { h: "Product manager", p: ["Summary: \"Product manager for consumer mobile apps, from customer interviews to launch, working with a team of nine.\""], bullets: ["Redesigned onboarding after 25 user interviews and raised first-week retention from 31% to 40%.", "Dropped two planned features after a test showed no demand, saving a quarter of work."] },
       ],
-      takeaway: "Copy the pattern, not the words. Put the posting's own job title in your summary and a number or scale in most bullets. The JobFifty resume builder can restructure your resume and suggest stronger bullet points.",
+      takeaway: "Copy the pattern, not the words. Put the posting's own job title in your summary and a number or scale in most bullets. The StatewiseJobs resume builder can restructure your resume and suggest stronger bullet points.",
     },
     ar: {
       title: "أمثلة سير ذاتية لوظائف أمريكا: ملخصات ونقاط حسب الوظيفة",
@@ -113,7 +113,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "عامل مستودع", p: ["الملخص: «عامل مستودع بخبرة سنتين في تجهيز الطلبات، معتمد على الرافعة الشوكية وملتزم في المناوبات الليلية»."], bullets: ["جهّزت 120 بندًا في الساعة بدقة 99.7٪.", "حمّلت وفحصت 15 شاحنة صادرة في المناوبة.", "عملت 18 شهرًا من دون أي حادث سلامة."] },
         { h: "مدير منتج", p: ["الملخص: «مدير منتج لتطبيقات الهاتف الاستهلاكية، من مقابلات العملاء إلى الإطلاق، مع فريق من تسعة أشخاص»."], bullets: ["أعدت تصميم بداية الاستخدام بعد 25 مقابلة ورفعت الاحتفاظ في الأسبوع الأول من 31٪ إلى 40٪.", "ألغيت ميزتين مخططتين بعد اختبار أظهر غياب الطلب، فوفّرت عمل ربع سنة."] },
       ],
-      takeaway: "انسخ النمط لا الكلمات. ضع المسمى الوارد في الإعلان في ملخصك، ورقمًا أو حجمًا في معظم النقاط. ويمكن لمنشئ السيرة في JobFifty إعادة تنظيم سيرتك واقتراح نقاط أقوى.",
+      takeaway: "انسخ النمط لا الكلمات. ضع المسمى الوارد في الإعلان في ملخصك، ورقمًا أو حجمًا في معظم النقاط. ويمكن لمنشئ السيرة في StatewiseJobs إعادة تنظيم سيرتك واقتراح نقاط أقوى.",
     },
   },
   {
@@ -132,7 +132,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "A before and after", bullets: ["Posting: \"Manage vendor relationships and reduce purchasing costs.\"", "Before: \"Responsible for suppliers and office orders.\"", "After: \"Managed 30 vendor relationships and cut yearly purchasing costs by 12% through two renegotiated contracts.\""] },
         { h: "What not to do", bullets: ["Don't paste the posting in white text. Recruiters can see it in the software.", "Don't repeat a keyword in every line. Once or twice, in context, is enough.", "Don't claim a tool after watching one video. You may be tested on it."] },
       ],
-      takeaway: "Match the top third of the page to the posting and leave the rest alone. JobFifty can check your resume against a specific job.",
+      takeaway: "Match the top third of the page to the posting and leave the rest alone. StatewiseJobs can check your resume against a specific job.",
     },
     ar: {
       title: "كيف تخصّص سيرتك الذاتية لوصف الوظيفة في 15 دقيقة",
@@ -146,7 +146,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "قبل وبعد", bullets: ["الإعلان: «إدارة العلاقات مع الموردين وخفض تكاليف الشراء».", "قبل: «مسؤول عن الموردين وطلبات المكتب».", "بعد: «أدرت العلاقة مع 30 موردًا وخفّضت تكاليف الشراء السنوية 12٪ بإعادة التفاوض على عقدين»."] },
         { h: "ما الذي لا تفعله", bullets: ["لا تلصق الإعلان بنص أبيض، فمسؤولو التوظيف يرونه في البرنامج.", "لا تكرر الكلمة المفتاحية في كل سطر، فمرة أو مرتان ضمن السياق تكفيان.", "لا تدّعِ إجادة أداة بعد مشاهدة مقطع واحد، فقد تُختبر فيها."] },
       ],
-      takeaway: "طابق الثلث الأعلى من الصفحة مع الإعلان واترك الباقي. ويمكن لـ JobFifty مقارنة سيرتك بوظيفة محددة.",
+      takeaway: "طابق الثلث الأعلى من الصفحة مع الإعلان واترك الباقي. ويمكن لـ StatewiseJobs مقارنة سيرتك بوظيفة محددة.",
     },
   },
   {
@@ -167,7 +167,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "Personal questions", p: ["US guidance tells employers to avoid questions about age, religion, race, pregnancy, children or marital status. If one comes up, you can steer back to the job: \"I can meet the schedule you described.\" The Equal Employment Opportunity Commission explains your rights at eeoc.gov."] },
         { h: "After the interview", p: ["Send a short thank-you email the same day or the next. Mention one thing you discussed and confirm your interest. If you hear nothing by the date they gave, wait two working days and send one polite follow-up."] },
       ],
-      takeaway: "Five true stories, short answers and good questions beat memorized lines. Practice out loud with the JobFifty assistant, using the real job posting.",
+      takeaway: "Five true stories, short answers and good questions beat memorized lines. Practice out loud with the StatewiseJobs assistant, using the real job posting.",
     },
     ar: {
       title: "أسئلة مقابلات العمل في أمريكا: 10 أسئلة شائعة وكيف تجيب",
@@ -183,7 +183,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "الأسئلة الشخصية", p: ["تنصح الإرشادات الأمريكية أصحاب العمل بتجنب الأسئلة عن العمر أو الدين أو العرق أو الحمل أو الأطفال أو الحالة الاجتماعية. وإن طُرح أحدها فيمكنك العودة إلى الوظيفة: «أستطيع الالتزام بالمواعيد التي ذكرتموها». وتشرح لجنة تكافؤ فرص العمل حقوقك في eeoc.gov."] },
         { h: "بعد المقابلة", p: ["أرسل رسالة شكر قصيرة في اليوم نفسه أو التالي، واذكر فيها شيئًا ناقشتموه وأكّد اهتمامك. وإن لم يصلك رد في الموعد الذي حددوه فانتظر يومي عمل ثم أرسل متابعة مهذبة واحدة."] },
       ],
-      takeaway: "خمس قصص حقيقية وإجابات قصيرة وأسئلة جيدة أفضل من عبارات محفوظة. تدرّب بصوت عالٍ مع مساعد JobFifty مستخدمًا إعلان الوظيفة الحقيقي.",
+      takeaway: "خمس قصص حقيقية وإجابات قصيرة وأسئلة جيدة أفضل من عبارات محفوظة. تدرّب بصوت عالٍ مع مساعد StatewiseJobs مستخدمًا إعلان الوظيفة الحقيقي.",
     },
   },
   {
@@ -202,7 +202,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "International students: get permission first", p: ["On an F-1 visa you need authorization before your first day. Training that is part of your course is normally approved through your school, and optional practical training needs a work permit from USCIS. Talk to your designated school official before you accept an offer, and allow weeks for the paperwork."] },
         { h: "Turn it into a job", bullets: ["Agree on one project you can finish, and write down the goal in week one.", "Ask for feedback halfway through, not only on the last day.", "Keep a list of results as you go. It becomes your next resume.", "Tell your manager clearly that you'd like to come back."] },
       ],
-      takeaway: "Start with the calendar, lead with a project and ask about pay and supervision. JobFifty lists current US internships from employers' own career pages.",
+      takeaway: "Start with the calendar, lead with a project and ask about pay and supervision. StatewiseJobs lists current US internships from employers' own career pages.",
     },
     ar: {
       title: "كيف تجد تدريبًا في أمريكا: المواعيد والبحث والتقديم",
@@ -216,7 +216,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "الطلاب الدوليون: احصل على الإذن أولًا", p: ["إن كنت بتأشيرة F-1 فأنت تحتاج إلى تصريح قبل يومك الأول. فالتدريب الذي يشكل جزءًا من دراستك يُعتمد عادةً عبر جامعتك، أما التدريب العملي الاختياري فيتطلب تصريح عمل من USCIS. تحدث مع مسؤول الطلاب الدوليين المعتمد في جامعتك قبل قبول أي عرض، واترك أسابيع للإجراءات."] },
         { h: "حوّله إلى وظيفة", bullets: ["اتفق على مشروع واحد يمكنك إنجازه واكتب الهدف في الأسبوع الأول.", "اطلب الملاحظات في منتصف المدة لا في اليوم الأخير فقط.", "دوّن نتائجك أولًا بأول، فستصبح سيرتك التالية.", "أخبر مديرك بوضوح أنك ترغب في العودة."] },
       ],
-      takeaway: "ابدأ بالمواعيد، وقدّم مشروعًا في الواجهة، واسأل عن الأجر والإشراف. ويعرض JobFifty فرص التدريب الحالية في أمريكا من صفحات التوظيف لدى أصحاب العمل.",
+      takeaway: "ابدأ بالمواعيد، وقدّم مشروعًا في الواجهة، واسأل عن الأجر والإشراف. ويعرض StatewiseJobs فرص التدريب الحالية في أمريكا من صفحات التوظيف لدى أصحاب العمل.",
     },
   },
   {
@@ -237,7 +237,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "Read before you sign", bullets: ["Base pay, bonus conditions and overtime status.", "When health insurance starts and what you pay each month.", "How stock or retirement contributions vest.", "Any non-compete or repayment clause. Ask an employment attorney if you're unsure."] },
         { h: "Saying yes or no", p: ["Accept in writing and repeat the main terms. If you decline, do it quickly and kindly: \"I've accepted another role, but I enjoyed meeting the team and hope we stay in touch.\" Don't resign from your current job until the new offer is signed and any checks are complete."] },
       ],
-      takeaway: "Know the range, ask once with a reason, and get everything in writing. The JobFifty tracker keeps every application, interview and offer in one place.",
+      takeaway: "Know the range, ask once with a reason, and get everything in writing. The StatewiseJobs tracker keeps every application, interview and offer in one place.",
     },
     ar: {
       title: "كيف تتفاوض على عرض عمل في أمريكا (مع عبارات جاهزة)",
@@ -253,7 +253,7 @@ export const MORE_USA_GUIDES: Guide[] = [
         { h: "اقرأ قبل أن توقّع", bullets: ["الراتب الأساسي وشروط المكافأة ووضع العمل الإضافي.", "متى يبدأ التأمين الصحي وكم تدفع شهريًا.", "كيف تُستحق الأسهم أو مساهمات التقاعد.", "أي بند عدم منافسة أو استرداد مبالغ، واسأل محامي عمل إن لم تكن متأكدًا."] },
         { h: "القبول أو الرفض", p: ["اقبل كتابةً وكرّر الشروط الأساسية. وإن رفضت فافعل ذلك بسرعة ولطف: «قبلت وظيفة أخرى، لكنني سعدت بلقاء الفريق وأتمنى أن نبقى على تواصل». ولا تستقل من عملك الحالي قبل توقيع العرض الجديد واكتمال أي فحوصات."] },
       ],
-      takeaway: "اعرف النطاق، واطلب مرة واحدة مع سبب، واحصل على كل شيء مكتوبًا. ويجمع متتبع الطلبات في JobFifty كل طلب ومقابلة وعرض في مكان واحد.",
+      takeaway: "اعرف النطاق، واطلب مرة واحدة مع سبب، واحصل على كل شيء مكتوبًا. ويجمع متتبع الطلبات في StatewiseJobs كل طلب ومقابلة وعرض في مكان واحد.",
     },
   },
 ];

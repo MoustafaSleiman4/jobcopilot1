@@ -1,5 +1,5 @@
 // Two sites run from this one deployment: GulfJobCopilot and
-// JobFifty. They share the database, accounts, Pro plan, Stripe and
+// StatewiseJobs. They share the database, accounts, Pro plan, Stripe and
 // AI keys; the web address decides which brand, jobs and content a visitor
 // gets. Rows that belong to one site carry a `site` column with these ids.
 //
@@ -50,13 +50,13 @@ export const SITES: Record<SiteId, Site> = {
   },
   usa: {
     id: "usa",
-    name: "JobFifty",
-    wordmark: ["Job", "Fifty"],
+    name: "StatewiseJobs",
+    wordmark: ["Statewise", "Jobs"],
     // americajobcopilot.work until January 2027; it redirects here.
-    url: clean(process.env.NEXT_PUBLIC_USA_APP_URL || "https://jobfifty.com"),
+    url: clean(process.env.NEXT_PUBLIC_USA_APP_URL || "https://statewisejobs.com"),
     label: "USA",
-    // Sent from the Gulf domain until jobfifty.com is verified in Resend.
-    emailFrom: `JobFifty <${SENDER}>`,
+    // Sent from the Gulf domain until statewisejobs.com is verified in Resend.
+    emailFrom: `StatewiseJobs <${SENDER}>`,
     logoMark: "/usa/logo-mark.png",
     appleIcon: "/usa/apple-touch-icon.png",
     favicon: "/usa/icon.png",

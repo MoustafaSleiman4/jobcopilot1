@@ -1245,7 +1245,7 @@ export default function JobSearchPage() {
                       <ExternalLink size={14} />
                     </button>
                   ) : site.id === "usa" && job.applyUrl ? (
-                    // JobFifty: the link itself is free (see app/api/
+                    // StatewiseJobs: the link itself is free (see app/api/
                     // jobs/search/route.ts), the copilot around it is Pro.
                     <a
                       href={job.applyUrl}

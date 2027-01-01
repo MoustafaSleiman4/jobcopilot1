@@ -21,12 +21,12 @@ import "../globals.css";
 
 const USA_META = {
   en: {
-    title: "JobFifty: Jobs in All 50 States | US Job Search & AI Resume",
+    title: "StatewiseJobs: US Jobs in All 50 States | Free AI Resume",
     description:
       "Search live job openings in the USA, from New York and Texas to California and Florida. Build an AI-enhanced resume and track every application.",
   },
   ar: {
-    title: "JobFifty: وظائف في أمريكا في الولايات الخمسين",
+    title: "StatewiseJobs: وظائف في أمريكا في الولايات الخمسين",
     description:
       "ابحث عن وظائف حقيقية في أمريكا من نيويورك وتكساس إلى كاليفورنيا وفلوريدا. أنشئ سيرة ذاتية بالذكاء الاصطناعي وتابع كل طلباتك.",
   },
@@ -183,7 +183,7 @@ export default async function LocaleLayout({
             script is served by Vercel itself once Web Analytics is enabled
             for the project; before that it is a harmless 404.
             Both sites report to one project, which doesn't record the host, so
-            JobFifty's pages are counted under /america. Robots that run
+            StatewiseJobs's pages are counted under /america. Robots that run
             scripts (Google's does) are left out, and so is everything after "?",
             which can hold a password-reset code. */}
         <Script id="vercel-analytics-init" strategy="afterInteractive">

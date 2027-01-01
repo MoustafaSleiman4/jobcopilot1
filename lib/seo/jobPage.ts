@@ -5,7 +5,7 @@ import type { SiteId } from "@/lib/site/config";
 import { hasJobPage, jobIdRange } from "./jobPath";
 import { cleanTitle } from "./liveJobs";
 
-// One job with its full text, for /jobs/view/<job> on JobFifty. The text
+// One job with its full text, for /jobs/view/<job> on StatewiseJobs. The text
 // comes from the employer's own board at request time, so a closed job turns into
 // a 404 right away, which is what Google asks of job pages.
 

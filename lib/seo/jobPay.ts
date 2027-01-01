@@ -4,7 +4,7 @@ import type { SiteId } from "@/lib/site/config";
 import type { Salary } from "./jobPage";
 import { jobsTag } from "./liveJobs";
 
-// The pay range employers state, for the job lists of JobFifty. Only
+// The pay range employers state, for the job lists of StatewiseJobs. Only
 // jobs whose details are stored (Ashby boards) have one here. It is shown per job
 // and never averaged: those employers are mostly well-funded tech companies, so a
 // "typical salary" made from them would mislead.

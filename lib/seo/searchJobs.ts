@@ -2,7 +2,7 @@ import type { SiteId } from "@/lib/site/config";
 import { isInUsState, normalizeUsLocation, US_STATE_NAMES, US_STATES } from "@/lib/usLocations";
 import { getSearchableJobs, type LiveJob } from "./liveJobs";
 
-// The public job search of JobFifty. It runs over the index the list
+// The public job search of StatewiseJobs. It runs over the index the list
 // pages already keep in memory, so a search costs no database query.
 
 export const SEARCH_PAGE_SIZE = 20;

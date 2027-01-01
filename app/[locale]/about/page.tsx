@@ -9,17 +9,17 @@ import { getSite } from "@/lib/site/server";
 import { seoFor } from "@/lib/seo/forSite";
 import { buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
 
-// Who runs JobFifty and where its jobs come from. Every statement here
+// Who runs StatewiseJobs and where its jobs come from. Every statement here
 // describes what the code does (lib/usaJobCrawler.ts, lib/seo/jobPage.ts), so
 // change it when that changes. USA site only.
 
 const T = {
   en: {
-    title: "About JobFifty: Where Our Jobs Come From",
-    description: "Who runs JobFifty, where its US job listings come from, how often they are checked, what is free and what we don't do.",
-    h1: "About JobFifty",
+    title: "About StatewiseJobs: Where Our Jobs Come From",
+    description: "Who runs StatewiseJobs, where its US job listings come from, how often they are checked, what is free and what we don't do.",
+    h1: "About StatewiseJobs",
     name: "About",
-    intro: "JobFifty is a job-search site for the United States, made by the team behind GulfJobCopilot. It brings openings from many employers into one place and helps you apply with a better resume.",
+    intro: "StatewiseJobs is a job-search site for the United States, made by the team behind GulfJobCopilot. It brings openings from many employers into one place and helps you apply with a better resume.",
     sections: [
       { h: "Where the jobs come from", p: ["Most listings come straight from employers' own career boards, through the public job feeds of Greenhouse, Lever and Ashby. Those jobs have a full page here, with the employer's own text and a link to apply on the employer's site. Other listings come from a job search partner and show only the title, company and place."] },
       { h: "How they stay current", p: ["We check the employers' boards every day. Jobs that are no longer published drop off within about a week, and often sooner. If you find one that has closed, the employer's own page is always the final word."] },
@@ -30,11 +30,11 @@ const T = {
     jobs: "Browse jobs", help: "Help and contact",
   },
   ar: {
-    title: "عن JobFifty: من أين تأتي وظائفنا",
-    description: "من يدير JobFifty، ومن أين تأتي وظائفه في أمريكا، وكم مرة تُراجع، وما المجاني، وما الذي لا نفعله.",
-    h1: "عن JobFifty",
+    title: "عن StatewiseJobs: من أين تأتي وظائفنا",
+    description: "من يدير StatewiseJobs، ومن أين تأتي وظائفه في أمريكا، وكم مرة تُراجع، وما المجاني، وما الذي لا نفعله.",
+    h1: "عن StatewiseJobs",
     name: "عن الموقع",
-    intro: "JobFifty موقع بحث عن وظائف في الولايات المتحدة من الفريق الذي أنشأ GulfJobCopilot. يجمع وظائف أصحاب عمل كثيرين في مكان واحد ويساعدك على التقديم بسيرة أفضل.",
+    intro: "StatewiseJobs موقع بحث عن وظائف في الولايات المتحدة من الفريق الذي أنشأ GulfJobCopilot. يجمع وظائف أصحاب عمل كثيرين في مكان واحد ويساعدك على التقديم بسيرة أفضل.",
     sections: [
       { h: "من أين تأتي الوظائف", p: ["تأتي معظم الوظائف مباشرة من صفحات التوظيف لدى أصحاب العمل عبر الخدمات العامة في Greenhouse وLever وAshby. ولهذه الوظائف صفحة كاملة هنا بنص صاحب العمل ورابط للتقديم على موقعه. أما الوظائف الأخرى فتأتي من شريك بحث عن وظائف ويظهر منها المسمى والشركة والمكان فقط."] },
       { h: "كيف تبقى محدّثة", p: ["نراجع صفحات أصحاب العمل يوميًا. وتختفي الوظائف التي لم تعد منشورة خلال أسبوع تقريبًا، وغالبًا قبل ذلك. وإن وجدت وظيفة مغلقة فصفحة صاحب العمل هي المرجع دائمًا."] },

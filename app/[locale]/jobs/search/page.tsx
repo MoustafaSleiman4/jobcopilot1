@@ -10,7 +10,7 @@ import { getIndexableRegionPages } from "@/lib/seo/liveJobs";
 import { parseSearch, searchJobs, searchPath, type JobSearch } from "@/lib/seo/searchJobs";
 import { buildPageMetadata, isSeoLocale } from "@/lib/seo/site";
 
-// The search results of JobFifty. Kept out of search engines: the same
+// The search results of StatewiseJobs. Kept out of search engines: the same
 // jobs are on the state, city and field pages, which are made for them.
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
