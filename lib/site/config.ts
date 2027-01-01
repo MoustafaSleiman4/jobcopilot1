@@ -83,5 +83,9 @@ export function siteForMember(memberSites: unknown, current: Site): Site {
 
 export function siteFromHost(host: string | null | undefined): Site {
   // "americagulf" was the first address and still redirects here.
-  return host && /americajob|americagulf/i.test(host) ? SITES.usa : SITES.gulf;
+  if (!host) return SITES.gulf;
+  // Its current address too, so that a new one only needs NEXT_PUBLIC_USA_APP_URL.
+  const own = new URL(SITES.usa.url).hostname;
+  const name = host.split(":")[0].toLowerCase();
+  return name === own || name === `www.${own}` || /americajob|americagulf/i.test(host) ? SITES.usa : SITES.gulf;
 }

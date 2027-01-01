@@ -84,6 +84,7 @@ export async function getPublicPages(site: Site): Promise<PublicPage[]> {
     })),
     { path: "/pricing", priority: 0.8, changeFrequency: "monthly", lastModified: written },
     { path: "/signup", priority: 0.7, changeFrequency: "monthly", lastModified: written },
+    ...(site.id === "usa" ? [{ path: "/about", priority: 0.5, changeFrequency: "monthly" as const, lastModified: lastChanged("2027-01-01") }] : []),
     { path: "/help", priority: 0.5, changeFrequency: "monthly", lastModified: written },
     { path: "/employer/signup", priority: 0.5, changeFrequency: "monthly", lastModified: written },
   ];

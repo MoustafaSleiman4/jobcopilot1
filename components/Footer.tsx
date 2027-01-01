@@ -97,6 +97,9 @@ export default async function Footer() {
           <nav aria-label={ui.footerCompany}>
             <p className={headingClass}>{ui.footerCompany}</p>
             <ul className="mt-3 space-y-2">
+              {site.id === "usa" && (
+                <li><Link href="/about" className={linkClass}>{locale === "ar" ? "عن الموقع" : "About us"}</Link></li>
+              )}
               <li><Link href="/employer/signup" className={linkClass}>{ui.employers}</Link></li>
               <li>
                 <a href={`${sister.site.url}/${locale}`} className={linkClass}>

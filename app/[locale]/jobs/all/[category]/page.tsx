@@ -4,11 +4,13 @@ import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JobSearchBox from "@/components/seo/JobSearchBox";
+import JobInsights from "@/components/seo/JobInsights";
 import JobList from "@/components/seo/JobList";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import { MIN_SERVE_JOBS, getCategory, mergedInto } from "@/lib/seo/categories";
 import { assertFeedReadable, getIndexableCombos, getIndexableRegionPages, getRegionJobs } from "@/lib/seo/liveJobs";
+import { searchPath } from "@/lib/seo/searchJobs";
 import type { Site } from "@/lib/site/config";
 import { getSite } from "@/lib/site/server";
 import { seoFor, tipsFor, withBrand } from "@/lib/seo/forSite";
@@ -155,6 +157,13 @@ export default async function RegionPage({ params }: { params: Promise<Params> }
             <h2 id="latest" className="text-2xl font-bold text-foreground">{t.latest}</h2>
             <p className="mt-1 text-xs text-foreground/50">{ui.liveNote}</p>
             <JobList jobs={region.jobs} />
+            {site.id === "usa" && region.total > region.jobs.length && cat.titleRe && !/[&-]/.test(cat.name.en) && (
+              <p className="mt-4 text-sm">
+                <Link href={searchPath({ q: cat.name.en })} rel="nofollow" className="font-semibold text-emerald-700 hover:underline">
+                  {locale === "ar" ? "ابحث في كل الوظائف" : "Search more openings"} →
+                </Link>
+              </p>
+            )}
             <div className="mt-5">
               <Link href="/signup" className="rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
                 {t.cta}
@@ -162,6 +171,8 @@ export default async function RegionPage({ params }: { params: Promise<Params> }
             </div>
             <p className="mt-3 text-xs text-foreground/60">{site.id === "usa" ? ui.freeNote : t.free}</p>
           </section>
+
+          {region.insights && <JobInsights data={region.insights} locale={locale} category={catName} categorySlug={cat.slug} />}
 
           {byPlace.length > 0 && (
             <nav className="mt-12" aria-labelledby="byplace">

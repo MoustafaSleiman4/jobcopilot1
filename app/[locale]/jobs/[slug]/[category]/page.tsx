@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JobSearchBox from "@/components/seo/JobSearchBox";
+import JobInsights from "@/components/seo/JobInsights";
 import JobList from "@/components/seo/JobList";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
@@ -11,6 +12,7 @@ import { getSite } from "@/lib/site/server";
 import { seoFor, tipsFor, withBrand } from "@/lib/seo/forSite";
 import { MIN_SERVE_JOBS, getCategory, mergedInto } from "@/lib/seo/categories";
 import { assertFeedReadable, getComboJobs, getIndexableCombos } from "@/lib/seo/liveJobs";
+import { searchPath } from "@/lib/seo/searchJobs";
 import { buildPageMetadata, isSeoLocale, lastChanged, monthYear } from "@/lib/seo/site";
 
 type Params = { locale: string; slug: string; category: string };
@@ -151,6 +153,13 @@ export default async function ComboPage({ params }: { params: Promise<Params> })
             <h2 id="latest" className="text-2xl font-bold text-foreground">{t.latest}</h2>
             <p className="mt-1 text-xs text-foreground/50">{ui.liveNote}</p>
             <JobList jobs={combo.jobs} place={placeName} />
+            {site.id === "usa" && combo.total > combo.jobs.length && cat.titleRe && !/[&-]/.test(cat.name.en) && (
+              <p className="mt-4 text-sm">
+                <Link href={searchPath({ q: cat.name.en, location: place.name.en.replace(/ State$| & .*$/, "") })} rel="nofollow" className="font-semibold text-emerald-700 hover:underline">
+                  {locale === "ar" ? "ابحث في كل الوظائف" : "Search more openings"} →
+                </Link>
+              </p>
+            )}
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link href="/signup" className="rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
                 {t.cta}
@@ -158,6 +167,8 @@ export default async function ComboPage({ params }: { params: Promise<Params> })
             </div>
             <p className="mt-3 text-xs text-foreground/60">{site.id === "usa" ? ui.freeNote : t.free}</p>
           </section>
+
+          {combo.insights && <JobInsights data={combo.insights} locale={locale} category={catName} categorySlug={cat.slug} place={placeName} />}
 
           <section className="mt-12" aria-labelledby="tips">
             <h2 id="tips" className="text-2xl font-bold text-foreground">{t.tips(catName)}</h2>

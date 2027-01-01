@@ -1,8 +1,10 @@
 import { getLocale } from "next-intl/server";
-import { Building2, CalendarDays, ChevronRight, MapPin } from "lucide-react";
+import { Building2, CalendarDays, ChevronRight, MapPin, Wallet } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { LiveJob } from "@/lib/seo/liveJobs";
 import { jobPath } from "@/lib/seo/jobPath";
+import { getPayByJob, payLabel } from "@/lib/seo/jobPay";
+import { getSite } from "@/lib/site/server";
 
 const T = {
   en: { remote: "Remote", hybrid: "Hybrid", today: "Today", yesterday: "Yesterday", ago: (n: number) => `${n} days ago` },
@@ -23,7 +25,9 @@ const placeText = (location: string) => {
 
 /** The list of openings on the public job pages. Jobs with a page of their own link to it. */
 export default async function JobList({ jobs, place }: { jobs: LiveJob[]; place?: string }) {
-  const t = T[(await getLocale()) === "ar" ? "ar" : "en"];
+  const locale = (await getLocale()) === "ar" ? "ar" : "en";
+  const t = T[locale];
+  const pay = await getPayByJob((await getSite()).id);
   // Rendered on the server once per request.
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
@@ -51,6 +55,7 @@ export default async function JobList({ jobs, place }: { jobs: LiveJob[]; place?
                 {job.company && <span dir="auto" className="flex items-center gap-1.5"><Building2 size={14} aria-hidden="true" />{job.company}</span>}
                 {where && <span dir="auto" className="flex items-center gap-1.5"><MapPin size={14} aria-hidden="true" />{where}</span>}
                 {when && <span className="flex items-center gap-1.5"><CalendarDays size={14} aria-hidden="true" />{when}</span>}
+                {pay[job.id] && <span className="flex items-center gap-1.5 font-medium text-foreground/80"><Wallet size={14} aria-hidden="true" /><bdi>{payLabel(pay[job.id], locale)}</bdi></span>}
                 {type && <span className="rounded-full bg-gold-50 px-2.5 py-0.5 text-xs font-semibold text-gold-600">{type}</span>}
               </p>
             </div>

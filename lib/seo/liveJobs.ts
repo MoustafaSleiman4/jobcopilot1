@@ -261,7 +261,40 @@ function termsToRegex(terms: string[]): RegExp {
   return new RegExp(parts.join("|"), "i");
 }
 
-export type ComboJobs = { total: number; jobs: LiveJob[]; latestAt: string | null };
+export type JobInsights = {
+  /** Jobs the numbers below are counted from: those with a page of their own. */
+  counted: number;
+  employers: { slug: string; name: string; count: number }[];
+  states: { slug: string; count: number }[];
+  remote: number;
+};
+export type ComboJobs = { total: number; jobs: LiveJob[]; latestAt: string | null; insights: JobInsights | null };
+
+const MIN_INSIGHT_JOBS = 20;
+
+/** Who hires and where, for the USA job pages. `places` is off on a page about one place. */
+async function insightsOf(site: SiteId, all: LiveJob[], withPlaces: boolean): Promise<JobInsights | null> {
+  const jobs = all.filter((j) => j.page);
+  if (site !== "usa" || jobs.length < MIN_INSIGHT_JOBS) return null;
+  const pages = new Map((await getEmployers(site)).map((e) => [e.slug, e.name]));
+  const counts = new Map<string, number>();
+  for (const j of jobs) {
+    const slug = j.company ? employerSlug(j.company) : "";
+    if (pages.has(slug)) counts.set(slug, (counts.get(slug) ?? 0) + 1);
+  }
+  return {
+    counted: jobs.length,
+    employers: [...counts].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([slug, count]) => ({ slug, name: pages.get(slug)!, count })),
+    states: withPlaces
+      ? seoFor(SITES[site]).countries
+          .map((p) => ({ slug: p.slug, count: matchPlace(jobs, p).length }))
+          .filter((s) => s.count > 0)
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 6)
+      : [],
+    remote: jobs.filter((j) => j.workType === "remote").length,
+  };
+}
 
 function matchPlace(rows: LiveJob[], place: Place): LiveJob[] {
   const re = termsToRegex(place.terms);
@@ -275,7 +308,10 @@ export async function getComboJobs(site: SiteId, placeSlug: string, categorySlug
   const rows = await getFreshIndex(site);
   if (!rows) return null;
   const jobs = matchPlace(rows, place).filter((r) => jobMatches(category, r));
-  return { total: jobs.length, jobs: pagesFirst(jobs).slice(0, LATEST_LIMIT), latestAt: jobs[0]?.createdAt ?? null };
+  return {
+    total: jobs.length, jobs: pagesFirst(jobs).slice(0, LATEST_LIMIT), latestAt: jobs[0]?.createdAt ?? null,
+    insights: await insightsOf(site, jobs, false),
+  };
 }
 
 /**
@@ -413,7 +449,10 @@ export async function getRegionJobs(site: SiteId, categorySlug: string): Promise
   const rows = await getFreshIndex(site);
   if (!rows) return null;
   const jobs = rows.filter((r) => jobMatches(category, r));
-  return { total: jobs.length, jobs: pagesFirst(jobs).slice(0, LATEST_LIMIT), latestAt: jobs[0]?.createdAt ?? null };
+  return {
+    total: jobs.length, jobs: pagesFirst(jobs).slice(0, LATEST_LIMIT), latestAt: jobs[0]?.createdAt ?? null,
+    insights: await insightsOf(site, jobs, true),
+  };
 }
 
 export async function getIndexableRegionPages(site: SiteId): Promise<{ category: Category; total: number; latestAt: string }[]> {
