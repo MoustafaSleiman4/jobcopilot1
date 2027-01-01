@@ -14,10 +14,10 @@ const INDEXNOW_KEY = "a3526d689ac7f95cd43474ca10da1bfa";
 
 async function submit(site: Site, since: number): Promise<{ submitted: number; error?: string }> {
   const pages = (await getPublicPages(site))
-    .filter((p) => new Date(p.lastModified).getTime() >= since)
+    .filter((p) => justMoved(site) || new Date(p.lastModified).getTime() >= since)
     .flatMap((p) => pageUrls(site, p));
-  const jobs = (await getJobsWithPages(site.id, WINDOW_DAYS)).map((job) => `${site.url}/en${jobPath(job)}`);
-  const urlList = [...pages, ...jobs];
+  const jobs = (await getJobsWithPages(site.id, justMoved(site) ? 120 : WINDOW_DAYS)).map((job) => `${site.url}/en${jobPath(job)}`);
+  const urlList = [...pages, ...jobs].slice(0, MAX_URLS);
   if (urlList.length === 0) return { submitted: 0 };
 
   const body = JSON.stringify({
@@ -37,6 +37,16 @@ async function submit(site: Site, since: number): Promise<{ submitted: number; e
   const error = answers.filter(Boolean).join(", ");
   return error ? { submitted: 0, error } : { submitted: urlList.length };
 }
+
+// The USA site moved to statewisejobs.com on 1 January 2027, so every one of its
+// addresses is new to Bing. The first runs after that send them all, and the
+// daily changes follow. Jobs come newest first; the protocol takes 10,000 a call.
+const MOVED: Partial<Record<Site["id"], string>> = { usa: "2027-01-01" };
+const MAX_URLS = 10_000;
+const justMoved = (site: Site) => {
+  const moved = MOVED[site.id];
+  return !!moved && Date.now() - Date.parse(moved) < 3 * 24 * 60 * 60 * 1000;
+};
 
 // Two days, so one missed daily run doesn't lose a change.
 const WINDOW_DAYS = 2;

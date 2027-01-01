@@ -40,7 +40,8 @@ export async function getPublicPages(site: Site): Promise<PublicPage[]> {
     getMarketSnapshot(site.id), // null (and its page a 404) until there are enough jobs
     getEmployers(site.id),
   ]);
-  const written = lastChanged();
+  // Every hand-written page of the USA site changed with its new name.
+  const written = lastChanged(site.id === "usa" ? "2027-01-01" : undefined);
   const feed = lastChanged(latest.overall);
 
   return [
