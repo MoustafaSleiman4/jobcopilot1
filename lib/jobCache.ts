@@ -144,9 +144,13 @@ type JobRow = {
   work_type: string;
   created_at: string;
   ats_platform?: string | null;
+  source_job_id?: string | null;
 };
 
 function rowToJob(row: JobRow): Job {
+  // The USA crawl (lib/usaJobCrawler.ts) names the board in the id. Half of those
+  // employers link to their own site, so the apply address doesn't show it.
+  const gh = /^usa-gh-(.+)-(\d+)$/.exec(row.source_job_id ?? "");
   return {
     id: row.id,
     title: row.title,
@@ -163,6 +167,7 @@ function rowToJob(row: JobRow): Job {
     // existed; re-derived from apply_url as a fallback for older rows
     // cached before it did, so nothing needs a backfill migration.
     atsPlatform: (row.ats_platform as AtsPlatform | null) || detectAtsPlatform(row.apply_url),
+    ...(gh && { atsPlatform: "greenhouse" as const, greenhouse: { board: gh[1], jobId: gh[2] } }),
   };
 }
 
@@ -220,7 +225,7 @@ export async function getCachedJobs(admin: SupabaseClient, filters: CachedJobFil
     const to = from + CACHE_PAGE_SIZE - 1;
     let query = admin
       .from("retrieved_jobs")
-      .select("id, title, company, location, apply_url, apply_type, industry, work_type, created_at, ats_platform", page === 0 ? { count: "exact" } : undefined)
+      .select("id, title, company, location, apply_url, apply_type, industry, work_type, created_at, ats_platform, source_job_id", page === 0 ? { count: "exact" } : undefined)
       .eq("site", filters.site)
       .gt("expires_at", now);
 

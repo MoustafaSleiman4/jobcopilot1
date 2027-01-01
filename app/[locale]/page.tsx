@@ -390,8 +390,8 @@ export default async function HomePage({
           </section>
         )}
 
-        {/* How it works, and the features: UsaFeatures covers both on the USA site. */}
-        {site.id === "gulf" && <section className="bg-surface py-20">
+        {/* How it works */}
+        <section className="bg-surface py-20">
           <div className="mx-auto max-w-6xl px-6">
             <ScrollReveal>
               <h2 className="text-center text-3xl font-bold text-foreground sm:text-4xl">
@@ -420,9 +420,9 @@ export default async function HomePage({
               })}
             </div>
           </div>
-        </section>}
+        </section>
 
-        {/* Features */}
+        {/* Features: UsaFeatures has them on the USA site. */}
         {site.id === "gulf" && <section className="border-t border-border bg-surface py-20">
           <div className="mx-auto max-w-6xl px-6">
             <ScrollReveal>

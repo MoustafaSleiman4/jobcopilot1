@@ -379,7 +379,7 @@ export async function GET(request: NextRequest) {
     // One page of PAGE_SIZE results starting at `offset` — the client keeps
     // requesting the next offset (via "Load more") and appending, rather
     // than everything coming back in one giant response.
-    jobs: responseJobs.slice(offset, offset + PAGE_SIZE),
+    jobs: responseJobs.slice(offset, offset + PAGE_SIZE).map((j) => ({ ...j, greenhouse: undefined })),
     // The real total after every filter, not just this page's length — this
     // is what the "N jobs found" count and "more available" logic use.
     total: responseJobs.length,

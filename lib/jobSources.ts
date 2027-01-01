@@ -45,6 +45,8 @@ export type Job = {
   // specifically, lib/autoApplyRun.ts's fetch of that job's real application
   // questions — see lib/screeningAnswers.ts.
   atsPlatform?: AtsPlatform;
+  /** Server only: set when the crawl knows the Greenhouse board, whatever domain the apply link is on. */
+  greenhouse?: { board: string; jobId: string };
 };
 
 export const GREENHOUSE_BOARDS = [

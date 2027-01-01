@@ -259,7 +259,7 @@ export async function runAutoApplyForUser(
     let applicationQuestions: GreenhouseQuestion[] = [];
     let suggestedAnswers: ScreeningQA[] = buildStandardScreeningAnswers(applicantProfile ?? null);
     if (job.atsPlatform === "greenhouse") {
-      const parsed = parseGreenhouseApplyUrl(job.applyUrl);
+      const parsed = job.greenhouse ?? parseGreenhouseApplyUrl(job.applyUrl);
       if (parsed) {
         try {
           applicationQuestions = await fetchGreenhouseApplicationQuestions(parsed.board, parsed.jobId);

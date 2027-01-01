@@ -148,7 +148,7 @@ export default function InviteFriendsPage() {
           >
             <span
               className={`inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow transition-transform ${
-                showName ? "translate-x-6" : "translate-x-1"
+                showName ? "translate-x-6 rtl:-translate-x-6" : "translate-x-1 rtl:-translate-x-1"
               }`}
             />
           </button>

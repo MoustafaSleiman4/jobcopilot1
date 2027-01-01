@@ -23,6 +23,7 @@ import {
   User,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useSite } from "@/lib/site/client";
 import ResumePreview from "@/components/ResumePreview";
 import type { StructuredResume } from "@/lib/resume-types";
 import { emptyStructuredResume } from "@/lib/resume-types";
@@ -44,6 +45,11 @@ const DEMO_STRUCTURED: StructuredResume = {
   experience: [],
   education: [],
 };
+const USA_DEMO_STRUCTURED: StructuredResume = {
+  ...DEMO_STRUCTURED,
+  summary: "Marketing coordinator with 3 years of experience running paid social campaigns for retail brands across Texas.",
+  skills: ["Paid Social", "Campaign Analytics", "Copywriting"],
+};
 
 type ResumeContent = {
   original?: string | null;
@@ -62,10 +68,11 @@ type ResumeVersion = {
 };
 
 export default function ResumeBuilderPage() {
+  const demo = useSite().id === "usa" ? USA_DEMO_STRUCTURED : DEMO_STRUCTURED;
   const t = useTranslations("dashboard.resume");
   const router = useRouter();
 
-  const [structured, setStructured] = useState<StructuredResume>(DEMO_STRUCTURED);
+  const [structured, setStructured] = useState<StructuredResume>(demo);
   const [originalText, setOriginalText] = useState<string | null>(null);
   const [showOriginal, setShowOriginal] = useState(false);
   const [isDemoContent, setIsDemoContent] = useState(true);
@@ -646,7 +653,7 @@ export default function ResumeBuilderPage() {
       await loadVersions(supabase, userId);
       if (id === resumeId) {
         setResumeId(null);
-        setStructured(DEMO_STRUCTURED);
+        setStructured(demo);
         setOriginalText(null);
         setIsDemoContent(true);
         setEnhanceCount(0);
